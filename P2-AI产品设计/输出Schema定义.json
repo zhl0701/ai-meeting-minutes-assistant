@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "会议纪要结构化输出 Schema",
+  "description": "Prompt 1（四要素结构化提取）的输出 JSON Schema。此 Schema 同时作为格式校验层的校验依据和 Prompt 2/3 的输入契约。版本：V1.1",
+  "type": "object",
+  "required": ["summary", "topics", "timeline"],
+  "properties": {
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 150,
+      "description": "会议摘要，50-100 字"
+    },
+    "topics": {
+      "type": "array",
+      "minItems": 1,
+      "description": "议题列表，按话题组织",
+      "items": {
+        "type": "object",
+        "required": ["topic_id", "topic_name", "importance", "time_range", "discussion_summary", "decisions", "action_items", "risks"],
+        "properties": {
+          "topic_id": {
+            "type": "string",
+            "pattern": "^T\\d+$",
+            "description": "议题唯一标识，如 T1, T2"
+          },
+          "topic_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30,
+            "description": "议题名称，≤15 字（上限放宽）"
+          },
+          "importance": {
+            "type": "string",
+            "enum": ["核心", "非核心", "待关注"],
+            "description": "重要性标注：[核心]=包含决策或行动项，[非核心]=仅讨论摘要，[待关注]=包含风险/Open Question"
+          },
+          "time_range": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": ["start", "end"],
+                "properties": {
+                  "start": {"type": "string", "description": "起始时间戳，如 00:12:30"},
+                  "end": {"type": "string", "description": "结束时间戳，如 00:25:15"}
+                }
+              },
+              {"type": "null"}
+            ],
+            "description": "时间范围，无时间戳时为 null"
+          },
+          "discussion_summary": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "该议题的讨论摘要，≤100 字（上限放宽）"
+          },
+          "decisions": {
+            "type": "array",
+            "description": "决策结论列表，无决策时为空数组",
+            "items": {
+              "type": "object",
+              "required": ["content", "confidence", "confidence_basis", "original_quote", "quote_truncated"],
+              "properties": {
+                "content": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "决策结论内容"
+                },
+                "confidence": {
+                  "type": "string",
+                  "enum": ["高", "中", "低"],
+                  "description": "置信度：高=明确决策词+责任人明确，中=语义可推断但无明确关键词，低=需用户二次确认"
+                },
+                "confidence_basis": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "置信度判断依据，引用原文关键句"
+                },
+                "original_quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "原文引用，≤50 字。无依据时填写'原文依据不明确'"
+                },
+                "quote_truncated": {
+                  "type": "boolean",
+                  "description": "原文引用是否被截断（超过 50 字）"
+                }
+              }
+            }
+          },
+          "action_items": {
+            "type": "array",
+            "description": "行动项列表，无行动项时为空数组",
+            "items": {
+              "type": "object",
+              "required": ["task", "owner", "owner_note", "deadline", "original_text"],
+              "properties": {
+                "task": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "任务描述"
+                },
+                "owner": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "负责人姓名，缺失时填写'待补充'"
+                },
+                "owner_note": {
+                  "type": ["string", "null"],
+                  "description": "负责人备注。当 owner='待补充'且原文出现角色名时，填写'角色名，需会后手动补充具体人名'；否则为 null"
+                },
+                "deadline": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "截止时间，缺失时填写'待补充'。相对时间（如'本周五'）保持原文"
+                },
+                "original_text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "原文中该任务被提及的依据"
+                }
+              }
+            }
+          },
+          "risks": {
+            "type": "array",
+            "description": "风险/Open Question 列表，无风险时为空数组",
+            "items": {
+              "type": "object",
+              "required": ["description", "tag", "has_disagreement", "original_text"],
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "风险/问题描述"
+                },
+                "tag": {
+                  "type": "string",
+                  "enum": ["潜在分歧", "待确认", "风险", "语气待确认"],
+                  "description": "风险类型标注"
+                },
+                "has_disagreement": {
+                  "type": "boolean",
+                  "description": "原文中不同发言人是否表达了不同意见"
+                },
+                "original_text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "原文依据"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "timeline": {
+      "type": "array",
+      "minItems": 1,
+      "description": "全文时间线，按时间顺序排列的所有关键事件",
+      "items": {
+        "type": "object",
+        "required": ["time", "speaker", "content", "event_type", "topic_id"],
+        "properties": {
+          "time": {
+            "type": ["string", "null"],
+            "description": "时间戳，无时间戳时为 null"
+          },
+          "speaker": {
+            "type": "string",
+            "description": "发言人"
+          },
+          "content": {
+            "type": "string",
+            "description": "关键内容摘要"
+          },
+          "event_type": {
+            "type": "string",
+            "enum": ["话题转换", "决策节点", "行动项节点", "风险节点", "非正式讨论"],
+            "description": "事件类型"
+          },
+          "topic_id": {
+            "type": "string",
+            "pattern": "^T\\d+$",
+            "description": "所属议题 ID"
+          }
+        }
+      }
+    }
+  }
+}
