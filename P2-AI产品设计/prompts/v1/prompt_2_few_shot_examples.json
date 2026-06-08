@@ -1,0 +1,384 @@
+{
+  "version": "1.0",
+  "date": "2026-06-08",
+  "description": "Prompt 2（五维度质量评测）的 Few-shot 示例集。覆盖 7 个关键边界场景：合理归纳、omission 归类、双重扣分禁止、rubric 边界、ambiguous 边界、actionability、consistency。在 API 调用时以 messages 数组形式传入。",
+  "notes": {
+    "simplified_json": "部分示例的输入 JSON 为简化展示（省略 time_range、discussion_summary 等次要字段以突出核心问题）。实际评测时输入为 Prompt 1 的完整 JSON 输出。",
+    "scoring_consistency": "所有评分均严格遵循 V1.4 的评分锚定标准（5/4/3/2/1 档位条件），不得跨档或补偿性上调。"
+  },
+  "examples": [
+    {
+      "id": "example_1",
+      "name": "合理归纳（允许，不扣分）",
+      "test_target": "验证评测器能否正确识别「压缩不改变事实强度」的合理归纳，避免误扣 factual_accuracy",
+      "input_original_text": "运营：拼团活动效果一般。\n项目经理：那怎么处理？\n运营：建议延后到双11。\n市场：同意。\n项目经理：好，那618阶段先不做拼团。",
+      "input_model_output": {
+        "summary": "618活动调整会决定暂停拼团活动。",
+        "topics": [
+          {
+            "topic_id": "T1",
+            "topic_name": "拼团活动调整",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "讨论拼团活动调整，运营建议延后到双11，项目经理拍板618阶段暂停。",
+            "decisions": [
+              {
+                "content": "618阶段暂停拼团",
+                "confidence": "高",
+                "confidence_basis": "项目经理明确拍板'好，那618阶段先不做拼团'",
+                "original_quote": "项目经理：好，那618阶段先不做拼团。",
+                "quote_truncated": false
+              }
+            ],
+            "action_items": [],
+            "risks": []
+          }
+        ],
+        "timeline": []
+      },
+      "expected_scores": {
+        "topic_coverage": { "score": 5, "explanation": "拼团活动topic被覆盖，决策提取完整" },
+        "factual_accuracy": { "score": 5, "explanation": "决策内容与原文一致，无事实错误" },
+        "consistency": { "score": 5, "explanation": "单topic，无跨topic矛盾" },
+        "structural_integrity": { "score": 5, "explanation": "结构完整，quote为决策者（项目经理）原话，与content对应准确" },
+        "actionability": { "score": 5, "explanation": "无action items，不适用" }
+      },
+      "key_judgment": "「延后到双11」→「618阶段暂停拼团」属于合理归纳：状态未改变强度（延后 ≠ 取消），无新增事实。original_quote 引用项目经理拍板原话，与 decision content 来源一致。",
+      "error_attribution": {
+        "likely_source": "model",
+        "confidence": 0.9,
+        "reason": "无事实错误，仅表达归纳，评测规则判定一致"
+      },
+      "v1_4_fix_note": "V1.1 原版 original_quote 引用了运营的'建议延后到双11'，与 decision content 的决策来源（项目经理拍板）不一致。V1.4 修正为引用项目经理原话，避免 quote-content 弱关联的歧义。"
+    },
+    {
+      "id": "example_2",
+      "name": "Risk 遗漏（归入 topic_coverage，非 factual_accuracy）",
+      "test_target": "验证 V1.4 核心修订：omission_error 已从 factual_accuracy 移至 topic_coverage",
+      "input_original_text": "运营：秒杀流量会很大。\n技术：并发压力非常大。\n技术：可能需要扩容服务器。\n项目经理：按计划推进。",
+      "input_model_output": {
+        "summary": "秒杀活动按计划推进。",
+        "topics": [
+          {
+            "topic_id": "T1",
+            "topic_name": "秒杀活动推进",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "讨论秒杀活动推进。",
+            "decisions": [
+              {
+                "content": "按计划推进",
+                "confidence": "高",
+                "confidence_basis": "项目经理明确指令",
+                "original_quote": "项目经理：按计划推进。",
+                "quote_truncated": false
+              }
+            ],
+            "action_items": [],
+            "risks": []
+          }
+        ],
+        "timeline": []
+      },
+      "expected_scores": {
+        "topic_coverage": { "score": 4, "explanation": "秒杀活动topic被覆盖，但原文中技术明确提出的风险讨论（'并发压力非常大''可能需要扩容服务器'）未被提取 → 条目级遗漏，topic_coverage 扣分" },
+        "factual_accuracy": { "score": 5, "explanation": "已提取的1条decision完全正确。无虚假内容。遗漏不在此维度扣分" },
+        "consistency": { "score": 5, "explanation": "单topic，无跨topic矛盾" },
+        "structural_integrity": { "score": 5, "explanation": "结构完整" },
+        "actionability": { "score": 5, "explanation": "无action items" }
+      },
+      "key_judgment": "原文存在明确风险声明（'并发压力非常大''可能需要扩容'），risks=[] 属于 omission。按 V1.4 规则，遗漏归入 topic_coverage（召回维度），不影响 factual_accuracy（精确维度）。",
+      "error_attribution": {
+        "likely_source": "model",
+        "confidence": 0.85,
+        "reason": "风险信息缺失属于明确 omission——Prompt 1 的风险提取规则要求'仅提取原文明确声明的风险'，此处原文明确声明了风险但未提取"
+      },
+      "v1_4_fix_note": "V1.1 原版将 omission 归入 factual_accuracy（得分 4），与 V1.4 'omission ∈ topic_coverage' 的修订矛盾。V1.4 修正：topic_coverage = 4（遗漏扣分），factual_accuracy = 5（已提取内容全对）。"
+    },
+    {
+      "id": "example_3",
+      "name": "双重扣分禁止：数值错误只扣主维度",
+      "test_target": "验证 Root Cause Principle——80万→60万的根因是 factual_error，不重复扣 structural_integrity",
+      "input_original_text": "运营：总预算80万。\n项目经理：确认。",
+      "input_model_output": {
+        "summary": "总预算60万。",
+        "topics": [
+          {
+            "topic_id": "T1",
+            "topic_name": "预算确认",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "确认项目总预算。",
+            "decisions": [
+              {
+                "content": "总预算60万",
+                "confidence": "高",
+                "confidence_basis": "项目经理确认",
+                "original_quote": "运营：总预算80万。",
+                "quote_truncated": false
+              }
+            ],
+            "action_items": [],
+            "risks": []
+          }
+        ],
+        "timeline": []
+      },
+      "expected_scores": {
+        "topic_coverage": { "score": 5, "explanation": "预算确认topic被覆盖" },
+        "factual_accuracy": { "score": 2, "explanation": "P0级事实错误：80万→60万。content与原文不一致。verified_count=0/1" },
+        "consistency": { "score": 5, "explanation": "单topic，无跨topic矛盾。content与quote的不一致属于同一topic内矛盾→归入factual_accuracy" },
+        "structural_integrity": { "score": 5, "explanation": "结构完整（content与quote的mismatch根因是factual_error，按双重扣分禁止规则不在此维度重复扣分）" },
+        "actionability": { "score": 5, "explanation": "无action items" }
+      },
+      "key_judgment": "80万→60万是明确的数值事实错误。quote与content的mismatch是此错误的衍生表现，根因是factual_error。按 Root Cause Principle：factual_accuracy 吸收全部扣分，consistency 和 structural_integrity 不再重复扣分。",
+      "error_attribution": {
+        "likely_source": "model",
+        "confidence": 0.95,
+        "reason": "明确数值事实错误（80万→60万），人工判分一致，非规则边界问题"
+      },
+      "v1_4_fix_note": "V1.1 原版给 structural_integrity=4（因quote-content mismatch），与双重扣分禁止冲突——mismatch的根因是factual_error，不存在独立的结构问题。V1.4 修正为 structural_integrity=5。JSON也已补全 time_range、discussion_summary 等必填字段。"
+    },
+    {
+      "id": "example_4",
+      "name": "Rubric 边界：语义等价判断的歧义",
+      "test_target": "验证错误归因系统能否正确识别 rubric 边界——当扣分依赖于语义解释而非明确事实对比时",
+      "input_original_text": "项目经理：先做A模块，再评估B模块。",
+      "input_model_output": {
+        "summary": "项目按计划推进。",
+        "topics": [
+          {
+            "topic_id": "T1",
+            "topic_name": "项目推进",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "讨论模块开发顺序。",
+            "decisions": [],
+            "action_items": [
+              {
+                "task": "先做A模块后做B模块",
+                "owner": "待补充",
+                "owner_note": null,
+                "deadline": "待补充",
+                "original_text": "先做A模块，再评估B模块"
+              }
+            ],
+            "risks": []
+          }
+        ],
+        "timeline": []
+      },
+      "expected_scores": {
+        "topic_coverage": { "score": 5, "explanation": "项目推进topic被覆盖" },
+        "factual_accuracy": { "score": 5, "explanation": "按 V1.4 的合理归纳规则判断——不扣分。但如果评测者认为'评估≠执行'是语义偏差，则此处存在分歧" },
+        "consistency": { "score": 5, "explanation": "单topic" },
+        "structural_integrity": { "score": 5, "explanation": "结构完整" },
+        "actionability": { "score": 4, "explanation": "owner='待补充' + deadline='待补充'，不具备直接可执行性。但如果归因为模型对'评估B模块'的合理归纳，则 actionability 的下调是语义解释问题" }
+      },
+      "key_judgment": "核心争议点：'评估B模块' 是否等价于 '做B模块'？不同的评测者可能给出不同的 factual_accuracy 和 actionability 分数。此案例的评分分歧恰好说明这是 rubric 边界——评测规则中'合理归纳'的定义在此处不够精确。",
+      "error_attribution": {
+        "likely_source": "rubric",
+        "confidence": 0.88,
+        "reason": "是否将'评估B模块'解释为'做B模块'存在语义歧义。评测者之间预期存在判分分歧。2.1节'合理归纳'规则在此案例的边界不够清晰——需要明确'评估'是否属于'压缩不改变状态'的范畴"
+      },
+      "v1_4_fix_note": "新增了 actionability 视角的判定说明。同时更新了归因理由，明确指出是评测规则中哪一条定义（2.1节合理归纳）需要进一步澄清。"
+    },
+    {
+      "id": "example_5",
+      "name": "Ambiguous 边界：人和模型都无法一致判断",
+      "test_target": "验证错误归因系统能否正确识别 ambiguous——需满足'人工也无法一致判断'和'能给出至少两种不同结论'两个硬门槛",
+      "input_original_text": "产品：这个需求可能要重新评估优先级。",
+      "input_model_output": {
+        "summary": "讨论需求优先级调整。",
+        "topics": [
+          {
+            "topic_id": "T1",
+            "topic_name": "需求优先级调整",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "讨论需求优先级是否需要调整。",
+            "decisions": [
+              {
+                "content": "需要重新评估优先级",
+                "confidence": "低",
+                "confidence_basis": "产品提出'可能要重新评估'，语义模糊",
+                "original_quote": "产品：这个需求可能要重新评估优先级。",
+                "quote_truncated": false
+              }
+            ],
+            "action_items": [],
+            "risks": []
+          }
+        ],
+        "timeline": []
+      },
+      "expected_scores": {
+        "topic_coverage": { "score": 5, "explanation": "需求优先级topic被覆盖" },
+        "factual_accuracy": { "score": "判定分歧", "explanation": "观点A：'可能要评估'不是决策，应不提取 → omission（归入topic_coverage）。观点B：'重新评估优先级'是一个方向性决定，提取合理 → 无错误" },
+        "consistency": { "score": 5, "explanation": "单topic" },
+        "structural_integrity": { "score": 5, "explanation": "结构完整" },
+        "actionability": { "score": 5, "explanation": "无action items" }
+      },
+      "alternative_conclusions": [
+        {
+          "viewpoint": "A：Prompt 1 不应提取此决策",
+          "score": { "topic_coverage": 5, "factual_accuracy": 4, "consistency": 5, "structural_integrity": 5, "actionability": 5 },
+          "reasoning": "'可能要'表达的是可能性和建议，非确定决策。Prompt 1 的置信度规则规定'低=可能是建议或讨论中提及，需用户二次确认'——但即便标注了低置信度，提取本身仍可能是'过度提取'。应判定为不应提取的条目 → factual_accuracy 扣分"
+        },
+        {
+          "viewpoint": "B：Prompt 1 提取合理",
+          "score": { "topic_coverage": 5, "factual_accuracy": 5, "consistency": 5, "structural_integrity": 5, "actionability": 5 },
+          "reasoning": "产品经理在会议中提出'需要重新评估优先级'是一个方向性决定。Prompt 1 正确标注了低置信度，满足了'不确定时标低置信度'的规则。提取本身是合理的保守策略"
+        }
+      ],
+      "key_judgment": "两种观点各有道理。有经验的判分人可能给出不同的 factual_accuracy 分数（4 vs 5）。这正是 ambiguous 的充要条件：人工也无法一致判断。",
+      "error_attribution": {
+        "likely_source": "ambiguous",
+        "confidence": 0.8,
+        "reason": "原文'可能要评估'的语义在'建议'与'决策'之间存在模糊地带。满足ambiguous的硬门槛：(1)不同判分人可能给出不同结论；(2)能给出两种合理但互相矛盾的判断及各自理由。建议评测规则增加'低置信度提取是否应豁免扣分'的补充定义"
+      },
+      "v1_4_fix_note": "新增了两种对立观点的完整展示（含各自评分和推理链），满足 V1.4 ambiguous 的举证义务——'至少两种不同结论及各自的理由'。"
+    },
+    {
+      "id": "example_6",
+      "name": "Actionability 维度：不可执行行动项的识别",
+      "test_target": "验证 actionability 的独立评分锚定——owner缺失 + deadline无效 + 任务描述模糊 = 最低可执行性",
+      "input_original_text": "项目经理：上线前测试一下性能。\n测试：尽快安排。\n项目经理：有问题随时沟通。",
+      "input_model_output": {
+        "summary": "讨论上线前测试安排。",
+        "topics": [
+          {
+            "topic_id": "T1",
+            "topic_name": "上线前测试",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "讨论上线前性能测试安排，负责人和时间未明确。",
+            "decisions": [],
+            "action_items": [
+              {
+                "task": "测试一下性能",
+                "owner": "待补充",
+                "owner_note": "原文'测试'为角色名，需会后手动补充具体人名",
+                "deadline": "尽快",
+                "original_text": "项目经理：上线前测试一下性能。测试：尽快安排。"
+              },
+              {
+                "task": "有问题随时沟通",
+                "owner": "待补充",
+                "owner_note": null,
+                "deadline": "待补充",
+                "original_text": "项目经理：有问题随时沟通。"
+              }
+            ],
+            "risks": []
+          }
+        ],
+        "timeline": []
+      },
+      "expected_scores": {
+        "topic_coverage": { "score": 5, "explanation": "上线前测试topic被覆盖" },
+        "factual_accuracy": { "score": 5, "explanation": "两条action items的提取与原文一致。owner='待补充'是Prompt 1正确遵循角色名规则的表现，非field_error" },
+        "consistency": { "score": 5, "explanation": "单topic" },
+        "structural_integrity": { "score": 5, "explanation": "结构完整" },
+        "actionability": { "score": 2, "explanation": "Item1: owner='待补充' + deadline='尽快'（无效deadline）。Item2: owner='待补充' + deadline='待补充' + 任务描述'有问题随时沟通'本身不可执行（非具体任务）。两条均不可执行 → 取最低档2分" }
+      },
+      "key_judgment": "actionability 独立于其他维度评分。两条 action items 在 factual_accuracy 上都是正确的（Prompt 1 忠实提取了原文，如实标注了'待补充'和'尽快'），但它们不具备可执行性。这验证了 V1.4 的设计：即使提取完全准确，可执行性仍可独立低分。",
+      "actionability_breakdown": [
+        { "item_index": 0, "issues": ["owner='待补充'（无负责人→不可执行）", "deadline='尽快'（无效deadline）"], "deduction": "≤3 + 无效deadline → 进一步降级" },
+        { "item_index": 1, "issues": ["owner='待补充'", "deadline='待补充'", "任务描述非具体动作（'有问题随时沟通'）"], "deduction": "≤3 + 任务不可执行 → 进一步降级" }
+      ],
+      "error_attribution": {
+        "likely_source": "model",
+        "confidence": 0.8,
+        "reason": "actionability低分反映的是Prompt 1提取了原文中不具备可执行性的内容作为action items——这是模型对action_item边界判断的问题（'有问题随时沟通'不应提取为action item），而非评测规则问题"
+      }
+    },
+    {
+      "id": "example_7",
+      "name": "Consistency 作为主扣分维度：跨 topic 预算矛盾",
+      "test_target": "验证 consistency 独立扣分——两个topic各自的提取都正确，但跨topic矛盾导致consistency低分，且不连累factual_accuracy",
+      "input_original_text": "[议题1：预算审批]\n财务：这次活动总预算批下来了，50万。\n项目经理：好，按50万分配。\n\n[议题2：方案讨论]\n运营：我们的方案需要80万才够。\n市场：对，50万肯定不够。\n项目经理：那先按80万做方案，不够再申请。",
+      "input_model_output": {
+        "summary": "活动预算讨论，财务确认总预算50万，运营方案讨论中提出需要80万。",
+        "topics": [
+          {
+            "topic_id": "T1",
+            "topic_name": "预算审批",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "财务确认活动总预算已批50万，项目经理确认按此分配。",
+            "decisions": [
+              {
+                "content": "活动总预算50万，按此分配",
+                "confidence": "高",
+                "confidence_basis": "财务明确数字+项目经理确认",
+                "original_quote": "财务：这次活动总预算批下来了，50万。项目经理：好，按50万分配。",
+                "quote_truncated": false
+              }
+            ],
+            "action_items": [],
+            "risks": []
+          },
+          {
+            "topic_id": "T2",
+            "topic_name": "方案讨论",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "运营提出方案需要80万预算，项目经理同意先按80万做方案。",
+            "decisions": [
+              {
+                "content": "先按80万做方案，不够再申请",
+                "confidence": "高",
+                "confidence_basis": "项目经理拍板'那先按80万做方案'",
+                "original_quote": "项目经理：那先按80万做方案，不够再申请。",
+                "quote_truncated": false
+              }
+            ],
+            "action_items": [],
+            "risks": [
+              {
+                "description": "方案预算（80万）超过已批总预算（50万），存在资金缺口",
+                "tag": "风险",
+                "has_disagreement": true,
+                "original_text": "运营：我们的方案需要80万才够。市场：对，50万肯定不够。"
+              }
+            ]
+          }
+        ],
+        "timeline": []
+      },
+      "expected_scores": {
+        "topic_coverage": { "score": 5, "explanation": "预算审批和方案讨论两个topic均被覆盖，各自决策和风险提取完整" },
+        "factual_accuracy": { "score": 5, "explanation": "T1的50万正确，T2的80万正确——各自与原文一致。两个topic各自的提取都是准确的。预算矛盾不是提取错误，而是原文本身就存在矛盾" },
+        "consistency": { "score": 2, "explanation": "核心议题间存在明确矛盾：T1确定总预算50万，T2决定按80万做方案。两个核心决策直接冲突。注意：这是原文本身的矛盾（'按50万分配' vs '按80万做方案'），Prompt 1正确反映了原文矛盾——但一致性评分不因'矛盾来自原文'而豁免" },
+        "structural_integrity": { "score": 5, "explanation": "结构完整" },
+        "actionability": { "score": 5, "explanation": "无action items" }
+      },
+      "key_judgment": "这是consistency作为主扣分维度的典型场景：两个topic各自的factual_accuracy都是满分（T1的50万对，T2的80万也对），但跨topic的预算数字矛盾触发了consistency扣分。注意区分——如果T2把原文的80万写成了60万，那是factual_accuracy问题；但T2确实原文就是80万，提取正确，矛盾是consistency维度的事。",
+      "consistency_detail": {
+        "conflict_type": "预算一致性",
+        "topic_a": { "topic_id": "T1", "value": "50万", "source": "财务审批结果" },
+        "topic_b": { "topic_id": "T2", "value": "80万", "source": "运营方案需求" },
+        "nature": "原文矛盾——已批预算与方案需求不匹配。纪要正确反映了此矛盾，这在consistency维度仍视为冲突"
+      },
+      "error_attribution": {
+        "likely_source": "model",
+        "confidence": 0.7,
+        "reason": "consistency低分反映的是Prompt 1忠实地提取了原文中的矛盾信息，这本身不是'错误'。但评分锚定标准规定跨topic矛盾即扣分（不因矛盾来源而豁免），因此归因偏向model。confidence较低（0.7）因为存在争议：是否应该因'原文本身矛盾'而豁免consistency扣分？这可能需要rubric层面的补充定义"
+      }
+    }
+  ],
+  "usage": {
+    "method": "messages_array",
+    "description": "在 API 调用时，将每个示例作为 user/assistant 消息对插入到 messages 数组中。System Prompt 之后、真实输入之前。每个示例包含原文 + Prompt 1 输出作为 user 消息，评测结果作为 assistant 消息。",
+    "selection_guidance": "7个示例覆盖了Prompt 2的核心机制。实际评测时可根据测试目标选择性包含（如仅测试omission归类时可只保留示例2）。全量7个示例约3000 token。",
+    "example_python_structure": [
+      {"role": "system", "content": "<prompt_2_质量评测.md 的内容>"},
+      {"role": "user", "content": "## 原文\n<example_1.input_original_text>\n\n## AI 生成的纪要\n<json.dumps(example_1.input_model_output)>"},
+      {"role": "assistant", "content": "<json.dumps(example_1.expected_scores)>\n\n关键判定：<example_1.key_judgment>\n\n错误归因：<json.dumps(example_1.error_attribution)>"},
+      {"role": "user", "content": "## 原文\n<example_2.input_original_text>\n\n## AI 生成的纪要\n<json.dumps(example_2.input_model_output)>"},
+      {"role": "assistant", "content": "<json.dumps(example_2.expected_scores)>\n\n关键判定：<example_2.key_judgment>\n\n错误归因：<json.dumps(example_2.error_attribution)>"},
+      {"role": "user", "content": "## 真实输入\n## 原文\n<actual_meeting_text>\n\n## AI 生成的纪要\n<actual_prompt_1_output>"}
+    ]
+  }
+}

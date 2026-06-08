@@ -4,6 +4,37 @@
 
 ---
 
+## [Prompt 2 V1.4 Few-shot Examples] — 2026-06-08
+
+### 变更文件
+- `v1/prompt_2_few_shot_examples.json`（新增）
+
+### 示例覆盖（7 个）
+
+| 示例 | 测试目标 | 关键场景 |
+|------|---------|---------|
+| 1 | 合理归纳不扣分 | 「延后到双11」→「618暂停拼团」= 状态强度未变 |
+| 2 | omission 归类 | Risk 遗漏 → topic_coverage 扣分，factual_accuracy 保持 5 |
+| 3 | 双重扣分禁止 | 80万→60万 → 只扣 factual_accuracy，不重复扣 structural/consistency |
+| 4 | rubric 边界 | 「评估B模块」≠「做B模块」= 语义等价规则不够精确 |
+| 5 | ambiguous 边界 | 「可能要评估」= 决策 vs 建议的判定分歧，含两种对立观点完整推理 |
+| 6 | actionability | owner=「待补充」+ deadline=「尽快」+ 任务不可执行 → 3 项叠加取 2 分 |
+| 7 | consistency | T1 预算 50 万 vs T2 方案 80 万 → factual 各 5 分但 consistency = 2 |
+
+### V1.4 修正记录（相比用户原版 5 个示例）
+
+| 优先级 | 示例 | 修正内容 |
+|--------|------|---------|
+| P0 | 示例 2 | omission 从 factual_accuracy 移至 topic_coverage：factual_accuracy 5→5，topic_coverage 5→4 |
+| P0 | 示例 3 | structural_integrity 4→5（不重复扣分）；JSON 补全 time_range/discussion_summary |
+| P1 | 示例 1 | original_quote 从「运营：建议延后到双11」改为「项目经理：好，那618阶段先不做拼团」 |
+| P2 | 示例 4 | 补充 actionability 判定说明（owner=待补+deadline=待补→actionability≤4） |
+| P2 | 示例 5 | 新增两种对立观点的完整展示（含各自评分和推理链） |
+| P2 | 新增 6 | actionability 维度独立示例 |
+| P2 | 新增 7 | consistency 作为主扣分维度的跨 topic 预算矛盾示例 |
+
+---
+
 ## [Prompt 2 V1.4] — 2026-06-08
 
 ### 变更文件
