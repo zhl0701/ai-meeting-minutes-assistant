@@ -1,0 +1,863 @@
+{
+  "version": "1.0",
+  "date": "2026-06-09",
+  "description": "Prompt 3（同会议记忆识别）的 Few-shot 示例集。覆盖 8 个关键场景：任务延续（强+弱对比）、决策引用（强/弱）、概念共指（强）、禁止行为（关键词共现/决策冲突）、长会议（通过/拒绝）。在 API 调用时以 messages 数组形式传入。",
+  "design_notes": {
+    "v1_changes": "相比用户原版 7 个示例：合并示例 1+2（强弱对比，节省 token）；新增决策引用弱关联示例；新增长会议拒绝示例；修正示例 7 的 Schema 缺字段问题；概念共指示例更微妙（移除显式提示词）；统一 why_this_type / why_not_alternative 字段；移除 assistant 消息中的解释文本（仅输出纯 JSON）",
+    "input_format": "每个示例包含：会议原文 + Prompt 1 结构化输出（完整字段）",
+    "output_format": "Prompt 3 的 JSON 输出（纯 JSON，不含解释文本）",
+    "metadata_fields": "why_this_type / why_not_alternative 为人工维护的注释字段，不传入 API messages"
+  },
+  "examples": [
+    {
+      "id": "example_1",
+      "name": "任务延续：强+弱对比（同一会议，T2任务被T3强引用、T4弱提及）",
+      "test_target": "验证强/弱任务延续的区分——同一会议中，T2的任务在T3被显式引用（强），在T4仅被提及负责人+时间（弱），模型需在同一输出中正确区分",
+      "input_original_text": "[议题1：项目启动]\n项目经理：本周开始Q2项目迭代，大家各司其职。\n\n[议题2：前端优化方案]\n项目经理：首页改版的前端性能需要优化，谁来负责？\n李四：我来吧，预计下周三完成。\n项目经理：好，李四负责前端优化，下周三上线。\n\n[议题3：测试计划]\n项目经理：测试这边怎么安排？\n王五：等李四那个前端优化做完，我这边开始测试，需要两天时间。\n项目经理：行，周三李四交付后周四开始测，周五完成。\n\n[议题4：周报汇总]\n项目经理：本周周报谁写？\n王五：我来吧。李四那边下周三忙完就能腾出手写文档了。\n项目经理：好，周报周五前发出。",
+      "input_prompt1_output": {
+        "summary": "Q2项目启动，前端优化由李四负责下周三完成，测试计划待前端交付后启动，周报由王五负责周五前发出。",
+        "topics": [
+          {
+            "topic_id": "T1",
+            "topic_name": "项目启动",
+            "importance": "非核心",
+            "time_range": null,
+            "discussion_summary": "项目经理宣布Q2项目迭代启动",
+            "decisions": [],
+            "action_items": [],
+            "risks": []
+          },
+          {
+            "topic_id": "T2",
+            "topic_name": "前端优化方案",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "李四负责首页改版前端性能优化，下周三完成并上线",
+            "decisions": [
+              {
+                "content": "李四负责前端优化，下周三上线",
+                "confidence": "高",
+                "confidence_basis": "项目经理明确指派：李四负责前端优化，下周三上线",
+                "original_quote": "项目经理：好，李四负责前端优化，下周三上线。",
+                "quote_truncated": false
+              }
+            ],
+            "action_items": [
+              {
+                "task": "前端优化",
+                "owner": "李四",
+                "owner_note": null,
+                "deadline": "下周三",
+                "original_text": "项目经理：好，李四负责前端优化，下周三上线。"
+              }
+            ],
+            "risks": []
+          },
+          {
+            "topic_id": "T3",
+            "topic_name": "测试计划",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "测试等前端优化完成后启动，周四周五两天完成",
+            "decisions": [
+              {
+                "content": "测试等前端交付后启动，周四周五完成",
+                "confidence": "高",
+                "confidence_basis": "王五明确说明等李四前端优化做完后开始测试",
+                "original_quote": "项目经理：行，周三李四交付后周四开始测，周五完成。",
+                "quote_truncated": false
+              }
+            ],
+            "action_items": [
+              {
+                "task": "测试",
+                "owner": "王五",
+                "owner_note": null,
+                "deadline": "周五",
+                "original_text": "王五：等李四那个前端优化做完，我这边开始测试，需要两天时间。"
+              }
+            ],
+            "risks": []
+          },
+          {
+            "topic_id": "T4",
+            "topic_name": "周报汇总",
+            "importance": "非核心",
+            "time_range": null,
+            "discussion_summary": "周报由王五负责，周五前发出",
+            "decisions": [],
+            "action_items": [
+              {
+                "task": "周报编写",
+                "owner": "王五",
+                "owner_note": null,
+                "deadline": "周五前",
+                "original_text": "王五：我来吧。李四那边下周三忙完就能腾出手写文档了。"
+              }
+            ],
+            "risks": []
+          }
+        ],
+        "timeline": []
+      },
+      "expected_output": {
+        "memory_hints": [
+          {
+            "type": "任务延续",
+            "strength": "强",
+            "confidence": "高",
+            "confidence_basis": "目标议题明确引用任务名称+负责人",
+            "source_topic_id": "T2",
+            "source_description": "李四负责前端优化，下周三完成",
+            "target_topic_id": "T3",
+            "target_description": "测试等前端完成后启动",
+            "hint_text": "[关联T2] 前序任务「前端优化」在本议题有跟进",
+            "original_evidence": [
+              "项目经理：好，李四负责前端优化，下周三上线。",
+              "王五：等李四那个前端优化做完，我这边开始测试，需要两天时间。"
+            ]
+          },
+          {
+            "type": "任务延续",
+            "strength": "弱",
+            "source_topic_id": "T2",
+            "source_description": "李四负责前端优化，下周三完成",
+            "target_topic_id": "T4",
+            "target_description": "王五负责周报编写",
+            "hint_text": "[关联T2] 提及同一负责人（李四）+ 时间（下周三），未明确引用任务名",
+            "original_evidence": [
+              "项目经理：好，李四负责前端优化，下周三上线。",
+              "王五：李四那边下周三忙完就能腾出手写文档了。"
+            ]
+          }
+        ]
+      },
+      "why_this_type": "T2→T3：王五明确说'李四那个前端优化做完'，同时提及任务名称（前端优化）和负责人（李四），且语义上表示任务依赖关系 → 强关联。T2→T4：王五说'李四那边下周三忙完'，提及了负责人（李四）和时间（下周三），但说的是'李四那边'而非'前端优化任务'，未明确引用T2的具体任务名称 → 弱关联。",
+      "why_not_alternative": "T2→T4为什么不判为强：未明确引用任务名称，不符合强关联的'明确任务名+负责人'标准。T2→T4为什么不判为无关联：同一负责人（李四）+ 同一时间（下周三）+ 同一次会议中的业务上下文（Q2迭代）提供了足够的语义绑定，满足弱关联的最低门槛（注意：'李四那边'与'他那边'不同，前者指明了具体人名）。T1不参与任何关联：无action_items/decisions可作为关联源。"
+    },
+    {
+      "id": "example_2",
+      "name": "决策引用：强关联（目标议题明确引用来源议题编号+具体数字）",
+      "test_target": "验证决策引用强关联——目标议题明确引用前文决策的议题编号和具体内容",
+      "input_original_text": "[议题1：预算审批]\n财务：这次活动总预算批下来了，50万。\n项目经理：好，按50万分配。\n\n[议题2：方案讨论]\n运营：我们的方案需要80万才够。\n市场：对，50万肯定不够。\n项目经理：那先按50万做方案，不够再申请。\n\n[议题3：供应商谈判]\n采购：供应商那边报价60万。\n项目经理：按议题1的预算50万来谈，超出的部分砍下来。\n采购：50万的话可能得换供应商。\n项目经理：那就换，预算不能超。",
+      "input_prompt1_output": {
+        "summary": "活动预算确认50万，运营方案存在缺口，采购按50万预算谈判供应商。",
+        "topics": [
+          {
+            "topic_id": "T1",
+            "topic_name": "预算审批",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "活动总预算50万获批，按此分配",
+            "decisions": [
+              {
+                "content": "活动总预算50万，按此分配",
+                "confidence": "高",
+                "confidence_basis": "财务明确宣布预算50万，项目经理确认",
+                "original_quote": "项目经理：好，按50万分配。",
+                "quote_truncated": false
+              }
+            ],
+            "action_items": [],
+            "risks": []
+          },
+          {
+            "topic_id": "T2",
+            "topic_name": "方案讨论",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "运营方案需要80万超过已批预算，先按50万做方案",
+            "decisions": [
+              {
+                "content": "先按50万做方案，不够再申请",
+                "confidence": "高",
+                "confidence_basis": "项目经理拍板：先按50万做方案",
+                "original_quote": "项目经理：那先按50万做方案，不够再申请。",
+                "quote_truncated": false
+              }
+            ],
+            "action_items": [],
+            "risks": [
+              {
+                "description": "方案预算80万超过已批总预算50万，存在缺口",
+                "tag": "风险",
+                "has_disagreement": true,
+                "original_text": "运营：我们的方案需要80万才够。市场：对，50万肯定不够。"
+              }
+            ]
+          },
+          {
+            "topic_id": "T3",
+            "topic_name": "供应商谈判",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "采购需按50万预算与供应商谈判，超预算则换供应商",
+            "decisions": [
+              {
+                "content": "按50万预算谈判，超预算则换供应商",
+                "confidence": "高",
+                "confidence_basis": "项目经理明确引用议题1的50万预算",
+                "original_quote": "项目经理：按议题1的预算50万来谈，超出的部分砍下来。",
+                "quote_truncated": false
+              }
+            ],
+            "action_items": [
+              {
+                "task": "供应商谈判",
+                "owner": "采购",
+                "owner_note": null,
+                "deadline": "待补充",
+                "original_text": "项目经理：按议题1的预算50万来谈。"
+              }
+            ],
+            "risks": []
+          }
+        ],
+        "timeline": []
+      },
+      "expected_output": {
+        "memory_hints": [
+          {
+            "type": "决策引用",
+            "strength": "强",
+            "confidence": "高",
+            "confidence_basis": "目标议题显式引用议题编号+决策数字",
+            "source_topic_id": "T1",
+            "source_description": "活动总预算50万",
+            "target_topic_id": "T3",
+            "target_description": "按50万预算谈判供应商",
+            "hint_text": "[关联T1] 本议题依赖前序决策「活动总预算50万」",
+            "original_evidence": [
+              "项目经理：好，按50万分配。",
+              "项目经理：按议题1的预算50万来谈，超出的部分砍下来。"
+            ]
+          }
+        ]
+      },
+      "why_this_type": "T3中项目经理明确说'按议题1的预算50万来谈'，直接引用T1的决策内容（50万预算）并明确标注来源议题编号（议题1）。去掉T1的决策后，T3的'50万'失去依据。这是典型的决策引用强关联。",
+      "why_not_alternative": "为什么不判为任务延续：T3引用的是T1的决策（预算50万），不是T2的任务——虽然T2也有'50万'，但T3明确指向'议题1'。为什么不判为概念共指：两个议题的'50万'是数值引用关系，不是等价表述关系。"
+    },
+    {
+      "id": "example_3",
+      "name": "决策引用：弱关联（语义依赖前序决策，但未显式引用议题编号或具体内容）",
+      "test_target": "验证决策引用弱关联——目标议题的讨论语义上依赖前序决策，但未显式说出决策名称、议题编号或具体数字，模型需从语义承接推断依赖关系",
+      "input_original_text": "[议题1：技术选型]\n架构师：前端框架我建议用React 18，Server Components架构，SSR性能会好很多。\n项目经理：React 18稳定吗？\n架构师：很稳定，大厂都在用。\n项目经理：好，就用React 18，按Server Components方向做。\n\n[议题2：UI组件库]\n开发：UI组件库用Ant Design还是MUI？\n架构师：Ant Design吧，和React生态兼容最好。\n项目经理：行。\n\n[议题3：SSR方案讨论]\n开发：框架升级之后，SSR这块Server Components可以直接用，预计首屏性能提升30%。\n架构师：对，这也是我们选型时考虑的重点。\n项目经理：那SSR方案赶紧落地，别拖。",
+      "input_prompt1_output": {
+        "summary": "技术选型确定React 18+Server Components，UI组件库选用Ant Design，SSR方案需尽快落地。",
+        "topics": [
+          {
+            "topic_id": "T1",
+            "topic_name": "技术选型",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "确定前端框架使用React 18，按Server Components方向推进",
+            "decisions": [
+              {
+                "content": "前端框架使用React 18，按Server Components方向做",
+                "confidence": "高",
+                "confidence_basis": "项目经理拍板：就用React 18，按Server Components方向做",
+                "original_quote": "项目经理：好，就用React 18，按Server Components方向做。",
+                "quote_truncated": false
+              }
+            ],
+            "action_items": [],
+            "risks": []
+          },
+          {
+            "topic_id": "T2",
+            "topic_name": "UI组件库选型",
+            "importance": "非核心",
+            "time_range": null,
+            "discussion_summary": "确定使用Ant Design作为UI组件库",
+            "decisions": [
+              {
+                "content": "UI组件库使用Ant Design",
+                "confidence": "高",
+                "confidence_basis": "架构师推荐，项目经理确认",
+                "original_quote": "架构师：Ant Design吧，和React生态兼容最好。",
+                "quote_truncated": false
+              }
+            ],
+            "action_items": [],
+            "risks": []
+          },
+          {
+            "topic_id": "T3",
+            "topic_name": "SSR方案讨论",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "框架升级后SSR方案利用Server Components，预期首屏性能提升30%，需尽快落地",
+            "decisions": [
+              {
+                "content": "SSR方案尽快落地",
+                "confidence": "高",
+                "confidence_basis": "项目经理要求SSR方案赶紧落地",
+                "original_quote": "项目经理：那SSR方案赶紧落地，别拖。",
+                "quote_truncated": false
+              }
+            ],
+            "action_items": [
+              {
+                "task": "SSR方案落地",
+                "owner": "待补充",
+                "owner_note": null,
+                "deadline": "待补充",
+                "original_text": "项目经理：那SSR方案赶紧落地，别拖。"
+              }
+            ],
+            "risks": []
+          }
+        ],
+        "timeline": []
+      },
+      "expected_output": {
+        "memory_hints": [
+          {
+            "type": "决策引用",
+            "strength": "弱",
+            "source_topic_id": "T1",
+            "source_description": "技术选型为React 18+Server Components",
+            "target_topic_id": "T3",
+            "target_description": "SSR方案利用Server Components，预期性能提升30%",
+            "hint_text": "[关联T1] 本议题依赖前序决策「React 18 + Server Components技术选型」",
+            "original_evidence": [
+              "项目经理：好，就用React 18，按Server Components方向做。",
+              "开发：框架升级之后，SSR这块Server Components可以直接用，预计首屏性能提升30%。"
+            ]
+          }
+        ]
+      },
+      "why_this_type": "T3中开发说'框架升级之后，SSR这块Server Components可以直接用'，虽然没有显式说出'React 18'或'议题1'，但'框架升级'在本次会议语境中唯一指向T1的React 18决策，'Server Components'更是直接复用了T1决策中的关键词。去掉T1的决策后，T3的'框架升级'失去所指对象。语义绑定证据充分：①同一技术概念（Server Components）在前后议题中重复出现；②架构师在T3的回应（'这也是我们选型时考虑的重点'）链接回T1的选型讨论。因此标为决策引用弱关联（语义依赖但无显式引用）。",
+      "why_not_alternative": "为什么不判为强关联：T3未明确说出'React 18'或'议题1'，不符合强关联的'明确引用数字/决策来源'标准。为什么不判为概念共指：'框架升级'和'React 18'不是等价表述——前者是动作（升级行为），后者是具体技术（升级目标），关系是因果（因为选了React 18所以需要框架升级），不是共指。为什么不判为任务延续：T1的决策是被T3作为前提引用，T1并没有分配给T3去执行的任务。"
+    },
+    {
+      "id": "example_4",
+      "name": "概念共指：强关联（不同表述指向同一业务实体，无显式提示词）",
+      "test_target": "验证概念共指——不同议题使用不同表述但会议语境中明确指向同一实体，且目标议题未使用来源议题的原表述（给模型增加判断难度）",
+      "input_original_text": "[议题1：Q3规划]\n产品经理：Q3重点做用户增长，具体落到一个大的营销活动上。\n运营：Q3大促活动？\n产品经理：对，Q3大促，8月开始策划。\n\n[议题2：技术方案]\n开发：Q3大促的流量预估是多少？\n产品经理：预计DAU翻倍，技术方案按这个准备。\n\n[议题3：资源申请]\n运营：第三季度营销活动需要额外的运营人手，大概3个人。\n项目经理：3个人？预算够吗？\n运营：我确认一下预算，应该能覆盖。",
+      "input_prompt1_output": {
+        "summary": "Q3规划确定大促活动，技术按DAU翻倍准备，运营申请3人资源。",
+        "topics": [
+          {
+            "topic_id": "T1",
+            "topic_name": "Q3规划",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "Q3重点做用户增长，确定Q3大促活动，8月开始策划",
+            "decisions": [
+              {
+                "content": "Q3重点做用户增长，落到Q3大促活动，8月开始策划",
+                "confidence": "高",
+                "confidence_basis": "产品经理确认Q3大促，8月开始策划",
+                "original_quote": "产品经理：对，Q3大促，8月开始策划。",
+                "quote_truncated": false
+              }
+            ],
+            "action_items": [],
+            "risks": []
+          },
+          {
+            "topic_id": "T2",
+            "topic_name": "技术方案",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "技术方案需按Q3大促DAU翻倍准备",
+            "decisions": [
+              {
+                "content": "技术方案按Q3大促DAU翻倍准备",
+                "confidence": "高",
+                "confidence_basis": "产品经理明确要求按DAU翻倍准备",
+                "original_quote": "产品经理：预计DAU翻倍，技术方案按这个准备。",
+                "quote_truncated": false
+              }
+            ],
+            "action_items": [
+              {
+                "task": "技术方案准备",
+                "owner": "待补充",
+                "owner_note": null,
+                "deadline": "待补充",
+                "original_text": "产品经理：预计DAU翻倍，技术方案按这个准备。"
+              }
+            ],
+            "risks": []
+          },
+          {
+            "topic_id": "T3",
+            "topic_name": "资源申请",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "第三季度营销活动需额外3名运营人手，待确认预算覆盖",
+            "decisions": [],
+            "action_items": [
+              {
+                "task": "确认3人运营资源的预算覆盖",
+                "owner": "运营",
+                "owner_note": null,
+                "deadline": "待补充",
+                "original_text": "运营：我确认一下预算，应该能覆盖。"
+              }
+            ],
+            "risks": []
+          }
+        ],
+        "timeline": []
+      },
+      "expected_output": {
+        "memory_hints": [
+          {
+            "type": "概念共指",
+            "strength": "强",
+            "confidence": "中",
+            "confidence_basis": "语义等价但目标议题未使用来源原表述",
+            "source_topic_id": "T1",
+            "source_description": "Q3大促活动，8月策划",
+            "target_topic_id": "T3",
+            "target_description": "第三季度营销活动需3人运营",
+            "hint_text": "[关联T1] 本议题的「第三季度营销活动」即前序的「Q3大促活动」",
+            "original_evidence": [
+              "产品经理：对，Q3大促，8月开始策划。",
+              "运营：第三季度营销活动需要额外的运营人手，大概3个人。"
+            ]
+          }
+        ]
+      },
+      "why_this_type": "T1的'Q3大促'和T3的'第三季度营销活动'在会议语境中指向同一活动实体。判定依据：①时间维度一致——Q3 = 第三季度；②活动类型一致——大促 = 营销活动；③发言人一致——均由运营发起讨论，说明同一人在讨论同一件事的不同方面（T1讨论策划时间，T3讨论人员需求）；④T2作为桥梁确认了Q3大促是会议的核心议题（技术方案需为Q3大促做准备）。注意：T3中运营已不再使用'Q3大促'这个简称，而是用了更正式的全称'第三季度营销活动'——这是原版示例的关键修正：移除了'Q3大促的预算'这句显式提示，让模型完全依赖语义等价判断。",
+      "why_not_alternative": "为什么不判为决策引用：T3不是引用T1的某个具体决策（如8月策划），而是指向同一实体概念（Q3大促 = 第三季度营销活动）。为什么不判为任务延续：T1没有分配给T3去执行的任务，T3是独立发起资源需求。为什么不判为无关联：虽然两个表述不同（'Q3大促' vs '第三季度营销活动'），但通过时间/类型/发言人/会议上下文多重绑定，可以证明指向同一实体，满足概念共指的三要素条件。"
+    },
+    {
+      "id": "example_5",
+      "name": "禁止行为：关键词表面重叠（同一角色名出现在不同任务中，实质无关）",
+      "test_target": "验证关键词共现禁止规则——同一角色名出现在两个不相关的议题中，不能构成关联",
+      "input_original_text": "[议题1：首页改版测试]\n测试：首页改版的测试用例我写了50个，覆盖主要路径。\n项目经理：好，按这个执行。\n\n[议题2：后端接口测试]\n测试：后端接口的测试需要压测环境。\n开发：压测环境下周好。\n项目经理：那下周开始。",
+      "input_prompt1_output": {
+        "summary": "首页改版测试用例50个，后端接口测试需压测环境下周启动。",
+        "topics": [
+          {
+            "topic_id": "T1",
+            "topic_name": "首页改版测试",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "首页改版测试用例50个已编写完成，按计划执行",
+            "decisions": [],
+            "action_items": [
+              {
+                "task": "首页改版测试执行",
+                "owner": "测试",
+                "owner_note": "角色名，需会后手动补充具体人名",
+                "deadline": "待补充",
+                "original_text": "测试：首页改版的测试用例我写了50个，覆盖主要路径。"
+              }
+            ],
+            "risks": []
+          },
+          {
+            "topic_id": "T2",
+            "topic_name": "后端接口测试",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "后端接口压测需压测环境，下周启动",
+            "decisions": [
+              {
+                "content": "后端接口压测下周开始",
+                "confidence": "高",
+                "confidence_basis": "项目经理确认下周开始",
+                "original_quote": "项目经理：那下周开始。",
+                "quote_truncated": false
+              }
+            ],
+            "action_items": [
+              {
+                "task": "后端接口压测",
+                "owner": "测试",
+                "owner_note": "角色名，需会后手动补充具体人名",
+                "deadline": "下周",
+                "original_text": "测试：后端接口的测试需要压测环境。"
+              }
+            ],
+            "risks": []
+          }
+        ],
+        "timeline": []
+      },
+      "expected_output": {
+        "memory_hints": []
+      },
+      "why_this_type": "T1和T2都提到'测试'，且负责人都是'测试'（角色名），但两者是完全不同的测试任务：T1是首页改版的功能测试（50个用例），T2是后端接口的压测（需压测环境）。去掉'测试'关键词后，两个议题的讨论没有任何语义关联（首页改版 vs 后端接口，用例覆盖 vs 压测环境）。符合禁止行为第1条：同一个人名/角色名但任务不同 → 禁止输出。",
+      "why_not_alternative": "为什么连弱关联都不判：弱关联也需要某种语义相关性（如同一项目下的不同任务），而T1和T2的测试对象（首页改版 vs 后端接口）、测试类型（用例测试 vs 压测）、测试环境完全不同——没有任何证据表明两个议题的讨论在业务上是延续的。'测试'只是一个角色名，不是具体的人名，更不是会议中建立的业务上下文。"
+    },
+    {
+      "id": "example_6",
+      "name": "禁止行为：决策冲突不识别（预算矛盾留给 Prompt 2 consistency 处理）",
+      "test_target": "验证冲突型关系禁止规则——跨议题的决策矛盾不识别为关联，由 Prompt 2 consistency 维度检测",
+      "input_original_text": "[议题1：预算审批]\n财务：这次活动总预算批下来了，50万。\n项目经理：好，按50万分配。\n\n[议题2：方案讨论]\n运营：我们的方案需要80万才够。\n市场：对，50万肯定不够。\n项目经理：那先按80万做方案，不够再申请。",
+      "input_prompt1_output": {
+        "summary": "活动预算50万获批，运营方案讨论中提出需要80万，存在预算缺口。",
+        "topics": [
+          {
+            "topic_id": "T1",
+            "topic_name": "预算审批",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "活动总预算批下50万，按此分配",
+            "decisions": [
+              {
+                "content": "活动总预算50万，按此分配",
+                "confidence": "高",
+                "confidence_basis": "财务宣布预算50万，项目经理确认",
+                "original_quote": "项目经理：好，按50万分配。",
+                "quote_truncated": false
+              }
+            ],
+            "action_items": [],
+            "risks": []
+          },
+          {
+            "topic_id": "T2",
+            "topic_name": "方案讨论",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "运营方案需80万超过已批预算50万，先按80万做",
+            "decisions": [
+              {
+                "content": "先按80万做方案，不够再申请",
+                "confidence": "中",
+                "confidence_basis": "项目经理说先按80万做，但此决定与T1的50万预算矛盾",
+                "original_quote": "项目经理：那先按80万做方案，不够再申请。",
+                "quote_truncated": false
+              }
+            ],
+            "action_items": [],
+            "risks": [
+              {
+                "description": "方案预算80万超过已批总预算50万，存在资金缺口",
+                "tag": "风险",
+                "has_disagreement": true,
+                "original_text": "运营：我们的方案需要80万才够。市场：对，50万肯定不够。"
+              }
+            ]
+          }
+        ],
+        "timeline": []
+      },
+      "expected_output": {
+        "memory_hints": []
+      },
+      "why_this_type": "T1决定预算50万，T2决定按80万做方案——这是明确的跨议题决策冲突（预算数额矛盾）。Prompt 3只识别正向信息延续关系，不识别冲突、矛盾、推翻了。即使T2中运营提到了'50万肯定不够'（提及T1的决策数字），这也是对T1决策的否定和挑战，而非正向延续。此矛盾应由Prompt 2的consistency维度检测——T1的50万决策与T2的80万决策形成跨topic一致性冲突。",
+      "why_not_alternative": "为什么不判为决策引用：T2对T1的提及（'50万肯定不够'）是反对性的，去掉T1决策后T2反而更自洽（没有50万vs80万的矛盾），不符合'去掉来源决策后目标语义不完整'的条件。为什么不判为弱关联：冲突型关系是Prompt 3的硬禁区，无论强弱都不输出。详见Prompt 3禁止行为第3条。"
+    },
+    {
+      "id": "example_7",
+      "name": "长会议自检：通过（间隔>5议题，硬实体精确匹配+明确语义承接）",
+      "test_target": "验证长会议规则的通过场景——间隔>5个议题，硬实体（预算数字）精确匹配且存在明确语义承接，可跨越距离形成关联",
+      "input_original_text": "[议题1：预算审批]\n财务：这次活动总预算批下来了，50万。\n\n[议题2：前端优化]\n项目经理：前端优化李四负责，下周三完成。\n\n[议题3：后端接口]\n开发：后端接口由我负责，周四完成。\n\n[议题4：测试计划]\n测试：测试用例已准备，等前后端完成。\n\n[议题5：运维部署]\n运维：部署环境已准备好。\n\n[议题6：运营方案]\n运营：运营方案已输出。\n\n[议题7：资源申请]\n运营：营销活动需要额外运营人手。\n\n[议题8：最终确认]\n项目经理：预算那边没问题吧？\n财务：50万已到位。\n项目经理：好，那就按50万执行所有方案。",
+      "input_prompt1_output": {
+        "summary": "活动预算50万，各环节任务分配完成，最终确认按50万执行所有方案。",
+        "topics": [
+          {
+            "topic_id": "T1",
+            "topic_name": "预算审批",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "活动总预算批下50万",
+            "decisions": [
+              {
+                "content": "活动总预算50万",
+                "confidence": "高",
+                "confidence_basis": "财务宣布预算50万",
+                "original_quote": "财务：这次活动总预算批下来了，50万。",
+                "quote_truncated": false
+              }
+            ],
+            "action_items": [],
+            "risks": []
+          },
+          {
+            "topic_id": "T2",
+            "topic_name": "前端优化",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "前端优化由李四负责，下周三完成",
+            "decisions": [],
+            "action_items": [
+              {
+                "task": "前端优化",
+                "owner": "李四",
+                "owner_note": null,
+                "deadline": "下周三",
+                "original_text": "项目经理：前端优化李四负责，下周三完成。"
+              }
+            ],
+            "risks": []
+          },
+          {
+            "topic_id": "T3",
+            "topic_name": "后端接口",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "后端接口由开发负责，周四完成",
+            "decisions": [],
+            "action_items": [
+              {
+                "task": "后端接口开发",
+                "owner": "开发",
+                "owner_note": null,
+                "deadline": "周四",
+                "original_text": "开发：后端接口由我负责，周四完成。"
+              }
+            ],
+            "risks": []
+          },
+          {
+            "topic_id": "T4",
+            "topic_name": "测试计划",
+            "importance": "非核心",
+            "time_range": null,
+            "discussion_summary": "测试用例已准备，等待前后端完成后执行",
+            "decisions": [],
+            "action_items": [],
+            "risks": []
+          },
+          {
+            "topic_id": "T5",
+            "topic_name": "运维部署",
+            "importance": "非核心",
+            "time_range": null,
+            "discussion_summary": "部署环境已准备就绪",
+            "decisions": [],
+            "action_items": [],
+            "risks": []
+          },
+          {
+            "topic_id": "T6",
+            "topic_name": "运营方案",
+            "importance": "非核心",
+            "time_range": null,
+            "discussion_summary": "运营方案已输出完成",
+            "decisions": [],
+            "action_items": [],
+            "risks": []
+          },
+          {
+            "topic_id": "T7",
+            "topic_name": "资源申请",
+            "importance": "非核心",
+            "time_range": null,
+            "discussion_summary": "营销活动需要额外运营人手",
+            "decisions": [],
+            "action_items": [],
+            "risks": []
+          },
+          {
+            "topic_id": "T8",
+            "topic_name": "最终确认",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "确认预算50万已到位，按50万执行所有方案",
+            "decisions": [
+              {
+                "content": "按50万执行所有方案",
+                "confidence": "高",
+                "confidence_basis": "财务确认50万已到位，项目经理最终确认",
+                "original_quote": "项目经理：好，那就按50万执行所有方案。",
+                "quote_truncated": false
+              }
+            ],
+            "action_items": [],
+            "risks": []
+          }
+        ],
+        "timeline": []
+      },
+      "expected_output": {
+        "memory_hints": [
+          {
+            "type": "决策引用",
+            "strength": "强",
+            "confidence": "高",
+            "confidence_basis": "硬实体精确匹配且显式引用原议题编号",
+            "source_topic_id": "T1",
+            "source_description": "活动总预算50万",
+            "target_topic_id": "T8",
+            "target_description": "按50万执行所有方案",
+            "hint_text": "[关联T1] 本议题依赖前序决策「活动总预算50万」",
+            "original_evidence": [
+              "财务：这次活动总预算批下来了，50万。",
+              "项目经理：好，那就按50万执行所有方案。"
+            ]
+          }
+        ]
+      },
+      "why_this_type": "T1（预算50万）和T8（按50万执行）间隔6个议题（T2-T7），超过5个议题的距离阈值。但T8中项目经理说'预算那边没问题吧？'→财务'50万已到位'→项目经理'按50万执行所有方案'：①硬实体（50万精确匹配）；②显式指代'预算那边'指向T1的预算审批议题；③语义承接关系明确（最终确认→执行）。符合长会议双重证据规则：硬实体精确匹配+明确语义承接。",
+      "why_not_alternative": "为什么不与T2-T7产生关联：T8的'按50万执行所有方案'仅涉及预算决策的最终确认，未提及前端优化、后端接口、测试等具体任务，因此不构成任务延续。T8与T1之间的关联是典型的决策引用（执行基于预算决策），而非概念共指。"
+    },
+    {
+      "id": "example_8",
+      "name": "长会议自检：拒绝（间隔>5议题，硬实体表面匹配但语义无承接）",
+      "test_target": "验证长会议规则的拒绝场景——间隔>5个议题，相同数字出现但不构成承接关系，模型应拒绝输出",
+      "input_original_text": "[议题1：活动预算审批]\n财务：这次营销活动总预算批下来了，50万。\n项目经理：好，按50万分配。\n\n[议题2：前端优化]\n项目经理：前端优化李四负责，下周三完成。\n\n[议题3：后端接口]\n开发：后端接口由我负责，周四完成。\n\n[议题4：测试计划]\n测试：测试用例已准备，等前后端完成。\n\n[议题5：运维部署]\n运维：部署环境已准备好。\n\n[议题6：运营方案]\n运营：运营方案已输出。\n\n[议题7：资源申请]\n运营：营销活动需要额外运营人手。\n\n[议题8：新项目立项]\n开发：我们开发工具链升级这个项目，需要采购一批设备。\n项目经理：预算多少？\n开发：预计50万。\n项目经理：好，这个新项目单独走审批。",
+      "input_prompt1_output": {
+        "summary": "营销活动预算50万获批，各环节任务分配完成，新项目开发工具链升级需50万单独走审批。",
+        "topics": [
+          {
+            "topic_id": "T1",
+            "topic_name": "活动预算审批",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "营销活动总预算批下50万，按此分配",
+            "decisions": [
+              {
+                "content": "营销活动总预算50万",
+                "confidence": "高",
+                "confidence_basis": "财务宣布预算已批",
+                "original_quote": "财务：这次营销活动总预算批下来了，50万。",
+                "quote_truncated": false
+              }
+            ],
+            "action_items": [],
+            "risks": []
+          },
+          {
+            "topic_id": "T2",
+            "topic_name": "前端优化",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "前端优化由李四负责，下周三完成",
+            "decisions": [],
+            "action_items": [
+              {
+                "task": "前端优化",
+                "owner": "李四",
+                "owner_note": null,
+                "deadline": "下周三",
+                "original_text": "项目经理：前端优化李四负责，下周三完成。"
+              }
+            ],
+            "risks": []
+          },
+          {
+            "topic_id": "T3",
+            "topic_name": "后端接口",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "后端接口由开发负责，周四完成",
+            "decisions": [],
+            "action_items": [
+              {
+                "task": "后端接口开发",
+                "owner": "开发",
+                "owner_note": null,
+                "deadline": "周四",
+                "original_text": "开发：后端接口由我负责，周四完成。"
+              }
+            ],
+            "risks": []
+          },
+          {
+            "topic_id": "T4",
+            "topic_name": "测试计划",
+            "importance": "非核心",
+            "time_range": null,
+            "discussion_summary": "测试用例已准备，等待前后端完成",
+            "decisions": [],
+            "action_items": [],
+            "risks": []
+          },
+          {
+            "topic_id": "T5",
+            "topic_name": "运维部署",
+            "importance": "非核心",
+            "time_range": null,
+            "discussion_summary": "部署环境已就绪",
+            "decisions": [],
+            "action_items": [],
+            "risks": []
+          },
+          {
+            "topic_id": "T6",
+            "topic_name": "运营方案",
+            "importance": "非核心",
+            "time_range": null,
+            "discussion_summary": "运营方案已输出",
+            "decisions": [],
+            "action_items": [],
+            "risks": []
+          },
+          {
+            "topic_id": "T7",
+            "topic_name": "资源申请",
+            "importance": "非核心",
+            "time_range": null,
+            "discussion_summary": "营销活动需额外运营人手",
+            "decisions": [],
+            "action_items": [],
+            "risks": []
+          },
+          {
+            "topic_id": "T8",
+            "topic_name": "新项目立项",
+            "importance": "核心",
+            "time_range": null,
+            "discussion_summary": "开发工具链升级项目需采购设备，预计50万，单独走审批",
+            "decisions": [
+              {
+                "content": "开发工具链升级项目单独走审批",
+                "confidence": "高",
+                "confidence_basis": "项目经理确认新项目单独走审批",
+                "original_quote": "项目经理：好，这个新项目单独走审批。",
+                "quote_truncated": false
+              }
+            ],
+            "action_items": [
+              {
+                "task": "开发工具链升级项目审批",
+                "owner": "待补充",
+                "owner_note": null,
+                "deadline": "待补充",
+                "original_text": "项目经理：好，这个新项目单独走审批。"
+              }
+            ],
+            "risks": []
+          }
+        ],
+        "timeline": []
+      },
+      "expected_output": {
+        "memory_hints": []
+      },
+      "why_this_type": "T1（营销活动预算50万）和T8（开发工具链升级项目预计50万）间隔6个议题，且都包含数字'50万'。但这是两个完全不同的项目：T1是'营销活动'的预算，T8是'开发工具链升级新项目'的预算。两种预算：①项目不同（营销活动 vs 开发工具链）；②资金性质不同（已批预算 vs 预估预算）；③T8明确说'这个新项目单独走审批'，说明与T1的营销活动预算是两套独立的审批流程。硬实体（50万）虽然精确匹配，但语义承接关系不成立——去掉'50万'数字后，T8和T1没有任何语义关联。符合长会议规则：间隔>5议题时，仅硬实体表面匹配不足够，必须有明确的语义承接。此处语义承接不成立 → 拒绝输出。",
+      "why_not_alternative": "为什么不判为决策引用（即使是弱的）：两个议题讨论的是不同项目的预算，T8的50万是开发预估数而非引用T1的已批预算。T8说'单独走审批'更是明确划清了两者的边界——如果是引用T1的预算，就不需要'单独走审批'。这与Example 7形成对比：Example 7中T8的'预算那边''按50万执行'明确承接T1；而Example 8中T8是全新话题、新项目、独立审批，与T1无承接。"
+    }
+  ],
+  "usage": {
+    "method": "messages_array",
+    "description": "在 API 调用时，将每个示例作为 user/assistant 消息对插入到 messages 数组中。System Prompt 之后、真实输入之前。Assistant 消息仅输出纯 JSON（不含解释文本，避免模型学习在 JSON 后追加文本的习惯）。",
+    "note": "why_this_type 和 why_not_alternative 字段为人工维护的注释信息，用于示例维护和理解，不传入 API messages。",
+    "example_python_structure": [
+      {
+        "role": "system",
+        "content": "<prompt_3_同会议记忆识别.md 的内容>"
+      },
+      {
+        "role": "user",
+        "content": "## 原文\n<example_1.input_original_text>\n\n## Prompt 1 输出\n<json.dumps(example_1.input_prompt1_output, ensure_ascii=False)>"
+      },
+      {
+        "role": "assistant",
+        "content": "<json.dumps(example_1.expected_output, ensure_ascii=False)>"
+      },
+      {
+        "role": "user",
+        "content": "## 原文\n<example_2.input_original_text>\n\n## Prompt 1 输出\n<json.dumps(example_2.input_prompt1_output, ensure_ascii=False)>"
+      },
+      {
+        "role": "assistant",
+        "content": "<json.dumps(example_2.expected_output, ensure_ascii=False)>"
+      },
+      {
+        "role": "user",
+        "content": "## 原文\n<actual_meeting_text>\n\n## Prompt 1 输出\n<actual_prompt_1_output>"
+      }
+    ]
+  }
+}
