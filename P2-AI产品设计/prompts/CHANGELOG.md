@@ -4,6 +4,67 @@
 
 ---
 
+## [Prompt 1 V1.3 + Schema V1.3 — 三模块重命名 + 元信息层] — 2026-06-09
+
+### 变更文件
+- `v1/prompt_1_三模块提取.md`（由 `prompt_1_四要素提取.md` 重命名，V1.2→V1.3）
+- `../输出Schema定义.json`（V1.2→V1.3）
+- `v1/prompt_2_质量评测.md`（meeting_mode→extraction_mode 批量替换）
+- `v1/few_shot_examples.json`（3个现有示例补全元信息 + 新增 Mode B 示例）
+- `../../P1-产品发现/Prompt设计方案.md`（四要素→三模块引用更新）
+
+### 变更动机
+
+两个遗留问题：(1) "四要素"命名不精确——实际是三个顶层模块（摘要/议题深挖/时间线）；(2) 会议元信息（标题/时间/地点/参会人/主持人）未系统化——散落在内容各处，没有结构化的元信息层。
+
+### 变更明细
+
+#### 1. 命名修正
+
+| 旧名 | 新名 | 适用范围 |
+|------|------|---------|
+| 四要素结构化提取 | 三模块结构化提取 | Prompt 1 标题、Prompt设计方案、Schema、CHANGELOG |
+| 四要素模型 | 三模块结构（摘要层+议题深挖层+时间线层） | 全文档 |
+| meeting_mode | extraction_mode | Schema、Prompt 1、Prompt 2（12处） |
+
+> `extraction_mode` 命名理由：避免与用户可见的"会议类型"标签混淆。前者是内部提取策略信号，后者是用户自选的展示标签。
+
+#### 2. 元信息层（Metadata Layer）
+
+**输入侧**：Prompt 1 输入格式重构为「元信息（结构化字段）+ 转写文本（自由文本）」两部分。
+
+| 字段 | 必填 | 类型 | 说明 |
+|------|------|------|------|
+| title | ✅ | string/null | 会议标题 |
+| datetime | ✅ | string/null | 会议时间范围 |
+| location | 选填 | string/null | 会议地点 |
+| participants | ✅ | string[] | 参会人员列表 |
+| host | 选填 | string/null | 主持人 |
+| meeting_type | 选填 | enum/null | 用户自选标签（不影响系统逻辑） |
+
+**输出侧**：JSON 新增顶层 `metadata` 对象，包含上述字段 + 两个系统自动字段：
+- `extracted_speakers`：从转写文本自动提取的实际发言人
+- `missing_fields`：必填但用户未填的字段名列表
+
+**触发点 3 策略**：标题和时间必填但可跳过。跳过时在 Markdown 和 JSON 中展示占位提示 + `missing_fields` 标记。
+
+#### 3. Mode B 示例
+
+Few-shot 示例集从 3 个增至 4 个，新增 Mode B（培训分享会，discussion_driven）示例——验证 discussion_points + key_quotes 输出，以及空 decisions/action_items/risks 的正确行为。
+
+### 预期效果
+- **P0**：命名修正消除"四要素"的历史歧义
+- **P0**：extraction_mode 与 meeting_type 语义解耦，避免"会议类型判断是否影响提取逻辑"的混淆
+- **P0**：metadata 层使纪要具备完整可查询的元信息，`missing_fields` 驱动前端补全提示
+- **P1**：Mode B 示例降低模型在非决策会议中强行构造输出的概率
+
+### 回滚指引
+- Prompt 1 文件名回滚：`git mv prompt_1_三模块提取.md prompt_1_四要素提取.md`，并回退内容到 V1.2
+- Schema 回滚至 V1.2：恢复 `meeting_mode` 字段名，移除 `metadata`
+- Prompt 2 回滚：`meeting_mode` ← `extraction_mode` 全局替换即可
+
+---
+
 ## [Prompt 1 V1.2 + Prompt 2 V1.5 — 会议类型二分类] — 2026-06-09
 
 ### 变更文件

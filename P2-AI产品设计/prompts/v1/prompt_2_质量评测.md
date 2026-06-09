@@ -3,7 +3,7 @@
 > **版本**：V1.5
 > **日期**：2026-06-09
 > **状态**：待评测
-> **关联**：[[prompt_1_四要素提取.md]]、[[prompt_3_同会议记忆.md]]、[[../输出Schema定义.json]]
+> **关联**：[[prompt_1_三模块提取.md]]、[[prompt_3_同会议记忆.md]]、[[../输出Schema定义.json]]
 > **设计目标**：Benchmark + Diagnostic + Attribution Stable
 
 ---
@@ -25,7 +25,7 @@
 3. **所有判断必须可结构化归因**：每条扣分记录指向具体的维度、议题、字段、原文证据
 4. **不允许新增事实**：评测器不得基于"常识"补充原文不存在的信息作为评判依据
 5. **不依赖额外 judge 模块**：禁止二次 LLM 判断链（meta-judge / judge-of-judge）
-6. **meeting_mode 感知**：评测前必须读取 Prompt 1 输出的 `meeting_mode` 字段。Mode A 按完整四要素标准评测；Mode B（discussion_driven）按各维度的 Mode B 适配规则评测，不对空数组的 decisions/action_items/risks 扣分
+6. **extraction_mode 感知**：评测前必须读取 Prompt 1 输出的 `extraction_mode` 字段。Mode A 按完整三模块标准评测；Mode B（discussion_driven）按各维度的 Mode B 适配规则评测，不对空数组的 decisions/action_items/risks 扣分
 
 ---
 
@@ -126,9 +126,9 @@ Topic 必须基于：
 | **2** | 遗漏了 2 个核心 topic，或遗漏了某个 topic 内的全部决策/行动项 |
 | **1** | 遗漏了 ≥ 3 个核心 topic，或仅覆盖了不到一半的讨论内容 |
 
-### Mode B 适配（meeting_mode = "discussion_driven"）
+### Mode B 适配（extraction_mode = "discussion_driven"）
 
-当 Prompt 1 输出 `meeting_mode = "discussion_driven"` 时，topic_coverage 评分标准调整为：
+当 Prompt 1 输出 `extraction_mode = "discussion_driven"` 时，topic_coverage 评分标准调整为：
 
 **原则**：Mode B 会议不期待决策/行动项/风险。覆盖度评估的是「讨论要点是否完整反映原文讨论内容」。
 
@@ -225,9 +225,9 @@ Topic 必须基于：
 | **2** | 存在 1 个 P0 级事实错误（数值/状态/内容错误），或 ≥ 4 个 field_error | ≥ 50% |
 | **1** | 存在 ≥ 2 个 P0 级事实错误，或超过一半条目存在错误 | < 50% |
 
-### Mode B 适配（meeting_mode = "discussion_driven"）
+### Mode B 适配（extraction_mode = "discussion_driven"）
 
-当 `meeting_mode = "discussion_driven"` 时：
+当 `extraction_mode = "discussion_driven"` 时：
 
 - decisions / action_items / risks 均为空数组 → **不视为 factual_error**
 - factual_accuracy 转而检查 `discussion_points` 和 `key_quotes` 是否与原文一致：
@@ -272,9 +272,9 @@ Topic 必须基于：
 | **2** | 存在 1 处在核心议题间的明确矛盾 |
 | **1** | 存在 ≥ 2 处跨 topic 矛盾，或矛盾涉及会议的核心结论 |
 
-### Mode B 适配（meeting_mode = "discussion_driven"）
+### Mode B 适配（extraction_mode = "discussion_driven"）
 
-当 `meeting_mode = "discussion_driven"` 时：
+当 `extraction_mode = "discussion_driven"` 时：
 
 - decisions / action_items 均为空，跨 topic 的预算/时间/人员/状态冲突不会出现
 - **consistency 评分自动设为 5**，explanation 为"本次为讨论/信息型会议，无跨议题结论可检测一致性"
@@ -307,9 +307,9 @@ Topic 必须基于：
 - 不能突破上述分数上限
 - 同一类问题出现多次，仍取该类问题的上限（不因"出现 3 次"而降为更低档）
 
-### Mode B 适配（meeting_mode = "discussion_driven"）
+### Mode B 适配（extraction_mode = "discussion_driven"）
 
-当 `meeting_mode = "discussion_driven"` 时，结构检查增加以下 Mode B 特有规则：
+当 `extraction_mode = "discussion_driven"` 时，结构检查增加以下 Mode B 特有规则：
 
 | 问题 | 分数上限 | 说明 |
 |------|---------|------|
@@ -362,9 +362,9 @@ Mode B 下 decisions/action_items/risks 为空数组**不视为结构缺陷**（
 | **2** | ≥ 50% action items 的 owner 或 deadline 为"待补充"/无效 |
 | **1** | 所有 action items 均缺失 owner 或 deadline，或任务描述本身不可执行（如"讨论一下"作为行动项） |
 
-### Mode B 适配（meeting_mode = "discussion_driven"）
+### Mode B 适配（extraction_mode = "discussion_driven"）
 
-当 `meeting_mode = "discussion_driven"` 时：
+当 `extraction_mode = "discussion_driven"` 时：
 
 - action_items 为空数组 → **不视为 actionability 缺陷**（Mode B 会议不期待行动项）
 - **actionability 评分自动设为 5**，explanation 为"本次为讨论/信息型会议，不适用行动项评估"
@@ -634,4 +634,4 @@ model > rubric > ambiguous
 | V1.2 | 2026-06-08 | 增加 Consistency vs Accuracy 强分离规则 |
 | V1.3 | 2026-06-08 | 增加错误归因系统（三分类 + 优先级） |
 | V1.4 | 2026-06-08 | **定稿修订**：P0-① omission 从 factual_accuracy 移至 topic_coverage；P0-② 5 维度各补充 5/3/1 评分锚定标准；P0-③ structural 改为"起点5+降级"模式 + ceiling_applied 字段；P1-④ 增加归因偏见矫正规则（举证义务反转为默认 model）；P1-⑤ owner 规则增加双重用途说明；P2-⑥ 2.1 节与第六节去重（改为引用）；P2-⑦ Schema 从空对象补全为完整示例 + 字段约束表；P2-⑧ topic_coverage 补充"已覆盖"精确判定标准 |
-| V1.5 | 2026-06-09 | **Mode B 适配**：P0-① 增加 meeting_mode 感知规则（核心原则第6条）；P0-② topic_coverage 增加 Mode B 评分锚定（基于 discussion_points 覆盖度）；P0-③ factual_accuracy 增加 Mode B 适配（检查 discussion_points + key_quotes 准确性）；P0-④ actionability + consistency 增加 Mode B 自动满分规则；P1-⑤ structural_integrity 增加 Mode B 特有结构检查（discussion_points 非空等） |
+| V1.5 | 2026-06-09 | **Mode B 适配**：P0-① 增加 extraction_mode 感知规则（核心原则第6条）；P0-② topic_coverage 增加 Mode B 评分锚定（基于 discussion_points 覆盖度）；P0-③ factual_accuracy 增加 Mode B 适配（检查 discussion_points + key_quotes 准确性）；P0-④ actionability + consistency 增加 Mode B 自动满分规则；P1-⑤ structural_integrity 增加 Mode B 特有结构检查（discussion_points 非空等） |

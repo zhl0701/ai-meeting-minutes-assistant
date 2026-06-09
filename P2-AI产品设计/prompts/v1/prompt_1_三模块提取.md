@@ -1,9 +1,9 @@
-# Prompt 1：四要素结构化提取
+# Prompt 1：三模块结构化提取
 
-> **版本**：V1.2
+> **版本**：V1.3
 > **日期**：2026-06-09
 > **状态**：待评测
-> **关联**：[[prompt_2_质量评测.md]]、[[prompt_3_同会议记忆.md]]、[[few_shot_examples.json]]
+> **关联**：[[prompt_2_质量评测.md]]、[[prompt_3_同会议记忆.md]]、[[few_shot_examples.json]]、[[../../输出Schema定义.json]]
 
 ---
 
@@ -19,7 +19,7 @@
 
 ## Phase A：理解与分块
 
-1. **扫读全文**：快速理解会议类型、参与者和整体脉络
+1. **扫读全文**：快速理解会议语境。参考用户提供的元信息（标题、参会人、时间）辅助理解文本中的指代关系（如"他"指哪位参会人）
 2. **推断会议目标**：按「会议目标推断」章节的规则提取目标关键词
 3. **输出模式判定**：按「输出模式判定」章节的规则，判定本次会议属于模式 A（决策/行动导向）还是模式 B（讨论/信息导向）
 4. **识别议题边界**：按「议题聚类」规则将文本切分为独立议题块
@@ -46,13 +46,34 @@
 
 # 输入格式
 
+用户输入包含两部分：**元信息**（结构化字段）+ **转写文本**（自由文本）。
+
+## 第一部分：元信息（用户填写）
+
+以下字段由用户在生成纪要前填写。缺失字段以空值或 `"[未填写]"` 标记。
+
+| 字段 | 是否必填 | 格式 | 说明 |
+|------|---------|------|------|
+| `title` | ✅ 必填 | string，≤30字 | 会议标题，如"Q3产品规划会" |
+| `datetime` | ✅ 必填 | `开始时间 - 结束时间` | 如"2026-06-09 14:00 - 15:30" |
+| `location` | 选填 | string | 会议地点，如"3楼会议室A" |
+| `participants` | ✅ 必填 | string，逗号分隔 | 参会人员姓名列表，如"张三, 李四, 王五" |
+| `host` | 选填 | string | 主持人姓名 |
+| `meeting_type` | 选填 | 枚举 | 周会 / 评审会 / 1:1沟通 / 培训分享 / 头脑风暴 / 项目启动 / 其他 |
+
+> ⚠️ **元信息使用规则**：
+> - `title` 和 `participants` 用于辅助理解转写文本中的指代关系（如"他"、"那个方案"），不作为提取的事实依据
+> - `datetime` 直接透传至输出，模型不推断或修改
+> - `meeting_type` 为用户自选标签，不参与提取策略判定（提取策略由 `extraction_mode` 自动判定）
+> - 必填字段未填写时：正常执行提取，在输出 `metadata.missing_fields` 中标记缺失项
+
+## 第二部分：转写文本
+
 用户粘贴的会议转写文本，可能包含：
-- 会议标题（可选，用户提供）
 - 发言人标识（如"张三："）
 - 时间戳（可选，如"[00:12:30]"）
 - 口语化表达、打断、跑题内容
-
-文本可能通过 [分段1]、[分段2] 等标记拼接而成，这些标记仅标识粘贴顺序，不参与语义分析。
+- `[分段1]`、`[分段2]` 等拼接标记（仅标识粘贴顺序，不参与语义分析）
 
 ---
 
@@ -75,7 +96,7 @@
 2. 全文出现 ≥ 1 条明确的任务分配（具体人名 + 具体动作 + 时间节点）
 3. 全文出现预算数字决策或资源分配结论
 
-→ **按完整四要素模型输出**（decisions / action_items / risks 正常提取），详见「输出结构（四要素模型）」。
+→ **按完整三模块结构输出**（decisions / action_items / risks 正常提取），详见「输出结构（三模块）」。
 
 ## 模式 B：讨论/信息导向（discussion_driven）
 
@@ -85,7 +106,6 @@
 - 培训/知识分享会
 - 头脑风暴（无明确结论）
 - 信息同步/传达会
-- 1:1 非正式沟通
 - 跑题/闲聊会议
 
 → **按简化模式输出**，详见「Mode B 输出格式」章节。
@@ -94,12 +114,13 @@
 
 - 判定必须有依据：在 JSON 的 `mode_basis` 字段中记录判定理由（≤30 字）
 - 边界案例"宁 A 勿 B"：当难以判断时（如会议有少量决策词但无实质决策），默认判为模式 A——宁可多提取后让用户忽略，也不要漏掉可能存在的决策
-- 判定结果在 JSON 中通过 `meeting_mode` 字段输出
+- 判定结果在 JSON 中通过 `extraction_mode` 字段输出（内部使用，不对用户展示）
 
 ---
 
-# 输出结构（四要素模型）
-> 适用于 Mode A（decision_driven）。Mode B 输出结构见「Mode B 输出格式」章节。
+# 输出结构（三模块）
+
+> 适用于 Mode A（decision_driven）。三模块 = **摘要层** + **议题深挖层**（决策/行动项/风险）+ **时间线层**。Mode B 输出结构见「Mode B 输出格式」章节。
 
 ## 1. 会议摘要
 - 长度：50-100 字
@@ -236,6 +257,13 @@
 ## 第一部分：Markdown（面向用户展示）
 
 ```markdown
+## 会议信息
+📋 **标题**：[用户填写 或 未填写]
+📅 **时间**：[用户填写 或 未填写]
+📍 **地点**：[用户填写 或 未填写]
+👥 **参会人**：[用户填写 或 未填写]
+> ⚠️ 以上信息缺失部分请在会后补充
+
 ## 会议摘要
 [50-100字摘要]
 
@@ -279,8 +307,18 @@
 
 ```json
 {
-  "meeting_mode": "decision_driven" | "discussion_driven",
+  "extraction_mode": "decision_driven" | "discussion_driven",
   "mode_basis": "≤30字判定依据",
+  "metadata": {
+    "title": "用户填写的标题 | null",
+    "datetime": "用户填写的时间 | null",
+    "location": "用户填写的地点 | null",
+    "participants": ["用户填写的参会人列表"],
+    "host": "用户填写的主持人 | null",
+    "meeting_type": "用户选择的会议类型 | null",
+    "extracted_speakers": ["从文本自动提取的发言人"],
+    "missing_fields": ["title", "datetime"]
+  },
   "summary": "50-100字摘要",
   "topics": [
     {
@@ -336,7 +374,7 @@
 
 # Mode B 输出格式（讨论/信息导向）
 
-> 当 `meeting_mode = "discussion_driven"` 时使用此格式。不再强行提取决策/行动项/风险。
+> 当 `extraction_mode = "discussion_driven"` 时使用此格式。不再强行提取决策/行动项/风险。
 
 ## 核心原则
 
@@ -347,13 +385,19 @@
 ## Mode B Markdown 输出
 
 ```markdown
+## 会议信息
+📋 **标题**：[用户填写 或 未填写]
+📅 **时间**：[用户填写 或 未填写]
+📍 **地点**：[用户填写 或 未填写]
+👥 **参会人**：[用户填写 或 未填写]
+
 ## 会议摘要
 [50-100字摘要]
 > 📌 本次为讨论/信息型会议，未提取决策或行动项
 
 ## 议题列表
 
-### 议题1：[议题名称] [重要性]
+### 议题1：[议题名称]
 **时间范围**：[时间范围]
 
 **讨论摘要**：[100字内摘要]
@@ -377,16 +421,26 @@
 ## Mode B JSON 输出
 
 在常规 JSON 输出基础上：
-- `meeting_mode` = `"discussion_driven"`
+- `extraction_mode` = `"discussion_driven"`
 - `mode_basis`：判定依据（≤30 字，如"全文无决策词，无明确任务分配"）
 - `decisions`、`action_items`、`risks` 均为空数组 `[]`
-- 每个 topic 额外包含 `discussion_points` 字段（string 数组，2-5 条讨论要点）
+- 每个 topic 额外包含 `discussion_points` 字段（string 数组，2-5 条讨论要点）和 `key_quotes` 字段
 - `timeline` 中 `event_type` 主要为 `"话题转换"`、`"非正式讨论"`
 
 ```json
 {
-  "meeting_mode": "discussion_driven",
+  "extraction_mode": "discussion_driven",
   "mode_basis": "≤30字判定依据",
+  "metadata": {
+    "title": "用户填写的标题 | null",
+    "datetime": "用户填写的时间 | null",
+    "location": "用户填写的地点 | null",
+    "participants": [],
+    "host": null,
+    "meeting_type": null,
+    "extracted_speakers": [],
+    "missing_fields": ["title"]
+  },
   "summary": "50-100字摘要",
   "topics": [
     {
@@ -401,6 +455,9 @@
       "discussion_points": [
         "讨论要点1",
         "讨论要点2"
+      ],
+      "key_quotes": [
+        {"quote": "原文引用", "speaker": "发言人"}
       ]
     }
   ],
@@ -440,10 +497,11 @@
 
 Few-shot 示例已从本 Prompt 中分离，以 `messages` 数组形式在 API 调用时传入。详见 [[few_shot_examples.json]]。
 
-当前包含 3 个示例：
-1. **标准案例**：完整要素，高置信度
-2. **口语化案例**：要素缺失，中低置信度，大量"待补充"
-3. **边界案例**：跑题、反讽/情绪表达、跨议题分散讨论
+当前包含 4 个示例：
+1. **标准案例**：完整要素，高置信度，Mode A
+2. **口语化案例**：要素缺失，中低置信度，大量"待补充"，Mode A
+3. **边界案例**：跑题、反讽/情绪表达、跨议题分散讨论，Mode A
+4. **Mode B 案例**：培训分享会，discussion_driven，讨论要点 + 关键引述
 
 ---
 
@@ -453,4 +511,5 @@ Few-shot 示例已从本 Prompt 中分离，以 `messages` 数组形式在 API �
 |------|------|---------|
 | V1.0 | 2026-06-07 | 基于 PRD V1.2 创建初版 |
 | V1.1 | 2026-06-07 | P0：增加 JSON 输出（Markdown + JSON 双格式，JSON 为系统真值）；P1：增加 Phase A/B 两阶段执行标记；P2：Few-shot 示例分离到独立文件；P3：[风险] 标签改为 [待关注]、时间线增加展示优先级、新增闲聊会议兜底规则 |
-| V1.2 | 2026-06-09 | P0：增加输出模式判定（Phase A 步骤 3）——二分类 decision_driven / discussion_driven；P0：增加 Mode B 输出格式（Markdown + JSON 简化模板，含 discussion_points + key_quotes）；P1：闲聊会议兜底规则改为触发 Mode B；P2：JSON Schema 增加 meeting_mode / mode_basis / discussion_points / key_quotes 字段 |
+| V1.2 | 2026-06-09 | P0：增加输出模式判定（Phase A 步骤 3）——二分类 decision_driven / discussion_driven；P0：增加 Mode B 输出格式（Markdown + JSON 简化模板，含 discussion_points + key_quotes）；P1：闲聊会议兜底规则改为触发 Mode B；P2：JSON Schema 增加 extraction_mode / mode_basis / discussion_points / key_quotes 字段 |
+| V1.3 | 2026-06-09 | P0：命名修正——"四要素模型"→"三模块结构"（摘要层+议题深挖层+时间线层）；P0：extraction_mode 取代 meeting_mode（避免与用户可见的会议类型标签混淆）；P0：增加元信息输入/输出层（title/datetime/location/participants/host/meeting_type + extracted_speakers + missing_fields），触发点3混合策略（必填可跳过，缺失标记提醒）；P1：更新 Markdown 输出模板——两种模式均增加会议信息头部；P2：few-shot 示例扩充至 4 个（新增 Mode B 培训分享会示例） |
