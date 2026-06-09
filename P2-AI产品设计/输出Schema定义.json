@@ -1,10 +1,21 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "会议纪要结构化输出 Schema",
-  "description": "Prompt 1（四要素结构化提取）的输出 JSON Schema。此 Schema 同时作为格式校验层的校验依据和 Prompt 2/3 的输入契约。版本：V1.1",
+  "description": "Prompt 1（四要素结构化提取）的输出 JSON Schema。此 Schema 同时作为格式校验层的校验依据和 Prompt 2/3 的输入契约。版本：V1.2",
   "type": "object",
-  "required": ["summary", "topics", "timeline"],
+  "required": ["meeting_mode", "mode_basis", "summary", "topics", "timeline"],
   "properties": {
+    "meeting_mode": {
+      "type": "string",
+      "enum": ["decision_driven", "discussion_driven"],
+      "description": "输出模式：decision_driven = 决策/行动导向（完整四要素），discussion_driven = 讨论/信息导向（简化模式）"
+    },
+    "mode_basis": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 30,
+      "description": "模式判定依据，≤30 字。如'全文≥2次决策词+明确任务分配'或'全文无决策词，无任务分配'"
+    },
     "summary": {
       "type": "string",
       "minLength": 1,
@@ -147,6 +158,35 @@
                   "type": "string",
                   "minLength": 1,
                   "description": "原文依据"
+                }
+              }
+            }
+          },
+          "discussion_points": {
+            "type": "array",
+            "description": "讨论要点列表（Mode B 专用，Mode A 下为空数组）。每个议题 2-5 条，每条对应原文讨论内容",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          "key_quotes": {
+            "type": "array",
+            "description": "关键引述列表（Mode B 专用，Mode A 下为空数组）。每个议题 ≤3 条原文引用",
+            "items": {
+              "type": "object",
+              "required": ["quote", "speaker"],
+              "properties": {
+                "quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 50,
+                  "description": "原文引用，≤50字"
+                },
+                "speaker": {
+                  "type": "string",
+                  "description": "发言人"
                 }
               }
             }

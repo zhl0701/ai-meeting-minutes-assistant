@@ -4,6 +4,67 @@
 
 ---
 
+## [Prompt 1 V1.2 + Prompt 2 V1.5 — 会议类型二分类] — 2026-06-09
+
+### 变更文件
+- `v1/prompt_1_四要素提取.md`（V1.1 → V1.2）
+- `v1/prompt_2_质量评测.md`（V1.4 → V1.5）
+- `../输出Schema定义.json`（V1.1 → V1.2）
+
+### 设计动机
+
+当前四要素模型对非决策导向会议（培训/分享/头脑风暴/信息同步）"一刀切"：要么输出空壳（用户觉得没干活），要么强行构造决策/行动项（幻觉）。V1.2 在 Prompt 1 Phase A 中嵌入一个轻量二分类判定，不增加 API 调用、不增加延迟。
+
+### 核心变更：输出模式二分类
+
+| 模式 | 判定条件 | 输出结构 |
+|------|---------|---------|
+| **Mode A**（decision_driven） | ≥2 次决策词 / ≥1 条任务分配 / 预算/资源决策 | 完整四要素模型（decisions + action_items + risks） |
+| **Mode B**（discussion_driven） | 上述条件均不满足（默认） | 简化模式（discussion_points + key_quotes，decisions/action_items/risks 为空数组） |
+
+### Prompt 1 变更明细
+
+| 优先级 | 变更项 | 变更前 | 变更后 | 理由 |
+|--------|--------|--------|--------|------|
+| P0 | Phase A 步骤 | 4 步（扫读→目标→分块→摘要） | 5 步（扫读→目标→**模式判定**→分块→摘要） | 在分块前判定输出模式，后续 Phase B 按模式走不同提取逻辑 |
+| P0 | Mode B 输出格式 | 无（所有会议走四要素） | 新增完整 Mode B 模板：Markdown（摘要+讨论要点+关键引述+时间线）+ JSON（discussion_points + key_quotes） | 非决策会议不再强行构造输出 |
+| P1 | 闲聊兜底规则 | 手动触发"未形成明确结论" | 自动匹配 Mode B，按简化模式输出 | 统一处理路径 |
+| P2 | JSON Schema | 无 meeting_mode 字段 | 新增 meeting_mode / mode_basis 必填字段；topic 级新增 discussion_points / key_quotes 可选字段 | 下游 Prompt 可感知输出模式 |
+
+### Prompt 2 变更明细（V1.5）
+
+| 优先级 | 维度 | 变更内容 |
+|--------|------|---------|
+| P0 | 全局 | 新增核心原则第 6 条：meeting_mode 感知——评测前读取 meeting_mode，Mode B 下切换评测标准 |
+| P0 | topic_coverage | Mode B 评分锚定：不因 decisions/action_items/risks 为空扣分；改为基于 discussion_points 覆盖度 |
+| P0 | factual_accuracy | Mode B 适配：改为检查 discussion_points + key_quotes 与原文一致性 |
+| P0 | actionability | Mode B 自动满分：discussion_driven 会议不评估行动项 |
+| P0 | consistency | Mode B 自动满分：无跨议题结论可检测 |
+| P1 | structural_integrity | Mode B 特有检查：discussion_points 非空、key_quotes 截断规则 |
+
+### Schema 变更明细（V1.2）
+
+| 字段 | 类型 | 层级 | 必须 | 说明 |
+|------|------|------|------|------|
+| `meeting_mode` | enum | 顶层 | ✅ | `"decision_driven"` / `"discussion_driven"` |
+| `mode_basis` | string(≤30) | 顶层 | ✅ | 模式判定依据 |
+| `discussion_points` | string[] | topic | 否（Mode B 时预期非空） | 每条 1-100 字，2-5 条 |
+| `key_quotes` | object[] | topic | 否（Mode B 时预期非空） | 每条含 quote(≤50字) + speaker |
+
+### 预期效果
+- **P0**：培训/分享/信息同步类会议不再产生"假决策"或空输出，用户体验从"没干活"或"编造"变为"准确的讨论要点"
+- **P0**：Prompt 2 评测不再因会议类型不匹配而产生系统性低分（培训会不再因"无 decisions"被判 topic_coverage 低分）
+- **API 调用次数**：不变（判定内嵌在 Prompt 1 Phase A）
+- **延迟**：零增加
+
+### 回滚指引
+- Prompt 1 回滚至 V1.1：`git show b2922b3:P2-AI产品设计/prompts/v1/prompt_1_四要素提取.md`
+- Prompt 2 回滚至 V1.4：`git show 1ae4c2d:P2-AI产品设计/prompts/v1/prompt_2_质量评测.md`
+- Schema 回滚至 V1.1：同上思路恢复 `输出Schema定义.json`
+- Mode B 标记向后兼容：即使 Prompt 2 不读取 meeting_mode，Mode B 输出的 decisions/action_items/risks 为空数组也符合 Schema 约束
+
+---
+
 ## [Prompt 3 V1.1 + Few-shot Examples] — 2026-06-09
 
 ### 变更文件

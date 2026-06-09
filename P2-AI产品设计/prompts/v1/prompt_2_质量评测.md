@@ -1,7 +1,7 @@
 # Prompt 2：五维度质量评测
 
-> **版本**：V1.4
-> **日期**：2026-06-08
+> **版本**：V1.5
+> **日期**：2026-06-09
 > **状态**：待评测
 > **关联**：[[prompt_1_四要素提取.md]]、[[prompt_3_同会议记忆.md]]、[[../输出Schema定义.json]]
 > **设计目标**：Benchmark + Diagnostic + Attribution Stable
@@ -25,6 +25,7 @@
 3. **所有判断必须可结构化归因**：每条扣分记录指向具体的维度、议题、字段、原文证据
 4. **不允许新增事实**：评测器不得基于"常识"补充原文不存在的信息作为评判依据
 5. **不依赖额外 judge 模块**：禁止二次 LLM 判断链（meta-judge / judge-of-judge）
+6. **meeting_mode 感知**：评测前必须读取 Prompt 1 输出的 `meeting_mode` 字段。Mode A 按完整四要素标准评测；Mode B（discussion_driven）按各维度的 Mode B 适配规则评测，不对空数组的 decisions/action_items/risks 扣分
 
 ---
 
@@ -125,6 +126,35 @@ Topic 必须基于：
 | **2** | 遗漏了 2 个核心 topic，或遗漏了某个 topic 内的全部决策/行动项 |
 | **1** | 遗漏了 ≥ 3 个核心 topic，或仅覆盖了不到一半的讨论内容 |
 
+### Mode B 适配（meeting_mode = "discussion_driven"）
+
+当 Prompt 1 输出 `meeting_mode = "discussion_driven"` 时，topic_coverage 评分标准调整为：
+
+**原则**：Mode B 会议不期待决策/行动项/风险。覆盖度评估的是「讨论要点是否完整反映原文讨论内容」。
+
+**覆盖判定（Mode B）**：
+一个原文业务 topic 被判定为「已覆盖」，当且仅当：
+1. 纪要中存在对应议题，其 `topic_name` 语义匹配
+2. **且**该议题下 `discussion_points` 非空，至少包含 2 条与原文讨论内容对应的要点
+
+**不视为遗漏的情况**：
+- decisions / action_items / risks 为空数组 ← 这是 Mode B 的预期行为
+- discussion_points 未覆盖讨论中的某个次要闲聊片段（非业务讨论）
+
+**视为遗漏的情况**：
+- 原文中明确的业务讨论话题在纪要中完全未出现对应议题
+- 某个议题的 discussion_points 为空或完全不反映原文该段的讨论内容
+
+**评分锚定（Mode B）**：
+
+| 分数 | 条件 |
+|------|------|
+| **5** | 所有原文业务 topic 均被覆盖，且每个 topic 的 discussion_points ≥ 2 条，关键引述准确 |
+| **4** | 所有核心 topic 被覆盖，1 个次要 topic 的 discussion_points 偏少（仅 1 条） |
+| **3** | 遗漏 1 个核心 topic，或 ≥ 2 个 topic 的 discussion_points 不反映原文讨论内容 |
+| **2** | 遗漏 2 个核心 topic，或 discussion_points 普遍偏离原文（如大量编造要点） |
+| **1** | 遗漏 ≥ 3 个核心 topic，或 discussion_points 与原文讨论基本无关 |
+
 ---
 
 ## 3.2 factual_accuracy（事实准确性）
@@ -195,6 +225,17 @@ Topic 必须基于：
 | **2** | 存在 1 个 P0 级事实错误（数值/状态/内容错误），或 ≥ 4 个 field_error | ≥ 50% |
 | **1** | 存在 ≥ 2 个 P0 级事实错误，或超过一半条目存在错误 | < 50% |
 
+### Mode B 适配（meeting_mode = "discussion_driven"）
+
+当 `meeting_mode = "discussion_driven"` 时：
+
+- decisions / action_items / risks 均为空数组 → **不视为 factual_error**
+- factual_accuracy 转而检查 `discussion_points` 和 `key_quotes` 是否与原文一致：
+  - discussion_points 中的每条要点是否可在原文中找到对应讨论内容
+  - key_quotes 中的每条引用是否与原文措辞一致（允许截断，但不允许改写含义）
+- 计分方式：`verified_count / total_count × 5`（其中 total_count = discussion_points 条数 + key_quotes 条数）
+- 评分锚定同上表
+
 ---
 
 ## 3.3 consistency（一致性）
@@ -231,6 +272,13 @@ Topic 必须基于：
 | **2** | 存在 1 处在核心议题间的明确矛盾 |
 | **1** | 存在 ≥ 2 处跨 topic 矛盾，或矛盾涉及会议的核心结论 |
 
+### Mode B 适配（meeting_mode = "discussion_driven"）
+
+当 `meeting_mode = "discussion_driven"` 时：
+
+- decisions / action_items 均为空，跨 topic 的预算/时间/人员/状态冲突不会出现
+- **consistency 评分自动设为 5**，explanation 为"本次为讨论/信息型会议，无跨议题结论可检测一致性"
+
 ---
 
 ## 3.4 structural_integrity（结构性）
@@ -258,6 +306,18 @@ Topic 必须基于：
 - 必须记录具体结构问题及涉及的字段
 - 不能突破上述分数上限
 - 同一类问题出现多次，仍取该类问题的上限（不因"出现 3 次"而降为更低档）
+
+### Mode B 适配（meeting_mode = "discussion_driven"）
+
+当 `meeting_mode = "discussion_driven"` 时，结构检查增加以下 Mode B 特有规则：
+
+| 问题 | 分数上限 | 说明 |
+|------|---------|------|
+| decisions/action_items/risks 为空但 discussion_points 也为空 | **2** | Mode B 下 discussion_points 是核心输出，缺失视为结构性缺陷 |
+| discussion_points < 1 条（某议题） | **3** | 每个议题至少应有 1 条讨论要点 |
+| key_quotes 的 quote 超过 50 字未截断 | **4** | 与 Mode A 原文引用截断规则一致 |
+
+Mode B 下 decisions/action_items/risks 为空数组**不视为结构缺陷**（预期行为）。
 
 ---
 
@@ -301,6 +361,13 @@ Topic 必须基于：
 | **3** | ≥ 1 个 action item 的 owner 为"待补充"；或 ≥ 1 个 deadline 无效（模糊词） |
 | **2** | ≥ 50% action items 的 owner 或 deadline 为"待补充"/无效 |
 | **1** | 所有 action items 均缺失 owner 或 deadline，或任务描述本身不可执行（如"讨论一下"作为行动项） |
+
+### Mode B 适配（meeting_mode = "discussion_driven"）
+
+当 `meeting_mode = "discussion_driven"` 时：
+
+- action_items 为空数组 → **不视为 actionability 缺陷**（Mode B 会议不期待行动项）
+- **actionability 评分自动设为 5**，explanation 为"本次为讨论/信息型会议，不适用行动项评估"
 
 ---
 
@@ -567,3 +634,4 @@ model > rubric > ambiguous
 | V1.2 | 2026-06-08 | 增加 Consistency vs Accuracy 强分离规则 |
 | V1.3 | 2026-06-08 | 增加错误归因系统（三分类 + 优先级） |
 | V1.4 | 2026-06-08 | **定稿修订**：P0-① omission 从 factual_accuracy 移至 topic_coverage；P0-② 5 维度各补充 5/3/1 评分锚定标准；P0-③ structural 改为"起点5+降级"模式 + ceiling_applied 字段；P1-④ 增加归因偏见矫正规则（举证义务反转为默认 model）；P1-⑤ owner 规则增加双重用途说明；P2-⑥ 2.1 节与第六节去重（改为引用）；P2-⑦ Schema 从空对象补全为完整示例 + 字段约束表；P2-⑧ topic_coverage 补充"已覆盖"精确判定标准 |
+| V1.5 | 2026-06-09 | **Mode B 适配**：P0-① 增加 meeting_mode 感知规则（核心原则第6条）；P0-② topic_coverage 增加 Mode B 评分锚定（基于 discussion_points 覆盖度）；P0-③ factual_accuracy 增加 Mode B 适配（检查 discussion_points + key_quotes 准确性）；P0-④ actionability + consistency 增加 Mode B 自动满分规则；P1-⑤ structural_integrity 增加 Mode B 特有结构检查（discussion_points 非空等） |
