@@ -1,0 +1,162 @@
+{
+  "diagnosis_mode": "single_sample",
+  "meta": {
+    "prompt_4_version": "V1.0",
+    "sample_id": "S002",
+    "extraction_mode": "decision_driven",
+    "prompt_2_error_attribution": {
+      "likely_source": "model",
+      "confidence": 0.80,
+      "reason": "deadline字段错误属于Prompt 1合规性问题——原文明确说'下午就改'但模型未提取。行为模式与S001一致。不属于评测规则边界模糊。"
+    }
+  },
+  "prompt_2_scores": {
+    "topic_coverage": 4,
+    "factual_accuracy": 4,
+    "consistency": 5,
+    "structural_integrity": 5,
+    "actionability": 3
+  },
+  "per_issue_diagnosis": [
+    {
+      "issue_id": "FA-S002-1",
+      "dimension": "factual_accuracy",
+      "severity": "P2",
+      "symptom": {
+        "type": "错误",
+        "field_location": "topics[1].action_items[0].deadline",
+        "actual_value": "待补充",
+        "expected_value": "当天下午",
+        "original_text_evidence": "原文'孙凯：明白，我下午就改。' 及 meeting_text 行动项'数据归档任务改造：分批处理+加索引 ｜ 孙凯 ｜ 当天下午'",
+        "prompt_2_error_category": "field_error"
+      },
+      "exclusion_chain": [
+        {
+          "step": 1,
+          "check": "精确定位",
+          "result": "T2（应急处理与长期修复）的 action_item[0]（修改归档任务为分批处理并加索引）deadline 为'待补充'，但原文孙凯明确说'我下午就改'且 meeting_text 行动项中标注'当天下午'。",
+          "verdict": "完成"
+        },
+        {
+          "step": 2,
+          "check": "规则覆盖检查",
+          "evidence": "Prompt 1 §行动项提取（保守策略）截止时间规则直接覆盖——'当天下午'是原文明确出现的时间，应保留。",
+          "result": "规则存在且直接覆盖",
+          "verdict": "通过"
+        },
+        {
+          "step": 3,
+          "check": "规则明确性检查",
+          "evidence": "与 S001 的 deadline 问题共享同一根因。'当天下午'与'尽快'/'会后'同属相对时间——模型在规则'禁止推断相对时间'的歧义下统一丢弃。关键证据：模型在 original_text 中正确记录了'孙凯：明白，我下午就改'——理解阶段正确，字段填写阶段被拦截。",
+          "result": "与 S001 FA-S001-1/2 共享同一根因——规则模糊",
+          "verdict": "不通过"
+        }
+      ],
+      "root_cause": {
+        "category": "RC2: 规则模糊",
+        "chain_terminated_at": "Step 3: 规则明确性检查",
+        "detail": "与 S001 的 deadline 丢失共享根因。模型对'当天下午'的处理与'尽快'/'会后'一致——均被'禁止推断相对时间'的歧义信号拦截。S002 仅 1 处 deadline 丢失（S001 有 2 处），因为 S002 总共只有 2 个 action_items，且另一个（刘洋监控）原文确实无明确截止时间。"
+      },
+      "modification_direction": {
+        "target_document": "Prompt 1 系统指令",
+        "target_location": "§提取规则 > 行动项提取（保守策略）> 截止时间规则",
+        "direction": "与 S001 FA-S001-1 合并为同一条修改建议：拆分'禁止推断相对时间'的正负混合表述。",
+        "rationale": "跨样本同一根因，修改一处解决多个样本。"
+      },
+      "expected_improvement": {
+        "dimension": "factual_accuracy",
+        "current_score": 4,
+        "expected_score_after_fix": 5,
+        "basis": "唯一 1 个 field_error 修复后 verified_count 从 7/8 升至 8/8。"
+      }
+    },
+    {
+      "issue_id": "ACT-S002-1",
+      "dimension": "actionability",
+      "severity": "P2",
+      "symptom": {
+        "type": "缺失",
+        "field_location": "topics[1].action_items[1].deadline",
+        "actual_value": "待补充",
+        "expected_value": "原文为持续性监控，无明确结束时间，'待补充'标注正确",
+        "original_text_evidence": "原文'刘洋你继续盯着监控，如果十分钟内没再出现……'——实时监控性质，无明确结束时间",
+        "prompt_2_error_category": "N/A（actionability 独立判定）"
+      },
+      "exclusion_chain": [
+        {
+          "step": 1,
+          "check": "精确定位",
+          "result": "刘洋的监控任务为持续性观察任务，原文未指定结束时间。模型正确标注 deadline='待补充'。actionability=3 是因为该任务缺乏时间闭环，但这是任务本身的性质而非提取错误。",
+          "verdict": "完成"
+        },
+        {
+          "step": 2,
+          "check": "规则覆盖检查",
+          "evidence": "Prompt 1 §行动项提取（保守策略）：缺失→待补充。模型正确遵循。",
+          "result": "规则存在且模型正确遵循",
+          "verdict": "通过"
+        },
+        {
+          "step": 3,
+          "check": "规则明确性检查",
+          "evidence": "规则明确。",
+          "result": "规则明确",
+          "verdict": "通过"
+        },
+        {
+          "step": 4,
+          "check": "示例覆盖检查",
+          "evidence": "few-shot 中 example_2 有多个'待补充'示范。",
+          "result": "示例覆盖",
+          "verdict": "通过"
+        },
+        {
+          "step": 5,
+          "check": "规则冲突检查",
+          "evidence": "无冲突。",
+          "result": "无冲突",
+          "verdict": "通过"
+        },
+        {
+          "step": 6,
+          "check": "格式约束检查",
+          "evidence": "不影响此场景。",
+          "result": "不影响",
+          "verdict": "通过"
+        },
+        {
+          "step": 7,
+          "check": "过度约束检查",
+          "evidence": "保守策略在此处未过度约束。持续性监控任务本身无结束时间，标注'待补充'正确。",
+          "result": "非过度约束",
+          "verdict": "通过 → 执行不稳定"
+        }
+      ],
+      "root_cause": {
+        "category": "执行不稳定（execution_variance）",
+        "chain_terminated_at": "Step 7: 过度约束检查（否定）",
+        "detail": "非 Prompt 1 设计缺陷。持续性监控任务天然缺乏时间闭环，任何模型都无法为此类任务补充合理的 deadline。修复 FA-S002-1（恢复'当天下午'）后，actionability 预期从 3 升至 4。"
+      },
+      "modification_direction": {
+        "target_document": "Prompt 1 系统指令",
+        "target_location": "§输出结构（三模块）> 会议摘要",
+        "direction": "与 S001 ACT-S001-1 合并为同一条建议：在摘要末尾增加行动项统计提示。",
+        "rationale": "同 S001。"
+      },
+      "expected_improvement": {
+        "dimension": "actionability",
+        "current_score": 3,
+        "expected_score_after_fix": 4,
+        "basis": "修复 FA-S002-1 后孙凯任务具备三要素，仅刘洋监控任务天然无 deadline。actionable_count 从 1/2 升至 1/2（不变但 deadline 问题不再叠加扣分）。"
+      }
+    }
+  ],
+  "cross_issue_analysis": {
+    "total_issues": 2,
+    "common_root_cause": null,
+    "common_root_cause_note": "两个 issue 各自独立。FA-S002-1 的根因（RC2-规则模糊）与 S001 共享。ACT-S002-1 为任务性质导致的不可执行，非 Prompt 1 设计问题。",
+    "systemic_flag": true,
+    "systemic_flag_note": "FA-S002-1 的 deadline 丢失是跨样本系统性模式（P001）的 S002 实例。"
+  },
+  "diagnosis_summary": "S002 共 2 个低分项：1 个 deadline field_error 根因为 RC2（规则模糊——与 S001 共享），1 个 actionability 低分为持续性任务天然缺乏时间闭环（非模型错误）。规则修正后预期 factual_accuracy 从 4 升至 5，actionability 从 3 升至 4。"
+}

@@ -1,0 +1,214 @@
+{
+  "diagnosis_mode": "single_sample",
+  "meta": {
+    "prompt_4_version": "V1.0",
+    "sample_id": "S001",
+    "extraction_mode": "decision_driven",
+    "prompt_2_error_attribution": {
+      "likely_source": "model",
+      "confidence": 0.85,
+      "reason": "deadline字段错误属于Prompt 1合规性问题——Prompt 1 §行动项提取明确要求'仅提取原文明确出现的时间'，原文已给出'尽快'和'会后'，模型未遵循。人工判分预期一致，无歧义。"
+    }
+  },
+  "prompt_2_scores": {
+    "topic_coverage": 4,
+    "factual_accuracy": 3,
+    "consistency": 5,
+    "structural_integrity": 5,
+    "actionability": 3
+  },
+  "per_issue_diagnosis": [
+    {
+      "issue_id": "FA-S001-1",
+      "dimension": "factual_accuracy",
+      "severity": "P2",
+      "symptom": {
+        "type": "错误",
+        "field_location": "topics[2].action_items[0].deadline",
+        "actual_value": "待补充",
+        "expected_value": "尽快",
+        "original_text_evidence": "原文行动项明确写'调整重试机制 ｜ 王磊 ｜ 尽快'",
+        "prompt_2_error_category": "field_error"
+      },
+      "exclusion_chain": [
+        {
+          "step": 1,
+          "check": "精确定位",
+          "result": "T3（验证码刷新异常处理）的 action_item[0]（增加验证码重试次数）deadline 字段值为'待补充'，但 meeting_text 中该行动项明确写着'尽快'。属于 deadline 字段值错误——原文有时间但模型未保留。",
+          "verdict": "完成"
+        },
+        {
+          "step": 2,
+          "check": "规则覆盖检查",
+          "evidence": "Prompt 1 §行动项提取（保守策略）：'截止时间：仅提取原文明确出现的时间，禁止推断相对时间（如'本周五'保持原样），缺失时标注'待补充''。该规则直接覆盖此场景——'尽快'是原文明确出现的时间词，应保留。",
+          "result": "规则存在且直接覆盖此场景",
+          "verdict": "通过"
+        },
+        {
+          "step": 3,
+          "check": "规则明确性检查",
+          "evidence": "① 正面定义：'仅提取原文明确出现的时间'——明确。② 反面示例：'禁止推断相对时间（如'本周五'保持原样）'——存在，但表述存在内在矛盾：'禁止推断相对时间'与括号内'本周五保持原样'形成歧义——'本周五'本身是相对时间，规则说'禁止推断相对时间'又要求'保持原样'，模型可能将前半句理解为'不要处理相对时间'而忽略后半句的保留要求。③ 触发条件：'缺失时标注待补充'——明确。三项中第②项存在歧义（非完全满足），规则存在可被模型误解的空间。",
+          "result": "规则存在内在矛盾：'禁止推断相对时间'可能被模型理解为'跳过所有相对时间'，尽管括号示例意在澄清保留行为",
+          "verdict": "不通过"
+        }
+      ],
+      "root_cause": {
+        "category": "RC2: 规则模糊",
+        "chain_terminated_at": "Step 3: 规则明确性检查",
+        "detail": "Prompt 1 §行动项提取（保守策略）中'禁止推断相对时间（如'本周五'保持原样）'的表述存在歧义：主句'禁止推断相对时间'是一个否定性指令，模型可能将其解析为'不处理相对时间→跳过→填待补充'，而括号内的示例'本周五保持原样'意图是修正此理解但力度不够。模型在original_text中正确记录了时间信息（说明理解阶段正确），但在deadline字段填写阶段被此歧义规则拦截。"
+      },
+      "modification_direction": {
+        "target_document": "Prompt 1 系统指令",
+        "target_location": "§提取规则 > 行动项提取（保守策略）> 截止时间规则",
+        "direction": "将'禁止推断相对时间（如'本周五'保持原样）'拆分为两条独立规则：(1) '原文出现的任何时间表述（包括相对时间如本周五/下周/三天后/尽快/会后）均须原样保留至deadline字段'——正面指令；(2) '禁止将相对时间推断为绝对日期（如禁止将下周推断为2026-06-19）'——负面约束。消除单句内的正负混合歧义。",
+        "rationale": "当前规则的'禁止推断相对时间'在前、'保持原样'在后，模型倾向于优先响应否定性指令。拆分后正面指令先入为主，负面约束作为补充边界，消除歧义。此修改可系统性解决跨7个样本的deadline丢失问题。"
+      },
+      "expected_improvement": {
+        "dimension": "factual_accuracy",
+        "current_score": 3,
+        "expected_score_after_fix": 5,
+        "basis": "2个field_error均为deadline丢失，规则修正后预期清零。verified_count从10/12提升至12/12。"
+      }
+    },
+    {
+      "issue_id": "FA-S001-2",
+      "dimension": "factual_accuracy",
+      "severity": "P2",
+      "symptom": {
+        "type": "错误",
+        "field_location": "topics[3].action_items[0].deadline",
+        "actual_value": "待补充",
+        "expected_value": "会后",
+        "original_text_evidence": "原文行动项明确写'评估升级工作量及风险 ｜ 李航 ｜ 会后'",
+        "prompt_2_error_category": "field_error"
+      },
+      "exclusion_chain": [
+        {
+          "step": 1,
+          "check": "精确定位",
+          "result": "T4（组件库版本升级评估）的 action_item[0]（评估组件库升级工作量和影响范围）deadline 为'待补充'，原文明确标注'会后'。",
+          "verdict": "完成"
+        },
+        {
+          "step": 2,
+          "check": "规则覆盖检查",
+          "evidence": "同 FA-S001-1，Prompt 1 §行动项提取（保守策略）的截止时间规则直接覆盖。",
+          "result": "规则存在且直接覆盖",
+          "verdict": "通过"
+        },
+        {
+          "step": 3,
+          "check": "规则明确性检查",
+          "evidence": "同 FA-S001-1 的分析——'禁止推断相对时间'的歧义导致模型对'会后'也采用了保守处理。'会后'与'尽快'不同，它是一个可明确定位的相对时间锚点（会议结束后），但模型在此规则下同样丢弃。",
+          "result": "与 FA-S001-1 共享同一根因——规则模糊",
+          "verdict": "不通过"
+        }
+      ],
+      "root_cause": {
+        "category": "RC2: 规则模糊",
+        "chain_terminated_at": "Step 3: 规则明确性检查",
+        "detail": "与 FA-S001-1 共享同一根因。'会后'在 meeting_text 中明确标注，模型理解阶段正确识别了时间信息（体现在 original_text 中），但 deadline 字段填写阶段因规则歧义而丢弃。T10 的'即日起'能正确提取说明模型可以处理时间词——问题不在能力，在规则的歧义信号。"
+      },
+      "modification_direction": {
+        "target_document": "Prompt 1 系统指令",
+        "target_location": "§提取规则 > 行动项提取（保守策略）> 截止时间规则",
+        "direction": "与 FA-S001-1 合并为同一条修改建议。",
+        "rationale": "与 FA-S001-1 共享根因，不需要独立修改。"
+      },
+      "expected_improvement": {
+        "dimension": "factual_accuracy",
+        "current_score": 3,
+        "expected_score_after_fix": 5,
+        "basis": "规则修正后与 FA-S001-1 一并修复。"
+      }
+    },
+    {
+      "issue_id": "ACT-S001-1",
+      "dimension": "actionability",
+      "severity": "P2",
+      "symptom": {
+        "type": "缺失",
+        "field_location": "topics[0].action_items[0].deadline, topics[0].action_items[1].deadline",
+        "actual_value": "待补充",
+        "expected_value": "原文确实未明确，标注'待补充'正确",
+        "original_text_evidence": "T1 的2个行动项（李航开发导出功能、张薇沟通客户）原文均未明确交付时间",
+        "prompt_2_error_category": "N/A（此为 actionability 维度独立判定，非 field_error）"
+      },
+      "exclusion_chain": [
+        {
+          "step": 1,
+          "check": "精确定位",
+          "result": "T1 的2个 action_items 的 deadline 均为'待补充'，且原文确实未明确时间——模型的'待补充'标注是正确的。actionability=3 是因为这2个行动项因缺乏 deadline 而不具备完全可执行性，但这不是模型错误——原文本身就缺失信息。",
+          "verdict": "完成"
+        },
+        {
+          "step": 2,
+          "check": "规则覆盖检查",
+          "evidence": "Prompt 1 §行动项提取（保守策略）：'任一要素（任务、负责人、截止时间）缺失时，标注待补充。禁止推测、补全、推断。缺失要素标注率目标：100%。' 模型在此处的行为完全符合规则——原文缺失 deadline，模型正确标注'待补充'。",
+          "result": "规则存在且模型正确遵循",
+          "verdict": "通过"
+        },
+        {
+          "step": 3,
+          "check": "规则明确性检查",
+          "evidence": "规则明确：缺失→待补充，禁止推测。三项均满足。",
+          "result": "规则明确",
+          "verdict": "通过"
+        },
+        {
+          "step": 4,
+          "check": "示例覆盖检查",
+          "evidence": "example_2（口语化案例）中存在多个 deadline='待补充' 的示范，example_3 中也有'待补充'标注。few-shot 覆盖了'原文无时间→标注待补充'的模式。",
+          "result": "示例充分覆盖",
+          "verdict": "通过"
+        },
+        {
+          "step": 5,
+          "check": "规则冲突检查",
+          "evidence": "无冲突。保守策略与零推测原则在此场景下一致。",
+          "result": "无冲突",
+          "verdict": "通过"
+        },
+        {
+          "step": 6,
+          "check": "格式约束检查",
+          "evidence": "deadline 字段无格式约束（接受任意字符串），但不影响此场景——此场景中模型行为正确，actionability 低分反映的是原文信息缺失而非模型错误。",
+          "result": "格式约束不影响此场景",
+          "verdict": "通过"
+        },
+        {
+          "step": 7,
+          "check": "过度约束检查",
+          "evidence": "保守策略在此处未过度约束——原文确实没有时间信息，标注'待补充'是正确的保守行为。",
+          "result": "非过度约束",
+          "verdict": "通过 → 执行不稳定"
+        }
+      ],
+      "root_cause": {
+        "category": "执行不稳定（execution_variance）",
+        "chain_terminated_at": "Step 7: 过度约束检查（否定）",
+        "detail": "此 issue 不是 Prompt 1 设计缺陷。T1 的2个行动项的 deadline='待补充' 是模型正确遵循保守策略的结果（原文确实未明确时间）。actionability=3 反映的是原文信息缺失的客观事实，非模型错误。若需提升 actionability，有两个方向：(1) 在 Prompt 1 摘要中增加提示'本议题含 X 个待补充行动项'；(2) 在会议中引导用户补充时间信息——但这超出了 Prompt 工程范畴。"
+      },
+      "modification_direction": {
+        "target_document": "Prompt 1 系统指令",
+        "target_location": "§输出结构（三模块）> 会议摘要 或 §议题列表 > 行动项",
+        "direction": "建议在会议摘要末尾增加一句统计提示模板：'⚠️ 本次共 X 个行动项，其中 Y 个缺截止时间，Z 个缺负责人，请会后补充。' 不改变行动项字段本身，但提升用户感知。优先级 P2（体验优化）。",
+        "rationale": "原文信息缺失不是模型能解决的，但可以在摘要中主动提示用户补充，提升纪要的闭环体验。参照 Bad Case 分级标准 §4.4 示例3 的修复方向。"
+      },
+      "expected_improvement": {
+        "dimension": "actionability",
+        "current_score": 3,
+        "expected_score_after_fix": 3,
+        "basis": "actionability 评分本身不会提升（原文缺失信息未变），但用户体验改善。真正提升 actionability 需要修正 deadline 丢失 bug（FA-S001-1/2），修复后预计 actionability 从 3 升至 4（仅剩 T1 的2个原文无时间的行动项）。"
+      }
+    }
+  ],
+  "cross_issue_analysis": {
+    "total_issues": 3,
+    "common_root_cause": "FA-S001-1 与 FA-S001-2 共享 RC2（规则模糊）——均源于 Prompt 1 §行动项提取中'禁止推断相对时间'的歧义表述",
+    "common_root_cause_note": "2个 field_error 为同一根因的不同实例。ACT-S001-1 为独立问题（原文信息缺失），与 deadline 丢失无因果关联。",
+    "systemic_flag": true,
+    "systemic_flag_note": "deadline 丢失在 S001 中首次出现（2处），与后续样本（S002/S004/S006/S008）形成跨样本系统性模式。建议在 Mode B 批量诊断中合并处理。"
+  },
+  "diagnosis_summary": "S001 共 3 个低分项：2 个 deadline field_error 根因为 RC2（规则模糊——'禁止推断相对时间'表述歧义），1 个 actionability 低分为原文信息缺失（非模型错误）。规则修正后预期 factual_accuracy 从 3 升至 5，actionability 从 3 升至 4。优先级均为 P2。"
+}

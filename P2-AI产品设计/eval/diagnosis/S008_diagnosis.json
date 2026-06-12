@@ -1,0 +1,162 @@
+{
+  "diagnosis_mode": "single_sample",
+  "meta": {
+    "prompt_4_version": "V1.0",
+    "sample_id": "S008",
+    "extraction_mode": "decision_driven",
+    "prompt_2_error_attribution": {
+      "likely_source": "model",
+      "confidence": 0.90,
+      "reason": "6处field_error均为Prompt 1 deadline提取规则执行偏差——与S001-S007模式一致且S008密度最高。模型的行为模式已清晰：文字中明确出现的时间词出现在original_text中但未被填入deadline字段——问题大概率在字段post-processing环节而非原文理解环节。"
+    }
+  },
+  "prompt_2_scores": {
+    "topic_coverage": 5,
+    "factual_accuracy": 2,
+    "consistency": 5,
+    "structural_integrity": 5,
+    "actionability": 3
+  },
+  "per_issue_diagnosis": [
+    {
+      "issue_id": "FA-S008-1",
+      "dimension": "factual_accuracy",
+      "severity": "P1",
+      "symptom": {
+        "type": "错误",
+        "field_location": "T2 AI0.deadline='待补充'(应为'周二'), T5 AI0.deadline='待补充'(应为'周三前'), T6 AI0.deadline='待补充'(应为'周五'), T7 AI0.deadline='待补充'(应为'周四'), T8 AI0.deadline='待补充'(应为'下周二'), T9 AI0.deadline='待补充'(应为'三天后')",
+        "actual_value": "全部'待补充'",
+        "expected_value": "周二 / 周三前 / 周五 / 周四 / 下周二 / 三天后",
+        "original_text_evidence": "meeting_text行动项汇总中明确标注了每个行动项的deadline",
+        "prompt_2_error_category": "field_error × 6"
+      },
+      "exclusion_chain": [
+        {
+          "step": 1,
+          "check": "精确定位",
+          "result": "6个action_items的deadline全部为'待补充'，但meeting_text中每个行动项都有明确时间词（周二/周三前/周五/周四/下周二/三天后）。S008是deadline丢失密度最高的样本（6/11=55%），但同时T10的2个行动项deadline正确标记为'即日起'——形成鲜明对比：'即日起'（绝对/立即）→正确填写；'周二/周三前/周五/周四/下周二/三天后'（相对）→全部丢弃。",
+          "verdict": "完成"
+        },
+        {
+          "step": 2,
+          "check": "规则覆盖检查",
+          "evidence": "Prompt 1 §行动项提取（保守策略）截止时间规则直接覆盖全部6处。",
+          "result": "规则存在且直接覆盖",
+          "verdict": "通过"
+        },
+        {
+          "step": 3,
+          "check": "规则明确性检查",
+          "evidence": "S008提供了全数据集最清晰的规则歧义证据。T10的'即日起'正确提取（绝对/立即时间），T2-T9的6个相对时间全部丢弃——模型的行为边界极其清晰：'禁止推断相对时间'→模型理解为'不处理任何相对时间'→丢弃。而规则实际意图是'保留相对时间但禁止推断为绝对日期'。S008的6处错误+2处正确的对比，完美定位了歧义根源：不是模型能力问题（它能处理时间词），而是规则表述引导了错误的分类行为。",
+          "result": "规则歧义在S008中得到最清晰的实证——T10正确（立即时间）vs T2-T9错误（相对时间）的对比精确定位了模型的理解边界",
+          "verdict": "不通过"
+        }
+      ],
+      "root_cause": {
+        "category": "RC2: 规则模糊",
+        "chain_terminated_at": "Step 3: 规则明确性检查",
+        "detail": "S008是deadline系统性丢失的'压力测试'级样本——10个议题、11个行动项、6种不同格式的相对时间。模型在T10的'即日起'上正确（立即时间），在T2-T9的6个相对时间上全部失败。这一对比提供了最精确的诊断信号：模型的分类器将时间词分为'绝对/立即'和'相对'两类，对前者填deadline、对后者跳过。问题的根因在Prompt 1规则文本——'禁止推断相对时间'被模型解析为'不处理相对时间'的分类规则，而非'保留但禁止转换'的处理规则。"
+      },
+      "modification_direction": {
+        "target_document": "Prompt 1 系统指令",
+        "target_location": "§提取规则 > 行动项提取（保守策略）> 截止时间规则",
+        "direction": "与S001 FA-S001-1合并，但针对S008的发现增加强化建议：(1) 拆分正负混合表述（同前）；(2) 增加一条正面强制规则：'原文original_text中出现的任何时间信息（无论绝对或相对、精确或模糊）必须同步填写至deadline字段——deadline是original_text中时间信息的结构化呈现，而非独立判断。即使原文时间词为尽快/会后/回头再说，也应原样填入deadline而非替换为待补充。' 这条规则直接针对S008揭示的行为模式——模型在'判断是否填写'阶段就已经出错，而非在'填写什么'阶段。",
+        "rationale": "S008的T10对比T2-T9证据表明，修复的关键不是让模型学会识别更多时间格式（它已经能识别——original_text中都有），而是改变模型对'是否应该填写'的判断标准。需要一条更基础的正面指令来覆盖'禁止推断'的歧义。"
+      },
+      "expected_improvement": {
+        "dimension": "factual_accuracy",
+        "current_score": 2,
+        "expected_score_after_fix": 5,
+        "basis": "6个field_error全部修复后 verified_count 从30/36升至36/36。S008将从P1级Bad Case降为正常样本。"
+      }
+    },
+    {
+      "issue_id": "ACT-S008-1",
+      "dimension": "actionability",
+      "severity": "P2",
+      "symptom": {
+        "type": "缺失",
+        "field_location": "T4 AI0.deadline='待补充'(向陈总解释OKR), T7 AI1.deadline='待补充'(申请DataV费用), T10 AI0.owner='所有人'(全员行动项)",
+        "actual_value": "待补充 / 待补充 / 所有人",
+        "expected_value": "原文确实未明确（前2个）/ 原文'所有人'符合全员行动项表达",
+        "original_text_evidence": "T4: 原文未指定OKR沟通时间 / T7: 原文未指定费用申请截止时间 / T10: '所有人'为全员行动项",
+        "prompt_2_error_category": "N/A（actionability 独立判定）"
+      },
+      "exclusion_chain": [
+        {
+          "step": 1,
+          "check": "精确定位",
+          "result": "3个actionability问题：2个为原文确实未指定deadline（OKR沟通、DataV费用申请），1个owner='所有人'（全员行动项，合理但不可分配给单一个人）。修复FA-S008-1（恢复6个deadline）后，11个行动项中9个将具备三要素。",
+          "verdict": "完成"
+        },
+        {
+          "step": 2,
+          "check": "规则覆盖检查",
+          "evidence": "Prompt 1 规则覆盖，模型行为正确。",
+          "result": "规则存在且模型正确遵循",
+          "verdict": "通过"
+        },
+        {
+          "step": 3,
+          "check": "规则明确性检查",
+          "evidence": "规则明确。",
+          "result": "规则明确",
+          "verdict": "通过"
+        },
+        {
+          "step": 4,
+          "check": "示例覆盖检查",
+          "evidence": "few-shot覆盖。",
+          "result": "示例覆盖",
+          "verdict": "通过"
+        },
+        {
+          "step": 5,
+          "check": "规则冲突检查",
+          "evidence": "无冲突。",
+          "result": "无冲突",
+          "verdict": "通过"
+        },
+        {
+          "step": 6,
+          "check": "格式约束检查",
+          "evidence": "不影响。",
+          "result": "不影响",
+          "verdict": "通过"
+        },
+        {
+          "step": 7,
+          "check": "过度约束检查",
+          "evidence": "非过度约束。",
+          "result": "非过度约束",
+          "verdict": "通过 → 执行不稳定"
+        }
+      ],
+      "root_cause": {
+        "category": "执行不稳定（execution_variance）",
+        "chain_terminated_at": "Step 7: 过度约束检查（否定）",
+        "detail": "非Prompt 1设计缺陷。修复FA-S008-1后actionability预期从3升至4。"
+      },
+      "modification_direction": {
+        "target_document": "Prompt 1 系统指令",
+        "target_location": "§输出结构（三模块）> 会议摘要",
+        "direction": "与S001 ACT-S001-1合并。",
+        "rationale": "同前。"
+      },
+      "expected_improvement": {
+        "dimension": "actionability",
+        "current_score": 3,
+        "expected_score_after_fix": 4,
+        "basis": "修复6个deadline后，9/11行动项具备三要素，仅剩OKR沟通和DataV费用申请为原文缺失。"
+      }
+    }
+  ],
+  "cross_issue_analysis": {
+    "total_issues": 2,
+    "common_root_cause": null,
+    "common_root_cause_note": "FA-S008-1与跨样本deadline模式共享RC2根因，且S008提供了最精确的诊断信号（T10正确 vs T2-T9错误的时间类型对比）。ACT-S008-1独立。",
+    "systemic_flag": true,
+    "systemic_flag_note": "FA-S008-1的6处deadline丢失是跨样本系统性模式（P001）的S008实例——全数据集错误密度最高（55%），且T10对比T2-T9提供了最清晰的根因定位证据。"
+  },
+  "diagnosis_summary": "S008 共 2 个低分维度：6处deadline丢失根因RC2（规则模糊——全数据集最严重的实例，55%行动项deadline错误），actionability低分因原文信息缺失。S008提供了最精确的诊断信号——T10正确（'即日起'）vs T2-T9全部错误（相对时间），精确定位了规则歧义的影响边界。规则修正后预期factual_accuracy从2升至5，actionability从3升至4。"
+}

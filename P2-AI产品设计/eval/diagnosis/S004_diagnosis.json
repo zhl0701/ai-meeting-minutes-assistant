@@ -1,0 +1,214 @@
+{
+  "diagnosis_mode": "single_sample",
+  "meta": {
+    "prompt_4_version": "V1.0",
+    "sample_id": "S004",
+    "extraction_mode": "decision_driven",
+    "prompt_2_error_attribution": {
+      "likely_source": "model",
+      "confidence": 0.90,
+      "reason": "两个问题均为model侧：(1) deadline丢失属于Prompt 1规则执行偏差；(2) quote错配属于模型在长对话中定位引用边界不准。人工判分无歧义。"
+    }
+  },
+  "prompt_2_scores": {
+    "topic_coverage": 4,
+    "factual_accuracy": 2,
+    "consistency": 5,
+    "structural_integrity": 2,
+    "actionability": 3
+  },
+  "per_issue_diagnosis": [
+    {
+      "issue_id": "FA-S004-1",
+      "dimension": "factual_accuracy",
+      "severity": "P1",
+      "symptom": {
+        "type": "错误",
+        "field_location": "topics[0].action_items[0].deadline → topics[].action_items[].deadline × 5处",
+        "actual_value": "全部'待补充'",
+        "expected_value": "尽快 / 一周内 / 会后 / 会后 / 周五前",
+        "original_text_evidence": "T1: '尽快推进' / T2: '一周吧'+'下周给方案' / T4: '会后' / T5: '会后' / T6: '周五之前发出来'",
+        "prompt_2_error_category": "field_error × 5"
+      },
+      "exclusion_chain": [
+        {
+          "step": 1,
+          "check": "精确定位",
+          "result": "5个action_items的deadline字段全部为'待补充'，但meeting_text中每个行动项均有明确时间词。S004是deadline丢失密度最高的样本之一（5/6个action_items的deadline错误），仅在T6的owner标注上正确（'待补充'+owner_note）。",
+          "verdict": "完成"
+        },
+        {
+          "step": 2,
+          "check": "规则覆盖检查",
+          "evidence": "Prompt 1 §行动项提取（保守策略）截止时间规则直接覆盖全部5处。",
+          "result": "规则存在且直接覆盖",
+          "verdict": "通过"
+        },
+        {
+          "step": 3,
+          "check": "规则明确性检查",
+          "evidence": "与S001/S002共享的根因分析：'禁止推断相对时间（如'本周五'保持原样）'的歧义表述导致模型将全部5个相对时间词统一丢弃。S004的5处错误覆盖了3种时间类型：(a) 模糊词'尽快'；(b) 相对时间锚'会后'×2、'一周内'；(c) 明确相对日期'周五前'。其中'周五前'与few-shot中example_1的'周五前'完全一致——但模型仍然丢弃，说明歧义规则的影响压倒了few-shot示范。",
+          "result": "规则歧义在长会议多行动项场景下被放大——模型每遇到一个相对时间就触发一次保守处理",
+          "verdict": "不通过"
+        }
+      ],
+      "root_cause": {
+        "category": "RC2: 规则模糊",
+        "chain_terminated_at": "Step 3: 规则明确性检查",
+        "detail": "与S001/S002共享RC2根因，但严重度升级——S004的5处丢失（全数据集第二高，仅次于S008的6处）说明规则歧义在长会议多行动项场景下被系统性放大。尤其值得注意的是'周五前'在few-shot example_1中已被正确示范，但模型在S004中仍将其丢弃——这指向规则文本的歧义信号压倒了few-shot的示范效应。"
+      },
+      "modification_direction": {
+        "target_document": "Prompt 1 系统指令",
+        "target_location": "§提取规则 > 行动项提取（保守策略）> 截止时间规则",
+        "direction": "与S001 FA-S001-1合并。拆分'禁止推断相对时间'的正负混合表述。额外建议：增加一条独立规则——'原文original_text中已包含的时间信息必须同步至deadline字段，不得仅记录在original_text中而deadline为空或待补充'——此规则直接针对'理解正确但字段未填写'的行为模式。",
+        "rationale": "S004的'周五前'→'待补充'证明即使few-shot已示范，规则文本的歧义仍占主导。需要更直接的正面指令来覆盖歧义。"
+      },
+      "expected_improvement": {
+        "dimension": "factual_accuracy",
+        "current_score": 2,
+        "expected_score_after_fix": 5,
+        "basis": "5个field_error全部修复后 verified_count 从12/17升至17/17。S004将从P1级Bad Case降为正常样本。"
+      }
+    },
+    {
+      "issue_id": "SI-S004-1",
+      "dimension": "structural_integrity",
+      "severity": "P1",
+      "symptom": {
+        "type": "格式违规",
+        "field_location": "topics[0].decisions[0].original_quote",
+        "actual_value": "'林佳：中台的话……可以推迟到Q2？孙明：这个你跟HR尽快推进。'",
+        "expected_value": "应引用支持'三方向范围收缩'决策的原文句，而非混合HR话题的句子",
+        "original_text_evidence": "decision content='中台能力建设推迟至Q2，B端权限管理和C端核心链路优化优先推进'，但quote后半句'这个你跟HR尽快推进'指向涨薪留人（不同议题）",
+        "prompt_2_error_category": "quote-content_mismatch"
+      },
+      "exclusion_chain": [
+        {
+          "step": 1,
+          "check": "精确定位",
+          "result": "T1的decision[0]（三方向范围收缩）的original_quote为'林佳：中台的话……可以推迟到Q2？孙明：这个你跟HR尽快推进。'——quote前半句'中台的话……可以推迟到Q2？'对应范围收缩决策，但后半句'这个你跟HR尽快推进'是孙明对赵强说的涨薪留人指令，与范围收缩决策无关。属于quote-content部分错配：content正确但引用证据混入了不相关内容。",
+          "verdict": "完成"
+        },
+        {
+          "step": 2,
+          "check": "规则覆盖检查",
+          "evidence": "Prompt 1 §原文引用规则：'每个决策结论必须有对应的原文引用字段'、'引用长度≤50字，超出截断并标注[核对]'、'截断时优先保留：否定词、决策词、主语'。规则覆盖了引用长度和截断优先级，但未覆盖'引用内容与决策内容的语义一致性'约束。",
+          "result": "规则部分覆盖——有引用格式规则，但缺少'引用必须语义匹配决策内容'的明确约束",
+          "verdict": "通过（有相关规则，但不完全匹配）"
+        },
+        {
+          "step": 3,
+          "check": "规则明确性检查",
+          "evidence": "现有规则明确了截断机制和优先级，但缺少一条关键约束：'original_quote必须直接支持decision content的结论，不得引用与决策无关的对话'。当前规则假设模型能正确选择引用句，但S004的场景——同一发言人的连续发言中包含两个不同话题（范围收缩+HR指令）——超出了规则的覆盖边界。",
+          "result": "规则缺少'引用相关性'约束——满足①②但③（触发条件覆盖）不完整：规则未覆盖'同一段发言含多话题时如何选取引用'的场景",
+          "verdict": "不通过"
+        }
+      ],
+      "root_cause": {
+        "category": "RC2: 规则模糊",
+        "chain_terminated_at": "Step 3: 规则明确性检查",
+        "detail": "Prompt 1 §原文引用规则覆盖了引用长度和截断优先级，但缺少关键约束：'original_quote必须语义直接支持decision content'。当同一发言人的连续发言包含多个话题时（如孙明先说'可以推迟到Q2'然后立即转向'你跟HR尽快推进'），模型在选取引用边界时出错——把两个话题混在一个quote中。根因是规则的触发条件覆盖不完整：未定义'当引用句包含与决策无关内容时，应截断或选取其他原句'。"
+      },
+      "modification_direction": {
+        "target_document": "Prompt 1 系统指令",
+        "target_location": "§提取规则 > 原文引用规则",
+        "direction": "在现有截断规则后增加一条：'引用内容必须直接支持决策结论——若选取的原文句包含与决策无关的其他话题，应向前或向后调整引用边界，或选取另一句更精准的原文。一个决策的original_quote只应包含支持该决策的对话。' 同时在 few-shot 中增加一个'多话题连续发言中正确选取引用'的示范。",
+        "rationale": "当前规则关注'怎么截'但没关注'截什么'。模型在长对话中定位引用边界时，需要一条明确的'引用相关性'约束来指导选取。S004的特殊性在于会议原文是摘要格式（非逐句转写），原文中'林佳提议、孙明及与会人采纳'是一个概括，generated_json需要从概括中反推引用——这进一步增加了引用选取的难度。"
+      },
+      "expected_improvement": {
+        "dimension": "structural_integrity",
+        "current_score": 2,
+        "expected_score_after_fix": 5,
+        "basis": "quote-content_mismatch修复后 structural_integrity 不再触发 ceiling=2。"
+      }
+    },
+    {
+      "issue_id": "ACT-S004-1",
+      "dimension": "actionability",
+      "severity": "P2",
+      "symptom": {
+        "type": "缺失",
+        "field_location": "topics[5].action_items[0].owner",
+        "actual_value": "待补充",
+        "expected_value": "待补充（原文'各负责人'为角色泛指，标注正确）",
+        "original_text_evidence": "原文'各负责人把详细计划整理一下，周五之前发出来'——'各负责人'为角色泛指",
+        "prompt_2_error_category": "N/A（actionability 独立判定）"
+      },
+      "exclusion_chain": [
+        {
+          "step": 1,
+          "check": "精确定位",
+          "result": "T6 行动项 owner='待补充'，原文为'各负责人'——角色泛指。模型正确遵循了角色名处理规则（标注'待补充'+owner_note），但导致 actionability 降低。与 S001/S002 的 actionability 问题性质相同。",
+          "verdict": "完成"
+        },
+        {
+          "step": 2,
+          "check": "规则覆盖检查",
+          "evidence": "Prompt 1 §行动项提取（保守策略）：'负责人：仅提取原文明确出现的具体人名，禁止提取角色名……缺失时标注待补充'。模型行为正确。",
+          "result": "规则存在且模型正确遵循",
+          "verdict": "通过"
+        },
+        {
+          "step": 3,
+          "check": "规则明确性检查",
+          "evidence": "规则明确。",
+          "result": "规则明确",
+          "verdict": "通过"
+        },
+        {
+          "step": 4,
+          "check": "示例覆盖检查",
+          "evidence": "example_2 和 example_3 有大量 owner='待补充' 示范。",
+          "result": "示例覆盖",
+          "verdict": "通过"
+        },
+        {
+          "step": 5,
+          "check": "规则冲突检查",
+          "evidence": "无冲突。",
+          "result": "无冲突",
+          "verdict": "通过"
+        },
+        {
+          "step": 6,
+          "check": "格式约束检查",
+          "evidence": "不影响。",
+          "result": "不影响",
+          "verdict": "通过"
+        },
+        {
+          "step": 7,
+          "check": "过度约束检查",
+          "evidence": "保守策略在'各负责人'场景下未过度约束——'各负责人'确实不是具体人名，标注'待补充'正确。",
+          "result": "非过度约束",
+          "verdict": "通过 → 执行不稳定"
+        }
+      ],
+      "root_cause": {
+        "category": "执行不稳定（execution_variance）",
+        "chain_terminated_at": "Step 7: 过度约束检查（否定）",
+        "detail": "非 Prompt 1 设计缺陷。'各负责人'为角色泛指，模型标注'待补充'是正确的保守行为。修复FA-S004-1（恢复5个deadline）后，actionability预期从3升至4（仅剩T6的owner问题）。"
+      },
+      "modification_direction": {
+        "target_document": "Prompt 1 系统指令",
+        "target_location": "§输出结构（三模块）> 会议摘要",
+        "direction": "与 S001 ACT-S001-1 合并。",
+        "rationale": "同前。"
+      },
+      "expected_improvement": {
+        "dimension": "actionability",
+        "current_score": 3,
+        "expected_score_after_fix": 4,
+        "basis": "修复5个deadline后，T6的owner仍为'待补充'（原文确实为角色泛指），但≥1个owner为待补充→actionability≤3的规则仍触发。"
+      }
+    }
+  ],
+  "cross_issue_analysis": {
+    "total_issues": 3,
+    "common_root_cause": null,
+    "common_root_cause_note": "FA-S004-1（deadline丢失）与SI-S004-1（quote错配）根因不同——前者为RC2（规则模糊-截止时间规则），后者为RC2（规则模糊-引用相关性约束缺失）。ACT-S004-1为独立问题。S004是唯一同时触发factual_accuracy≤2和structural_integrity≤2的样本，两个P1级问题需要分别修复。",
+    "systemic_flag": true,
+    "systemic_flag_note": "FA-S004-1的5处deadline丢失是跨样本系统性模式（P001）的S004实例。SI-S004-1（quote错配）目前在8个样本中仅S004出现（batch_summary确认仅1处），非系统性但需修复。"
+  },
+  "diagnosis_summary": "S004 共 3 个低分维度，对应 3 条 issue 诊断：2 个 P1 级——(1) 5处deadline丢失根因RC2（规则模糊），(2) quote-content错配根因RC2（引用相关性约束缺失）；1 个 P2 级——actionability低分因原文信息缺失。修复两个P1后，factual_accuracy预期从2升至5，structural_integrity从2升至5，actionability从3升至4。S004将从不合格样本（加权3.10）提升至优秀（预期加权≥4.5）。"
+}

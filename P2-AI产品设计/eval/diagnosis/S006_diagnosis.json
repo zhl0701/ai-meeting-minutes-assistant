@@ -1,0 +1,162 @@
+{
+  "diagnosis_mode": "single_sample",
+  "meta": {
+    "prompt_4_version": "V1.0",
+    "sample_id": "S006",
+    "extraction_mode": "decision_driven",
+    "prompt_2_error_attribution": {
+      "likely_source": "model",
+      "confidence": 0.85,
+      "reason": "2处deadline丢失属于Prompt 1规则执行偏差——跨6个样本已形成清晰模式，可以判定为系统性缺陷而非随机错误。"
+    }
+  },
+  "prompt_2_scores": {
+    "topic_coverage": 4,
+    "factual_accuracy": 3,
+    "consistency": 5,
+    "structural_integrity": 5,
+    "actionability": 3
+  },
+  "per_issue_diagnosis": [
+    {
+      "issue_id": "FA-S006-1",
+      "dimension": "factual_accuracy",
+      "severity": "P2",
+      "symptom": {
+        "type": "错误",
+        "field_location": "topics[0].action_items[0].deadline, topics[4].action_items[1].deadline",
+        "actual_value": "待补充 / 待补充",
+        "expected_value": "下周 / 周五前",
+        "original_text_evidence": "T1: 郑华'我下周再去拜访一次' / T5: 陈总'周五给我'",
+        "prompt_2_error_category": "field_error × 2"
+      },
+      "exclusion_chain": [
+        {
+          "step": 1,
+          "check": "精确定位",
+          "result": "T1 action_item[0]（拜访客户催需求文档）deadline='待补充'，原文'我下周再去拜访一次'明确'下周'。T5 action_item[1]（细化项目计划）deadline='待补充'，原文'周五给我'明确'周五前'。均为deadline字段未保留原文已明确的时间词。",
+          "verdict": "完成"
+        },
+        {
+          "step": 2,
+          "check": "规则覆盖检查",
+          "evidence": "Prompt 1 §行动项提取（保守策略）截止时间规则直接覆盖。",
+          "result": "规则存在且直接覆盖",
+          "verdict": "通过"
+        },
+        {
+          "step": 3,
+          "check": "规则明确性检查",
+          "evidence": "与S001/S002/S004共享根因。值得注意的是：'周五前'在few-shot example_1中被多次正确示范（'周五前给报告'→deadline:'周五前'），但S006中模型仍将'周五给我'丢弃。这进一步证实了规则文本歧义（'禁止推断相对时间'）对模型行为的支配性影响——few-shot示范未能覆盖规则文本的歧义信号。",
+          "result": "与跨样本deadline模式共享RC2根因",
+          "verdict": "不通过"
+        }
+      ],
+      "root_cause": {
+        "category": "RC2: 规则模糊",
+        "chain_terminated_at": "Step 3: 规则明确性检查",
+        "detail": "与S001/S002/S004共享根因。S006的特别之处：仅有2处deadline丢失（比S004的5处和S008的6处少），且模型亮点——T4的'法务'角色名正确标注为'待补充'+owner_note，T2的Flowable技术细节和T3的SAP核心字段50个等关键数字全部准确。说明模型在S006上的整体表现较好，deadline丢失是唯一但顽固的系统性问题。"
+      },
+      "modification_direction": {
+        "target_document": "Prompt 1 系统指令",
+        "target_location": "§提取规则 > 行动项提取（保守策略）> 截止时间规则",
+        "direction": "与S001 FA-S001-1合并为同一条修改建议。",
+        "rationale": "跨样本同一根因。"
+      },
+      "expected_improvement": {
+        "dimension": "factual_accuracy",
+        "current_score": 3,
+        "expected_score_after_fix": 5,
+        "basis": "2个field_error修复后verified_count从17/19升至19/19。"
+      }
+    },
+    {
+      "issue_id": "ACT-S006-1",
+      "dimension": "actionability",
+      "severity": "P2",
+      "symptom": {
+        "type": "缺失",
+        "field_location": "topics[3].action_items[0].owner = '待补充'（法务把关）, topics[4].action_items[0].deadline = '待补充'（安全整改，原文'尽早启动'）",
+        "actual_value": "待补充",
+        "expected_value": "均为原文信息缺失，标注正确",
+        "original_text_evidence": "T4: '让法务去把关'（角色泛指）/ T5: '尽早启动'（无具体日期）",
+        "prompt_2_error_category": "N/A"
+      },
+      "exclusion_chain": [
+        {
+          "step": 1,
+          "check": "精确定位",
+          "result": "T4 AI0 owner='待补充'（原文'法务'为部门角色）+ T5 AI0 deadline='待补充'（原文'尽早启动'无具体日期）。模型行为正确——'法务'按角色名规则标注'待补充'+owner_note，'尽早启动'按保守策略标注'待补充'。",
+          "verdict": "完成"
+        },
+        {
+          "step": 2,
+          "check": "规则覆盖检查",
+          "evidence": "Prompt 1 规则直接覆盖，模型行为正确。",
+          "result": "规则存在且模型正确遵循",
+          "verdict": "通过"
+        },
+        {
+          "step": 3,
+          "check": "规则明确性检查",
+          "evidence": "规则明确。",
+          "result": "规则明确",
+          "verdict": "通过"
+        },
+        {
+          "step": 4,
+          "check": "示例覆盖检查",
+          "evidence": "few-shot 充分覆盖。",
+          "result": "示例覆盖",
+          "verdict": "通过"
+        },
+        {
+          "step": 5,
+          "check": "规则冲突检查",
+          "evidence": "无冲突。",
+          "result": "无冲突",
+          "verdict": "通过"
+        },
+        {
+          "step": 6,
+          "check": "格式约束检查",
+          "evidence": "不影响。",
+          "result": "不影响",
+          "verdict": "通过"
+        },
+        {
+          "step": 7,
+          "check": "过度约束检查",
+          "evidence": "非过度约束。",
+          "result": "非过度约束",
+          "verdict": "通过 → 执行不稳定"
+        }
+      ],
+      "root_cause": {
+        "category": "执行不稳定（execution_variance）",
+        "chain_terminated_at": "Step 7: 过度约束检查（否定）",
+        "detail": "非Prompt 1设计缺陷。修复FA-S006-1（恢复'下周'/'周五前'）后，actionability从3升至4。"
+      },
+      "modification_direction": {
+        "target_document": "Prompt 1 系统指令",
+        "target_location": "§输出结构（三模块）> 会议摘要",
+        "direction": "与S001 ACT-S001-1合并。",
+        "rationale": "同前。"
+      },
+      "expected_improvement": {
+        "dimension": "actionability",
+        "current_score": 3,
+        "expected_score_after_fix": 4,
+        "basis": "2个deadline恢复后，仅剩T4法务owner和T5安全整改deadline为原文缺失。"
+      }
+    }
+  ],
+  "cross_issue_analysis": {
+    "total_issues": 2,
+    "common_root_cause": null,
+    "common_root_cause_note": "FA-S006-1与跨样本deadline模式共享RC2根因。ACT-S006-1独立。S006整体表现良好——亮点包括法务角色名正确处理、技术细节准确性高、无quote错配。",
+    "systemic_flag": true,
+    "systemic_flag_note": "FA-S006-1的2处deadline丢失是跨样本系统性模式（P001）的S006实例。"
+  },
+  "diagnosis_summary": "S006 共 2 个低分项：2处deadline丢失根因RC2（规则模糊——与S001/S002/S004共享），actionability低分因原文信息缺失（非模型错误）。规则修正后预期factual_accuracy从3升至5，actionability从3升至4。S006是5个样本中除deadline问题外表现最干净的样本。"
+}
