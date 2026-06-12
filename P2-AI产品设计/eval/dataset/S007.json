@@ -3,106 +3,763 @@
   "meeting_text": "复杂会议1：月度经营分析会\n摘要：7月收入环比降12%（新签降20%+续费78%），两客户流失（A预算收紧/B服务不满）；市场投放超15%（抖音CPA高已止损，预算转SEM）；v2.5推荐+报表反馈差；销售缺人；四项行动：客户健康度评估、故障复盘、多语言8/15交付、SEM加预算；下周同一时间再对齐进度。\n会议信息\n时间：2024年8月5日 09:00-11:30\n人员：陈总（总经理）、王副总（财务VP）、孙明（VP产品）、郑华（销售总监）、刘洋（运营负责人）、王芳（市场负责人）、赵强（技术负责人）、张丽（HR总监）\n主题：7月经营数据分析与问题解决\n议题1：财务数据概览 [核心]\n收入：环比下降12%\n原因1：新客户签约数环比下降20%\n原因2：老客户续费率从85%降至78%\n成本：人力平稳，市场投放超预算15%\n议题2：客户流失分析 [核心] [紧急]\nA公司：预算收紧，采购决策权收总部\nB公司：三次工单超时（两次技术故障导致：数据库主从切换5分钟+CDN节点异常），不满服务稳定性\n决策\n客户健康度评估，按风险等级分类，高风险提前介入｜刘洋牵头｜置信度：高\n下周给方案｜刘洋｜下周\n行动项\n约A公司总部采购负责人见面｜郑华｜下周\n风险\n原文未明确评估B公司挽回可能性\n议题3：市场投放问题 [待关注]\n问题：抖音新渠道CPA比预期高近一倍，后半月已止损\n决策\n抖音预算砍掉，转至SEM｜王芳｜置信度：高\n新渠道先小规模测试，再扩大投放｜陈总指示｜置信度：高\n行动项\n8月预算调整执行｜王芳\n议题4：产品反馈问题 [待关注]\nv2.5智能推荐：结果不精准（算法模型待优化+埋点覆盖不够）\nv2.5自动化报表：配置太复杂\n决策\n8月优先安排埋点｜赵强｜置信度：高\n风险\n推荐算法优化是Q3重点，原文未明确优化周期\n议题5：回款与销售人力 [紧急]\n回款：一单因多语言功能未按时交付延迟付款\n决策\n多语言功能8月15日前交付｜孙明｜置信度：高\n郑华与客户沟通按原计划付款｜郑华｜置信度：中（待客户确认）\n销售离职：7月走两人（被挖+创业）\n决策\n销售招聘张丽亲自盯，同步看内部培养｜陈总｜置信度：高\n行动项\n招聘加速推进｜张丽\n议题6：竞争对手降价 [战略]\n情况：竞争对手低价30%挖客户，部分客户比价\n决策\n不打价格战，整理优势案例及ROI数据讲价值差异｜陈总｜置信度：高\n行动项\n销售整理优势案例（含ROI）｜郑华\n议题7：技术稳定性复盘 [待关注]\n决策\n故障复盘报告周三前提交，含根因和预防措施｜赵强｜周三前\n要求\n非走过场（原文未明确具体执行标准）\n议题8：下周进度对齐\n决策\n下周同一时间再对齐进度｜陈总｜置信度：高（原文仅明确下周一次，未确立固定机制）\n行动项汇总\n行动项：客户健康度方案 ｜ 刘洋 ｜ 下周\n行动项：故障复盘报告 ｜ 赵强 ｜ 周三前\n行动项：多语言功能交付 ｜ 孙明 ｜ 8/15前\n行动项：回款沟通 ｜ 郑华 ｜ 与客户沟通按原计划付款\n行动项：8月预算调整 ｜ 王芳 ｜ —\n行动项：销售招聘 ｜ 张丽 ｜ —\n行动项：优势案例整理 ｜ 郑华 ｜ —\n行动项：各部门行动计划 ｜ 全体 ｜ 明天发出\n遗留待确认\n多语言交付后客户是否同意按原计划付款\nB公司是否可挽回",
   "generated_json": {
     "extraction_mode": "decision_driven",
+    "mode_basis": "全文大量决策关键词和明确行动项",
+    "metadata": {
+      "title": "月度经营分析会",
+      "datetime": "2024年8月5日 09:00-11:30",
+      "location": null,
+      "participants": [
+        "陈总",
+        "王副总",
+        "孙明",
+        "郑华",
+        "刘洋",
+        "王芳",
+        "赵强",
+        "张丽"
+      ],
+      "host": "陈总",
+      "meeting_type": null,
+      "extracted_speakers": [
+        "陈总",
+        "王副总",
+        "孙明",
+        "郑华",
+        "刘洋",
+        "王芳",
+        "赵强",
+        "张丽"
+      ],
+      "missing_fields": [
+        "location",
+        "meeting_type"
+      ]
+    },
+    "summary": "7月经营分析会——收入环比下降12%，续费率从85%跌至78%。陈总逐部门剖析问题并下达多项行动指令，涵盖客户健康度评估、故障复盘、功能交付、预算调整及价格战应对策略。",
+    "topics": [
+      {
+        "topic_id": "T1",
+        "topic_name": "7月财务数据总览",
+        "importance": "核心",
+        "time_range": null,
+        "discussion_summary": "7月份收入环比下降12%，新客户签约降20%，续费率从85%跌至78%。成本端平稳但市场投放费用超预算15%。",
+        "decisions": [],
+        "action_items": [],
+        "risks": [
+          {
+            "description": "收入下降12%，新客户减少+老客户续费率下滑双重压力",
+            "tag": "风险",
+            "has_disagreement": false,
+            "original_text": "王副总：7月份收入环比下降了12%，新客户签约数环比降了20%，续费率从上个月的85%掉到了78%。"
+          },
+          {
+            "description": "市场投放费用超预算15%",
+            "tag": "风险",
+            "has_disagreement": false,
+            "original_text": "王副总：市场投放费用超了15%。"
+          }
+        ]
+      },
+      {
+        "topic_id": "T2",
+        "topic_name": "续费率下降原因与应对",
+        "importance": "核心",
+        "time_range": null,
+        "discussion_summary": "两个大客户到期未续——A公司预算收紧采购权收归总部，B公司因工单超时不满服务。决定建立客户健康度评估体系分级管理。",
+        "decisions": [
+          {
+            "content": "建立客户健康度评估体系，按风险等级分级管理",
+            "confidence": "高",
+            "confidence_basis": "陈总明确下达任务",
+            "original_quote": "刘洋，你牵头做一个客户健康度评估，把所有客户按风险等级分一下，高风险的提前介入。",
+            "quote_truncated": false
+          }
+        ],
+        "action_items": [
+          {
+            "task": "制定客户健康度评估方案",
+            "owner": "刘洋",
+            "owner_note": null,
+            "deadline": "待补充",
+            "original_text": "陈总：刘洋，你牵头做一个客户健康度评估，把所有客户按风险等级分一下，高风险的提前介入。下周给我方案。"
+          },
+          {
+            "task": "约A公司总部采购负责人面谈",
+            "owner": "郑华",
+            "owner_note": null,
+            "deadline": "待补充",
+            "original_text": "郑华：我已经约了他们总部的采购负责人下周见面。"
+          }
+        ],
+        "risks": [
+          {
+            "description": "A公司采购决策权收归总部，地方销售无法影响",
+            "tag": "风险",
+            "has_disagreement": false,
+            "original_text": "郑华：他们的采购决策权收到总部了，地方上做不了主。"
+          },
+          {
+            "description": "B公司因服务不满可能流失",
+            "tag": "风险",
+            "has_disagreement": false,
+            "original_text": "刘洋：B公司对我们服务不太满意，说是响应速度太慢。"
+          }
+        ]
+      },
+      {
+        "topic_id": "T3",
+        "topic_name": "技术故障复盘",
+        "importance": "核心",
+        "time_range": null,
+        "discussion_summary": "7月份两个故障影响B公司——数据库主从切换短暂不可用和CDN异常。陈总要求复盘报告包含根因和预防措施。",
+        "decisions": [
+          {
+            "content": "故障复盘报告需包含根因和预防措施",
+            "confidence": "高",
+            "confidence_basis": "陈总明确要求'不是走过场'",
+            "original_quote": "要包含根因和预防措施，不是走过场。",
+            "quote_truncated": false
+          }
+        ],
+        "action_items": [
+          {
+            "task": "出故障复盘报告（含根因和预防措施）",
+            "owner": "赵强",
+            "owner_note": null,
+            "deadline": "待补充",
+            "original_text": "陈总：赵强，故障复盘报告什么时候能出？赵强：周三之前。"
+          }
+        ],
+        "risks": [
+          {
+            "description": "两次故障均影响到B公司，暴露系统稳定性短板",
+            "tag": "风险",
+            "has_disagreement": false,
+            "original_text": "赵强：7月份确实有几个故障，一个是数据库主从切换导致的短暂不可用，大概5分钟；另一个是CDN节点异常。这两次都正好影响到了B公司。"
+          }
+        ]
+      },
+      {
+        "topic_id": "T4",
+        "topic_name": "市场投放超预算与调整",
+        "importance": "待关注",
+        "time_range": null,
+        "discussion_summary": "7月抖音新渠道CPA比预期高一倍，后半月已止损。陈总要求新渠道先小规模测试。8月预算从抖音转投SEM。",
+        "decisions": [
+          {
+            "content": "新渠道投放须先小规模测试后再放量",
+            "confidence": "高",
+            "confidence_basis": "陈总给出明确规则",
+            "original_quote": "新渠道投放要先小规模测试，别一上来就砸钱。",
+            "quote_truncated": false
+          },
+          {
+            "content": "8月预算从抖音转投SEM",
+            "confidence": "高",
+            "confidence_basis": "王芳提出方案，陈总认可",
+            "original_quote": "我们把抖音的预算砍了，加到SEM上。SEM的转化还是比较稳定的。",
+            "quote_truncated": false
+          }
+        ],
+        "action_items": [
+          {
+            "task": "调整8月投放预算——砍抖音加SEM",
+            "owner": "王芳",
+            "owner_note": null,
+            "deadline": "待补充",
+            "original_text": "王芳：我们把抖音的预算砍了，加到SEM上。陈总：可以。"
+          }
+        ],
+        "risks": []
+      },
+      {
+        "topic_id": "T5",
+        "topic_name": "v2.5版本用户反馈与埋点优化",
+        "importance": "核心",
+        "time_range": null,
+        "discussion_summary": "v2.5智能推荐不精准、自动化报表配置复杂。推荐问题涉及算法和数据——埋点覆盖不足导致行为数据缺失。前端8月优先安排埋点。",
+        "decisions": [
+          {
+            "content": "前端8月优先安排埋点覆盖",
+            "confidence": "高",
+            "confidence_basis": "赵强明确承诺8月优先排",
+            "original_quote": "埋点这个事，前端这边之前排了但没来得及做，8月份优先安排。",
+            "quote_truncated": false
+          }
+        ],
+        "action_items": [
+          {
+            "task": "前端优先安排埋点覆盖",
+            "owner": "赵强",
+            "owner_note": null,
+            "deadline": "待补充",
+            "original_text": "赵强：8月份优先安排。"
+          }
+        ],
+        "risks": [
+          {
+            "description": "v2.5用户反馈不佳——智能推荐不精准、报表配置复杂",
+            "tag": "风险",
+            "has_disagreement": false,
+            "original_text": "孙明：v2.5版本用户反馈一般。智能推荐和自动化报表用户说不好用。推荐的结果不精准，报表的配置太复杂。"
+          },
+          {
+            "description": "埋点覆盖不足，用户行为数据采集缺失",
+            "tag": "风险",
+            "has_disagreement": false,
+            "original_text": "孙明：数据的话我们埋点覆盖不够，用户行为数据采集有缺失。"
+          }
+        ]
+      },
+      {
+        "topic_id": "T6",
+        "topic_name": "回款问题与多语言功能交付",
+        "importance": "核心",
+        "time_range": null,
+        "discussion_summary": "一单回款因多语言功能未按时交付被延迟，原因为翻译资源不到位。孙明承诺8月15日前交付。",
+        "decisions": [
+          {
+            "content": "多语言功能最晚8月15日前交付",
+            "confidence": "高",
+            "confidence_basis": "孙明明确承诺deadline",
+            "original_quote": "8月15号之前。",
+            "quote_truncated": false
+          }
+        ],
+        "action_items": [
+          {
+            "task": "补充多语言功能翻译资源并完成交付",
+            "owner": "孙明",
+            "owner_note": null,
+            "deadline": "待补充",
+            "original_text": "孙明：那个是延期了，因为翻译资源没到位。这个8月份能补上。"
+          },
+          {
+            "task": "与客户沟通15号交付，按原计划付款",
+            "owner": "郑华",
+            "owner_note": null,
+            "deadline": "待补充",
+            "original_text": "陈总：郑华你跟客户沟通一下，15号交付，让他们按原计划付款。"
+          }
+        ],
+        "risks": []
+      },
+      {
+        "topic_id": "T7",
+        "topic_name": "销售团队人员流失",
+        "importance": "非核心",
+        "time_range": null,
+        "discussion_summary": "7月销售团队两人离职（被挖走和创业），人手紧张。招聘在进行但合适人选难找，陈总要求张丽亲自盯。",
+        "decisions": [
+          {
+            "content": "销售岗位招聘优先级最高，HR总监亲自盯",
+            "confidence": "高",
+            "confidence_basis": "陈总明确指示",
+            "original_quote": "销售不能缺人，priority最高的岗位。张丽你亲自盯一下。",
+            "quote_truncated": false
+          }
+        ],
+        "action_items": [
+          {
+            "task": "亲自盯销售团队招聘",
+            "owner": "张丽",
+            "owner_note": null,
+            "deadline": "待补充",
+            "original_text": "张丽：招聘已经在进行了，但合适的人选不太好找。陈总：张丽你亲自盯一下。"
+          }
+        ],
+        "risks": [
+          {
+            "description": "有行业经验的销售候选人难找",
+            "tag": "风险",
+            "has_disagreement": false,
+            "original_text": "张丽：合适的人选不太好找，尤其是有行业经验的。"
+          }
+        ]
+      },
+      {
+        "topic_id": "T8",
+        "topic_name": "价格战应对策略",
+        "importance": "核心",
+        "time_range": null,
+        "discussion_summary": "竞争对手以低于30%的价格挖客户，陈总决定不打价格战，以ROI数据和优势案例说服客户。",
+        "decisions": [
+          {
+            "content": "不打价格战，用ROI数据和优势案例说服客户",
+            "confidence": "高",
+            "confidence_basis": "陈总明确拍板",
+            "original_quote": "不打价格战。我们跟客户讲价值，讲服务差异。",
+            "quote_truncated": false
+          }
+        ],
+        "action_items": [
+          {
+            "task": "整理优势案例和ROI数据用于销售打单",
+            "owner": "郑华",
+            "owner_note": null,
+            "deadline": "待补充",
+            "original_text": "陈总：郑华，你让销售整理一下我们的优势案例，特别是ROI数据，用这个去打。"
+          }
+        ],
+        "risks": [
+          {
+            "description": "竞争对手价格低30%，若无法有效传递价值差异可能丢失客户",
+            "tag": "风险",
+            "has_disagreement": false,
+            "original_text": "孙明：有个竞争对手在挖我们的客户，价格比我们低30%。有几个客户已经在比价了。"
+          }
+        ]
+      }
+    ],
+    "timeline": [
+      {
+        "time": null,
+        "speaker": "王副总",
+        "content": "汇报7月数据——收入降12%，续费率降至78%",
+        "event_type": "话题转换",
+        "topic_id": "T1"
+      },
+      {
+        "time": null,
+        "speaker": "刘洋",
+        "content": "说明续费率下降原因——A预算收紧B服务不满",
+        "event_type": "话题转换",
+        "topic_id": "T2"
+      },
+      {
+        "time": null,
+        "speaker": "陈总",
+        "content": "要求建立客户健康度评估体系",
+        "event_type": "决策节点",
+        "topic_id": "T2"
+      },
+      {
+        "time": null,
+        "speaker": "赵强",
+        "content": "说明7月两个故障影响B公司",
+        "event_type": "话题转换",
+        "topic_id": "T3"
+      },
+      {
+        "time": null,
+        "speaker": "陈总",
+        "content": "要求故障复盘报告含根因和预防措施",
+        "event_type": "决策节点",
+        "topic_id": "T3"
+      },
+      {
+        "time": null,
+        "speaker": "王芳",
+        "content": "说明抖音投放超预算，已止损",
+        "event_type": "话题转换",
+        "topic_id": "T4"
+      },
+      {
+        "time": null,
+        "speaker": "孙明",
+        "content": "反馈v2.5用户反馈不佳",
+        "event_type": "话题转换",
+        "topic_id": "T5"
+      },
+      {
+        "time": null,
+        "speaker": "赵强",
+        "content": "8月优先安排埋点覆盖",
+        "event_type": "决策节点",
+        "topic_id": "T5"
+      },
+      {
+        "time": null,
+        "speaker": "郑华",
+        "content": "报告回款问题——多语言功能未交付",
+        "event_type": "话题转换",
+        "topic_id": "T6"
+      },
+      {
+        "time": null,
+        "speaker": "孙明",
+        "content": "承诺8月15日前交付多语言功能",
+        "event_type": "决策节点",
+        "topic_id": "T6"
+      },
+      {
+        "time": null,
+        "speaker": "郑华",
+        "content": "反馈销售团队两人离职",
+        "event_type": "话题转换",
+        "topic_id": "T7"
+      },
+      {
+        "time": null,
+        "speaker": "陈总",
+        "content": "要求张丽亲自盯销售招聘",
+        "event_type": "决策节点",
+        "topic_id": "T7"
+      },
+      {
+        "time": null,
+        "speaker": "孙明",
+        "content": "请示是否降价应对竞争对手",
+        "event_type": "话题转换",
+        "topic_id": "T8"
+      },
+      {
+        "time": null,
+        "speaker": "陈总",
+        "content": "不打价格战，用ROI数据打",
+        "event_type": "决策节点",
+        "topic_id": "T8"
+      }
+    ]
+  },
+  "reference_json": {
+    "extraction_mode": "decision_driven",
     "mode_basis": "会议包含大量明确决策、行动项与风险",
     "metadata": {
       "title": "月度经营分析会",
       "datetime": "2024-08-05 09:00-11:30",
       "location": null,
-      "participants": ["陈总", "王副总", "孙明", "郑华", "刘洋", "王芳", "赵强", "张丽"],
+      "participants": [
+        "陈总",
+        "王副总",
+        "孙明",
+        "郑华",
+        "刘洋",
+        "王芳",
+        "赵强",
+        "张丽"
+      ],
       "host": null,
       "meeting_type": null,
-      "extracted_speakers": ["陈总", "王副总", "孙明", "郑华", "刘洋", "王芳", "赵强", "张丽"],
-      "missing_fields": ["location", "host", "meeting_type"]
+      "extracted_speakers": [
+        "陈总",
+        "王副总",
+        "孙明",
+        "郑华",
+        "刘洋",
+        "王芳",
+        "赵强",
+        "张丽"
+      ],
+      "missing_fields": [
+        "location",
+        "host",
+        "meeting_type"
+      ]
     },
     "summary": "7月收入环比降12%（新签降20%+续费78%），两客户流失（A预算收紧/B服务不满）；市场投放超15%（抖音CPA高已止损，预算转SEM）；v2.5推荐+报表反馈差；销售缺人；四项行动：客户健康度评估、故障复盘、多语言8/15交付、SEM加预算；下周同一时间再对齐进度。",
     "topics": [
       {
-        "topic_id": "T1", "topic_name": "财务数据概览", "importance": "核心",
+        "topic_id": "T1",
+        "topic_name": "财务数据概览",
+        "importance": "核心",
         "discussion_summary": "收入：环比下降12%。原因1：新客户签约数环比下降20%。原因2：老客户续费率从85%降至78%。成本：人力平稳，市场投放超预算15%。",
-        "decisions": [], "action_items": [], "risks": []
+        "decisions": [],
+        "action_items": [],
+        "risks": []
       },
       {
-        "topic_id": "T2", "topic_name": "客户流失分析", "importance": "核心",
+        "topic_id": "T2",
+        "topic_name": "客户流失分析",
+        "importance": "核心",
         "discussion_summary": "A公司：预算收紧，采购决策权收总部。B公司：三次工单超时（两次技术故障导致：数据库主从切换5分钟+CDN节点异常），不满服务稳定性。",
-        "decisions": [{"content": "客户健康度评估，按风险等级分类，高风险提前介入", "confidence": "高", "confidence_basis": "刘洋牵头", "original_quote": "客户健康度评估，按风险等级分类，高风险提前介入｜刘洋牵头｜置信度：高", "quote_truncated": false}],
-        "action_items": [
-          {"task": "客户健康度方案", "owner": "刘洋", "owner_note": null, "deadline": "下周", "original_text": "下周给方案｜刘洋｜下周"},
-          {"task": "约A公司总部采购负责人见面", "owner": "郑华", "owner_note": null, "deadline": "下周", "original_text": "约A公司总部采购负责人见面｜郑华｜下周"}
+        "decisions": [
+          {
+            "content": "客户健康度评估，按风险等级分类，高风险提前介入",
+            "confidence": "高",
+            "confidence_basis": "刘洋牵头",
+            "original_quote": "客户健康度评估，按风险等级分类，高风险提前介入｜刘洋牵头｜置信度：高",
+            "quote_truncated": false
+          }
         ],
-        "risks": [{"description": "原文未明确评估B公司挽回可能性", "tag": "待确认", "has_disagreement": false, "original_text": "原文未明确评估B公司挽回可能性"}]
+        "action_items": [
+          {
+            "task": "客户健康度方案",
+            "owner": "刘洋",
+            "owner_note": null,
+            "deadline": "下周",
+            "original_text": "下周给方案｜刘洋｜下周"
+          },
+          {
+            "task": "约A公司总部采购负责人见面",
+            "owner": "郑华",
+            "owner_note": null,
+            "deadline": "下周",
+            "original_text": "约A公司总部采购负责人见面｜郑华｜下周"
+          }
+        ],
+        "risks": [
+          {
+            "description": "原文未明确评估B公司挽回可能性",
+            "tag": "待确认",
+            "has_disagreement": false,
+            "original_text": "原文未明确评估B公司挽回可能性"
+          }
+        ]
       },
       {
-        "topic_id": "T3", "topic_name": "市场投放问题", "importance": "待关注",
+        "topic_id": "T3",
+        "topic_name": "市场投放问题",
+        "importance": "待关注",
         "discussion_summary": "抖音新渠道CPA比预期高近一倍，后半月已止损。",
         "decisions": [
-          {"content": "抖音预算砍掉，转至SEM", "confidence": "高", "confidence_basis": "王芳决策", "original_quote": "抖音预算砍掉，转至SEM｜王芳｜置信度：高", "quote_truncated": false},
-          {"content": "新渠道先小规模测试，再扩大投放", "confidence": "高", "confidence_basis": "陈总指示", "original_quote": "新渠道先小规模测试，再扩大投放｜陈总指示｜置信度：高", "quote_truncated": false}
+          {
+            "content": "抖音预算砍掉，转至SEM",
+            "confidence": "高",
+            "confidence_basis": "王芳决策",
+            "original_quote": "抖音预算砍掉，转至SEM｜王芳｜置信度：高",
+            "quote_truncated": false
+          },
+          {
+            "content": "新渠道先小规模测试，再扩大投放",
+            "confidence": "高",
+            "confidence_basis": "陈总指示",
+            "original_quote": "新渠道先小规模测试，再扩大投放｜陈总指示｜置信度：高",
+            "quote_truncated": false
+          }
         ],
-        "action_items": [{"task": "8月预算调整执行", "owner": "王芳", "owner_note": null, "deadline": "待补充", "original_text": "8月预算调整执行｜王芳"}],
+        "action_items": [
+          {
+            "task": "8月预算调整执行",
+            "owner": "王芳",
+            "owner_note": null,
+            "deadline": "待补充",
+            "original_text": "8月预算调整执行｜王芳"
+          }
+        ],
         "risks": []
       },
       {
-        "topic_id": "T4", "topic_name": "产品反馈问题", "importance": "待关注",
+        "topic_id": "T4",
+        "topic_name": "产品反馈问题",
+        "importance": "待关注",
         "discussion_summary": "v2.5智能推荐：结果不精准（算法模型待优化+埋点覆盖不够）。v2.5自动化报表：配置太复杂。",
-        "decisions": [{"content": "8月优先安排埋点", "confidence": "高", "confidence_basis": "赵强决策", "original_quote": "8月优先安排埋点｜赵强｜置信度：高", "quote_truncated": false}],
+        "decisions": [
+          {
+            "content": "8月优先安排埋点",
+            "confidence": "高",
+            "confidence_basis": "赵强决策",
+            "original_quote": "8月优先安排埋点｜赵强｜置信度：高",
+            "quote_truncated": false
+          }
+        ],
         "action_items": [],
-        "risks": [{"description": "推荐算法优化是Q3重点，原文未明确优化周期", "tag": "风险", "has_disagreement": false, "original_text": "推荐算法优化是Q3重点，原文未明确优化周期"}]
+        "risks": [
+          {
+            "description": "推荐算法优化是Q3重点，原文未明确优化周期",
+            "tag": "风险",
+            "has_disagreement": false,
+            "original_text": "推荐算法优化是Q3重点，原文未明确优化周期"
+          }
+        ]
       },
       {
-        "topic_id": "T5", "topic_name": "回款与销售人力", "importance": "紧急",
+        "topic_id": "T5",
+        "topic_name": "回款与销售人力",
+        "importance": "紧急",
         "discussion_summary": "回款：一单因多语言功能未按时交付延迟付款。销售离职：7月走两人（被挖+创业）。",
         "decisions": [
-          {"content": "多语言功能8月15日前交付", "confidence": "高", "confidence_basis": "孙明决策", "original_quote": "多语言功能8月15日前交付｜孙明｜置信度：高", "quote_truncated": false},
-          {"content": "郑华与客户沟通按原计划付款", "confidence": "中", "confidence_basis": "待客户确认", "original_quote": "郑华与客户沟通按原计划付款｜郑华｜置信度：中（待客户确认）", "quote_truncated": false},
-          {"content": "销售招聘张丽亲自盯，同步看内部培养", "confidence": "高", "confidence_basis": "陈总决策", "original_quote": "销售招聘张丽亲自盯，同步看内部培养｜陈总｜置信度：高", "quote_truncated": false}
+          {
+            "content": "多语言功能8月15日前交付",
+            "confidence": "高",
+            "confidence_basis": "孙明决策",
+            "original_quote": "多语言功能8月15日前交付｜孙明｜置信度：高",
+            "quote_truncated": false
+          },
+          {
+            "content": "郑华与客户沟通按原计划付款",
+            "confidence": "中",
+            "confidence_basis": "待客户确认",
+            "original_quote": "郑华与客户沟通按原计划付款｜郑华｜置信度：中（待客户确认）",
+            "quote_truncated": false
+          },
+          {
+            "content": "销售招聘张丽亲自盯，同步看内部培养",
+            "confidence": "高",
+            "confidence_basis": "陈总决策",
+            "original_quote": "销售招聘张丽亲自盯，同步看内部培养｜陈总｜置信度：高",
+            "quote_truncated": false
+          }
         ],
-        "action_items": [{"task": "招聘加速推进", "owner": "张丽", "owner_note": null, "deadline": "待补充", "original_text": "招聘加速推进｜张丽"}],
+        "action_items": [
+          {
+            "task": "招聘加速推进",
+            "owner": "张丽",
+            "owner_note": null,
+            "deadline": "待补充",
+            "original_text": "招聘加速推进｜张丽"
+          }
+        ],
         "risks": []
       },
       {
-        "topic_id": "T6", "topic_name": "竞争对手降价", "importance": "战略",
+        "topic_id": "T6",
+        "topic_name": "竞争对手降价",
+        "importance": "战略",
         "discussion_summary": "竞争对手低价30%挖客户，部分客户比价。",
-        "decisions": [{"content": "不打价格战，整理优势案例及ROI数据讲价值差异", "confidence": "高", "confidence_basis": "陈总决策", "original_quote": "不打价格战，整理优势案例及ROI数据讲价值差异｜陈总｜置信度：高", "quote_truncated": false}],
-        "action_items": [{"task": "销售整理优势案例（含ROI）", "owner": "郑华", "owner_note": null, "deadline": "待补充", "original_text": "销售整理优势案例（含ROI）｜郑华"}],
+        "decisions": [
+          {
+            "content": "不打价格战，整理优势案例及ROI数据讲价值差异",
+            "confidence": "高",
+            "confidence_basis": "陈总决策",
+            "original_quote": "不打价格战，整理优势案例及ROI数据讲价值差异｜陈总｜置信度：高",
+            "quote_truncated": false
+          }
+        ],
+        "action_items": [
+          {
+            "task": "销售整理优势案例（含ROI）",
+            "owner": "郑华",
+            "owner_note": null,
+            "deadline": "待补充",
+            "original_text": "销售整理优势案例（含ROI）｜郑华"
+          }
+        ],
         "risks": []
       },
       {
-        "topic_id": "T7", "topic_name": "技术稳定性复盘", "importance": "待关注",
+        "topic_id": "T7",
+        "topic_name": "技术稳定性复盘",
+        "importance": "待关注",
         "discussion_summary": "技术故障导致客户不满。",
-        "decisions": [{"content": "故障复盘报告周三前提交，含根因和预防措施", "confidence": "高", "confidence_basis": "赵强负责", "original_quote": "故障复盘报告周三前提交，含根因和预防措施｜赵强｜周三前", "quote_truncated": false}],
+        "decisions": [
+          {
+            "content": "故障复盘报告周三前提交，含根因和预防措施",
+            "confidence": "高",
+            "confidence_basis": "赵强负责",
+            "original_quote": "故障复盘报告周三前提交，含根因和预防措施｜赵强｜周三前",
+            "quote_truncated": false
+          }
+        ],
         "action_items": [],
-        "risks": [{"description": "非走过场（原文未明确具体执行标准）", "tag": "语气待确认", "has_disagreement": false, "original_text": "非走过场（原文未明确具体执行标准）"}]
+        "risks": [
+          {
+            "description": "非走过场（原文未明确具体执行标准）",
+            "tag": "语气待确认",
+            "has_disagreement": false,
+            "original_text": "非走过场（原文未明确具体执行标准）"
+          }
+        ]
       },
       {
-        "topic_id": "T8", "topic_name": "下周进度对齐", "importance": "非核心",
+        "topic_id": "T8",
+        "topic_name": "下周进度对齐",
+        "importance": "非核心",
         "discussion_summary": "对齐后续进度。",
-        "decisions": [{"content": "下周同一时间再对齐进度", "confidence": "高", "confidence_basis": "原文仅明确下周一次，未确立固定机制", "original_quote": "下周同一时间再对齐进度｜陈总｜置信度：高（原文仅明确下周一次，未确立固定机制）", "quote_truncated": false}],
-        "action_items": [{"task": "各部门行动计划整理发出", "owner": "全体", "owner_note": null, "deadline": "明天", "original_text": "各部门行动计划｜全体｜明天发出"}],
+        "decisions": [
+          {
+            "content": "下周同一时间再对齐进度",
+            "confidence": "高",
+            "confidence_basis": "原文仅明确下周一次，未确立固定机制",
+            "original_quote": "下周同一时间再对齐进度｜陈总｜置信度：高（原文仅明确下周一次，未确立固定机制）",
+            "quote_truncated": false
+          }
+        ],
+        "action_items": [
+          {
+            "task": "各部门行动计划整理发出",
+            "owner": "全体",
+            "owner_note": null,
+            "deadline": "明天",
+            "original_text": "各部门行动计划｜全体｜明天发出"
+          }
+        ],
         "risks": []
       }
     ],
     "timeline": [
-      {"time": null, "speaker": "陈总", "content": "会议开始，7月经营数据分析", "event_type": "话题转换", "topic_id": "T1"},
-      {"time": null, "speaker": "王副总", "content": "汇报财务数据概览", "event_type": "非正式讨论", "topic_id": "T1"},
-      {"time": null, "speaker": "刘洋", "content": "分析客户流失原因", "event_type": "风险节点", "topic_id": "T2"},
-      {"time": null, "speaker": "刘洋", "content": "决策客户健康度评估", "event_type": "决策节点", "topic_id": "T2"},
-      {"time": null, "speaker": "王芳", "content": "汇报抖音CPA过高已止损", "event_type": "非正式讨论", "topic_id": "T3"},
-      {"time": null, "speaker": "陈总", "content": "决策新渠道先小规模测试", "event_type": "决策节点", "topic_id": "T3"},
-      {"time": null, "speaker": "赵强", "content": "汇报v2.5产品反馈问题", "event_type": "非正式讨论", "topic_id": "T4"},
-      {"time": null, "speaker": "孙明", "content": "决策多语言功能8/15前交付", "event_type": "决策节点", "topic_id": "T5"},
-      {"time": null, "speaker": "陈总", "content": "决策不打价格战", "event_type": "决策节点", "topic_id": "T6"},
-      {"time": null, "speaker": "赵强", "content": "被指派提交故障复盘报告", "event_type": "行动项节点", "topic_id": "T7"},
-      {"time": null, "speaker": "陈总", "content": "决策下周同一时间再对齐", "event_type": "决策节点", "topic_id": "T8"}
+      {
+        "time": null,
+        "speaker": "陈总",
+        "content": "会议开始，7月经营数据分析",
+        "event_type": "话题转换",
+        "topic_id": "T1"
+      },
+      {
+        "time": null,
+        "speaker": "王副总",
+        "content": "汇报财务数据概览",
+        "event_type": "非正式讨论",
+        "topic_id": "T1"
+      },
+      {
+        "time": null,
+        "speaker": "刘洋",
+        "content": "分析客户流失原因",
+        "event_type": "风险节点",
+        "topic_id": "T2"
+      },
+      {
+        "time": null,
+        "speaker": "刘洋",
+        "content": "决策客户健康度评估",
+        "event_type": "决策节点",
+        "topic_id": "T2"
+      },
+      {
+        "time": null,
+        "speaker": "王芳",
+        "content": "汇报抖音CPA过高已止损",
+        "event_type": "非正式讨论",
+        "topic_id": "T3"
+      },
+      {
+        "time": null,
+        "speaker": "陈总",
+        "content": "决策新渠道先小规模测试",
+        "event_type": "决策节点",
+        "topic_id": "T3"
+      },
+      {
+        "time": null,
+        "speaker": "赵强",
+        "content": "汇报v2.5产品反馈问题",
+        "event_type": "非正式讨论",
+        "topic_id": "T4"
+      },
+      {
+        "time": null,
+        "speaker": "孙明",
+        "content": "决策多语言功能8/15前交付",
+        "event_type": "决策节点",
+        "topic_id": "T5"
+      },
+      {
+        "time": null,
+        "speaker": "陈总",
+        "content": "决策不打价格战",
+        "event_type": "决策节点",
+        "topic_id": "T6"
+      },
+      {
+        "time": null,
+        "speaker": "赵强",
+        "content": "被指派提交故障复盘报告",
+        "event_type": "行动项节点",
+        "topic_id": "T7"
+      },
+      {
+        "time": null,
+        "speaker": "陈总",
+        "content": "决策下周同一时间再对齐",
+        "event_type": "决策节点",
+        "topic_id": "T8"
+      }
     ]
   },
-  "reference_json": null,
   "expected_mode": "decision_driven",
-  "tags": ["多议题", "含模糊表述", "含跨议题依赖", "含反讽/情绪表达", "含隐性行动项"],
+  "tags": [
+    "多议题",
+    "含模糊表述",
+    "含跨议题依赖",
+    "含反讽/情绪表达",
+    "含隐性行动项"
+  ],
   "meta": {
     "title": "月度经营分析会",
     "category": "复杂会议",
     "word_count_approx": 2000,
-    "reference_status": "待标注",
-    "notes": "含情绪/语气表达（'不是走过场'）；含跨议题依赖（多语言交付→回款）；T1为纯数据汇报议题（无决策/行动项）；大量行动项deadline为'待补充'—低保真度会议的代表"
+    "reference_status": "已标注",
+    "notes": "含情绪/语气表达（'不是走过场'）；含跨议题依赖（多语言交付→回款）；T1为纯数据汇报议题（无决策/行动项）"
   }
 }

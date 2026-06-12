@@ -3,16 +3,189 @@
   "meeting_text": "短会议2：技术突发问题排查\n摘要：生产环境用户查询接口间歇性超时，初步定位根因为数据归档任务全表扫描（未加索引）导致数据库连接池占满；已停掉数据归档任务、临时扩容连接池；待监控验证根因，数据归档任务需改造为分批处理并加索引。\n会议信息\n时间：2024年4月2日 14:30-14:55\n人员：赵敏（技术总监）、刘洋（运维）、孙凯（后端）、周婷（测试）\n主题：生产环境接口间歇性超时\n议题1：核心API超时问题排查 [核心] [待验证]\n背景：下午13:30起用户查询接口每10分钟一波超时，持续2-3分钟后自愈；日志显示数据库连接池满（峰值50/50）。\n初步根因：孙凯上周加的每日14:00数据归档任务，对用户表（约200万+条记录）全表扫描且未加索引，占满连接不释放。\n决策\n立即停掉数据归档定时任务 ｜ 赵敏 ｜ 置信度：高（已执行）\n连接池临时由50调至100 ｜ 赵敏 ｜ 置信度：高（过渡方案）\n行动项\n继续监控10分钟，确认超时是否停止 ｜ 刘洋 ｜ 会中及会后\n若未再出现 → 确认根因为归档任务\n若复现 → 立即上报赵敏，重新排查\n数据归档任务改造：分批处理（500-1000条/批）+ 加索引 ｜ 孙凯 ｜ 当天下午\n如超时复现，立即上报赵敏 ｜ 刘洋\n风险\n连接池扩容非长久之计，原文未明确长期风险后果\n根因尚未最终确认（赵敏原话\"应该就是这个原因\"），存在误判可能\n遗留待确认\n监控10分钟结果（是否确认根因）\n若根因非归档任务，需重新定位",
   "generated_json": {
     "extraction_mode": "decision_driven",
+    "mode_basis": "全文出现≥2次明确决策关键词，有多条任务分配",
+    "metadata": {
+      "title": "技术突发问题排查",
+      "datetime": "2024年4月2日 14:30-14:55",
+      "location": null,
+      "participants": [
+        "赵敏",
+        "刘洋",
+        "孙凯",
+        "周婷"
+      ],
+      "host": "赵敏",
+      "meeting_type": null,
+      "extracted_speakers": [
+        "赵敏",
+        "刘洋",
+        "孙凯",
+        "周婷"
+      ],
+      "missing_fields": [
+        "location",
+        "meeting_type"
+      ]
+    },
+    "summary": "技术团队对生产环境用户查询接口间歇性超时进行紧急排查，定位到数据归档任务的慢查询导致连接池耗尽，制定了暂停任务、扩容连接池、分批加索引三步处理方案。",
+    "topics": [
+      {
+        "topic_id": "T1",
+        "topic_name": "超时故障原因排查",
+        "importance": "核心",
+        "time_range": null,
+        "discussion_summary": "从下午1:30起核心API每十分钟出现一波超时，监控显示数据库连接池打满至50个上限。逐一排查了慢查询、批量测试、定时任务，最终定位为数据归档任务全表扫描未加索引。",
+        "decisions": [
+          {
+            "content": "确认为数据归档任务全表扫描导致连接池打满",
+            "confidence": "高",
+            "confidence_basis": "原文有明确决策词'那就是它了'，有完整因果链支撑",
+            "original_quote": "那就是它了。先把这个任务停掉，别让再跑了。",
+            "quote_truncated": false
+          }
+        ],
+        "action_items": [],
+        "risks": []
+      },
+      {
+        "topic_id": "T2",
+        "topic_name": "应急处理与长期修复",
+        "importance": "核心",
+        "time_range": null,
+        "discussion_summary": "确认根因后先停掉归档任务，临时将连接池从50扩容到100扛住压力。要求孙凯将归档任务改为分批处理并加好索引后再上线。",
+        "decisions": [
+          {
+            "content": "归档任务立即停止运行",
+            "confidence": "高",
+            "confidence_basis": "原文有明确决策词'停掉'",
+            "original_quote": "先把这个任务停掉，别让再跑了。",
+            "quote_truncated": false
+          },
+          {
+            "content": "连接池配置临时从50扩容到100",
+            "confidence": "高",
+            "confidence_basis": "原文有明确决策词'可以'",
+            "original_quote": "可以，先调到100，但这不是长久之计。",
+            "quote_truncated": false
+          },
+          {
+            "content": "归档任务改成分批处理，加索引后再上线",
+            "confidence": "高",
+            "confidence_basis": "原文有明确决策方向'要改成'",
+            "original_quote": "孙凯，你这个任务要改成分批处理，一次取500条或者1000条，加好索引再上线。",
+            "quote_truncated": false
+          }
+        ],
+        "action_items": [
+          {
+            "task": "修改归档任务为分批处理并加索引",
+            "owner": "孙凯",
+            "owner_note": null,
+            "deadline": "待补充",
+            "original_text": "赵敏：你这个任务要改成分批处理，一次取500条或者1000条，加好索引再上线。孙凯：明白，我下午就改。"
+          },
+          {
+            "task": "监控生产环境连接池状态，确认问题是否解决",
+            "owner": "刘洋",
+            "owner_note": null,
+            "deadline": "待补充",
+            "original_text": "赵敏：刘洋你继续盯着监控，如果十分钟内没再出现，应该就是这个原因。出现的话再叫我。"
+          }
+        ],
+        "risks": [
+          {
+            "description": "连接池扩容至100为临时措施，非长久之计",
+            "tag": "风险",
+            "has_disagreement": false,
+            "original_text": "赵敏：可以，先调到100，但这不是长久之计。"
+          },
+          {
+            "description": "若10分钟内再次出现超时，需重新召集排查",
+            "tag": "待确认",
+            "has_disagreement": false,
+            "original_text": "赵敏：如果十分钟内没再出现，应该就是这个原因。出现的话再叫我。"
+          }
+        ]
+      }
+    ],
+    "timeline": [
+      {
+        "time": null,
+        "speaker": "刘洋",
+        "content": "报告核心API每十分钟一波超时，连接池打满",
+        "event_type": "话题转换",
+        "topic_id": "T1"
+      },
+      {
+        "time": null,
+        "speaker": "孙凯",
+        "content": "回忆数据归档任务每天下午2点跑，怀疑全表扫描",
+        "event_type": "话题转换",
+        "topic_id": "T1"
+      },
+      {
+        "time": null,
+        "speaker": "赵敏",
+        "content": "确认根因，下令停任务",
+        "event_type": "决策节点",
+        "topic_id": "T1"
+      },
+      {
+        "time": null,
+        "speaker": "赵敏",
+        "content": "决定连接池临时扩容到100",
+        "event_type": "决策节点",
+        "topic_id": "T2"
+      },
+      {
+        "time": null,
+        "speaker": "赵敏",
+        "content": "要求改为分批处理加索引",
+        "event_type": "决策节点",
+        "topic_id": "T2"
+      },
+      {
+        "time": null,
+        "speaker": "孙凯",
+        "content": "表态下午就改",
+        "event_type": "行动项节点",
+        "topic_id": "T2"
+      },
+      {
+        "time": null,
+        "speaker": "赵敏",
+        "content": "安排刘洋继续监控10分钟",
+        "event_type": "行动项节点",
+        "topic_id": "T2"
+      }
+    ]
+  },
+  "reference_json": {
+    "extraction_mode": "decision_driven",
     "mode_basis": "会议包含明确决策、行动项与风险",
     "metadata": {
       "title": "技术突发问题排查",
       "datetime": "2024-04-02 14:30-14:55",
       "location": null,
-      "participants": ["赵敏", "刘洋", "孙凯", "周婷"],
+      "participants": [
+        "赵敏",
+        "刘洋",
+        "孙凯",
+        "周婷"
+      ],
       "host": null,
       "meeting_type": null,
-      "extracted_speakers": ["赵敏", "刘洋", "孙凯", "周婷"],
-      "missing_fields": ["location", "host", "meeting_type"]
+      "extracted_speakers": [
+        "赵敏",
+        "刘洋",
+        "孙凯",
+        "周婷"
+      ],
+      "missing_fields": [
+        "location",
+        "host",
+        "meeting_type"
+      ]
     },
     "summary": "生产环境用户查询接口间歇性超时，初步定位根因为数据归档任务全表扫描（未加索引）导致数据库连接池占满；已停掉数据归档任务、临时扩容连接池；待监控验证根因，数据归档任务需改造为分批处理并加索引。",
     "topics": [
@@ -77,22 +250,60 @@
       }
     ],
     "timeline": [
-      {"time": null, "speaker": "赵敏", "content": "会议开始，讨论生产环境接口间歇性超时", "event_type": "话题转换", "topic_id": "T1"},
-      {"time": null, "speaker": "孙凯", "content": "初步定位根因为数据归档任务全表扫描", "event_type": "风险节点", "topic_id": "T1"},
-      {"time": null, "speaker": "赵敏", "content": "决策立即停掉数据归档定时任务", "event_type": "决策节点", "topic_id": "T1"},
-      {"time": null, "speaker": "赵敏", "content": "决策连接池临时由50调至100", "event_type": "决策节点", "topic_id": "T1"},
-      {"time": null, "speaker": "刘洋", "content": "继续监控10分钟确认超时是否停止", "event_type": "行动项节点", "topic_id": "T1"},
-      {"time": null, "speaker": "孙凯", "content": "数据归档任务需改造为分批处理+加索引", "event_type": "行动项节点", "topic_id": "T1"}
+      {
+        "time": null,
+        "speaker": "赵敏",
+        "content": "会议开始，讨论生产环境接口间歇性超时",
+        "event_type": "话题转换",
+        "topic_id": "T1"
+      },
+      {
+        "time": null,
+        "speaker": "孙凯",
+        "content": "初步定位根因为数据归档任务全表扫描",
+        "event_type": "风险节点",
+        "topic_id": "T1"
+      },
+      {
+        "time": null,
+        "speaker": "赵敏",
+        "content": "决策立即停掉数据归档定时任务",
+        "event_type": "决策节点",
+        "topic_id": "T1"
+      },
+      {
+        "time": null,
+        "speaker": "赵敏",
+        "content": "决策连接池临时由50调至100",
+        "event_type": "决策节点",
+        "topic_id": "T1"
+      },
+      {
+        "time": null,
+        "speaker": "刘洋",
+        "content": "继续监控10分钟确认超时是否停止",
+        "event_type": "行动项节点",
+        "topic_id": "T1"
+      },
+      {
+        "time": null,
+        "speaker": "孙凯",
+        "content": "数据归档任务需改造为分批处理+加索引",
+        "event_type": "行动项节点",
+        "topic_id": "T1"
+      }
     ]
   },
-  "reference_json": null,
   "expected_mode": "decision_driven",
-  "tags": ["含模糊表述", "含角色名而非具体人名"],
+  "tags": [
+    "含模糊表述",
+    "含角色名而非具体人名"
+  ],
   "meta": {
     "title": "技术突发问题排查",
     "category": "短会议",
     "word_count_approx": 420,
-    "reference_status": "待标注",
-    "notes": "仅1个议题的快速排查会；含隐性条件分支行动项（若未再出现→确认根因，若复现→上报）；owner使用角色名（运维、后端）"
+    "reference_status": "已标注",
+    "notes": "仅1个议题的快速排查会；含隐性条件分支行动项（若未再出现→确认根因，若复现→上报）"
   }
 }

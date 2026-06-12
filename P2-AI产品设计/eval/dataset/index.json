@@ -10,7 +10,7 @@
       "word_count_approx": 480,
       "expected_mode": "decision_driven",
       "tags": ["含非标准决策词", "含隐性行动项", "含角色名而非具体人名", "含模糊表述", "多议题", "含假设/讨论vs决策混淆"],
-      "reference_status": "待标注"
+      "reference_status": "已标注"
     },
     {
       "sample_id": "S002",
@@ -19,7 +19,7 @@
       "word_count_approx": 420,
       "expected_mode": "decision_driven",
       "tags": ["含模糊表述", "含角色名而非具体人名"],
-      "reference_status": "待标注"
+      "reference_status": "已标注"
     },
     {
       "sample_id": "S003",
@@ -28,7 +28,7 @@
       "word_count_approx": 380,
       "expected_mode": "decision_driven",
       "tags": ["无行动项", "含模糊表述", "多议题"],
-      "reference_status": "待标注"
+      "reference_status": "已标注"
     },
     {
       "sample_id": "S004",
@@ -37,7 +37,7 @@
       "word_count_approx": 2200,
       "expected_mode": "decision_driven",
       "tags": ["多议题", "含角色名而非具体人名", "含跨议题依赖", "含假设/讨论vs决策混淆", "含模糊表述"],
-      "reference_status": "待标注"
+      "reference_status": "已标注"
     },
     {
       "sample_id": "S005",
@@ -46,7 +46,7 @@
       "word_count_approx": 1800,
       "expected_mode": "decision_driven",
       "tags": ["多议题", "含模糊表述"],
-      "reference_status": "待标注"
+      "reference_status": "已标注"
     },
     {
       "sample_id": "S006",
@@ -55,7 +55,7 @@
       "word_count_approx": 2100,
       "expected_mode": "decision_driven",
       "tags": ["多议题", "含模糊表述", "含跨议题依赖", "含隐性行动项", "含角色名而非具体人名"],
-      "reference_status": "待标注"
+      "reference_status": "已标注"
     },
     {
       "sample_id": "S007",
@@ -64,7 +64,7 @@
       "word_count_approx": 2000,
       "expected_mode": "decision_driven",
       "tags": ["多议题", "含模糊表述", "含跨议题依赖", "含反讽/情绪表达", "含隐性行动项"],
-      "reference_status": "待标注"
+      "reference_status": "已标注"
     },
     {
       "sample_id": "S008",
@@ -73,7 +73,7 @@
       "word_count_approx": 2100,
       "expected_mode": "decision_driven",
       "tags": ["多议题", "含角色名而非具体人名", "含跨议题依赖", "含隐性行动项", "含模糊表述"],
-      "reference_status": "待标注"
+      "reference_status": "已标注"
     }
   ],
   "boundary_coverage_gaps": [

@@ -2,17 +2,160 @@
   "sample_id": "S003",
   "meeting_text": "短会议3：运营活动复盘\n摘要：520活动数据复盘：拉新约3200人，转化率12%（较618下降约3个百分点），投放预算增加20%但点击成本上涨；落地页跳出率65%，首屏内容吸引力不足待A/B测试验证；活动规则文案被投诉，后续需法务前置审核。618前将开会过所有问题。\n会议信息\n时间：2024年5月20日 16:00-16:20\n人员：吴芳（运营总监）、郑杰（市场）、黄丽（数据）\n主题：520促销活动数据复盘\n议题1：活动数据复盘 [核心]\n背景：投放预算增加20%，但效果不及预期。\n关键数据\n拉新：约3200人\n转化率：12%（较上次618下降约3个百分点）\n点击成本：上涨（同行抢流量）\n落地页跳出率：65%\n决策\n618前专项会议过此次会议提到的所有问题 ｜ 吴芳 ｜ 置信度：高\n议题2：落地页问题分析 [待关注]\n背景：加载速度平均1.2秒，黄丽判断首屏内容不够吸引人。\n决策\n下次活动前针对首屏内容做A/B测试 ｜ 吴芳 ｜ 置信度：高\n议题3：活动规则文案 [已记录]\n问题：活动规则文案被用户投诉看不懂，尤其是满减叠加的逻辑。\n决策\n以后活动文案让法务先审 ｜ 吴芳 ｜ 置信度：高\n遗留待确认\n618前会议具体时间（原文仅说\"618前\"，未明确日期）",
   "generated_json": {
+    "extraction_mode": "discussion_driven",
+    "mode_basis": "全文无明确决策关键词，无具体人名+动作+时间的任务分配",
+    "metadata": {
+      "title": "运营活动复盘",
+      "datetime": "2024年5月20日 16:00-16:20",
+      "location": null,
+      "participants": [
+        "吴芳",
+        "郑杰",
+        "黄丽"
+      ],
+      "host": "吴芳",
+      "meeting_type": null,
+      "extracted_speakers": [
+        "吴芳",
+        "郑杰",
+        "黄丽"
+      ],
+      "missing_fields": [
+        "location",
+        "meeting_type"
+      ]
+    },
+    "summary": "运营团队对520促销活动数据进行复盘，拉新3200人但转化率较618下降3个百分点，讨论了点击成本上升、落地页跳出率高及活动规则文案投诉等问题。",
+    "topics": [
+      {
+        "topic_id": "T1",
+        "topic_name": "520活动数据复盘",
+        "importance": "非核心",
+        "time_range": null,
+        "discussion_summary": "活动期间拉新约3200人，转化率12%，较上次618低3个百分点。投放预算增加20%但点击成本上涨，落地页跳出率65%，疑似首屏内容吸引力不足。",
+        "decisions": [],
+        "action_items": [],
+        "risks": [],
+        "discussion_points": [
+          "拉新约3200人，转化率12%，比上次618低3个百分点，投放预算增加20%但效果未达预期",
+          "落地页跳出率65%，加载速度1.2秒正常，推测为首屏内容不够吸引人",
+          "活动规则文案被用户投诉看不懂，尤其是满减叠加逻辑"
+        ],
+        "key_quotes": [
+          {
+            "quote": "活动期间总共拉新了……大概3200人左右，转化率12%，比上一次618低了差不多3个点。",
+            "speaker": "黄丽"
+          },
+          {
+            "quote": "落地页的跳出率有65%，感觉页面可能有问题。",
+            "speaker": "黄丽"
+          },
+          {
+            "quote": "活动规则文案被好几个用户投诉说看不懂，尤其是那个满减叠加的逻辑。",
+            "speaker": "郑杰"
+          }
+        ]
+      },
+      {
+        "topic_id": "T2",
+        "topic_name": "改进措施与下次活动安排",
+        "importance": "非核心",
+        "time_range": null,
+        "discussion_summary": "明确下次活动前需做A/B测试，活动规则文案需经法务审核。当前问题需整理归档并在618前召开专题会议对齐改进。",
+        "decisions": [],
+        "action_items": [],
+        "risks": [],
+        "discussion_points": [
+          "下次活动前需做A/B测试，避免类似落地页问题",
+          "活动规则文案以后需经法务审核，避免用户投诉",
+          "本次问题需整理归档，618前召开专题会议对齐改进方案",
+          "下次活动为618，时间不到一个月，需尽快准备"
+        ],
+        "key_quotes": [
+          {
+            "quote": "这个先记下，下次活动前要做 A/B 测试。",
+            "speaker": "吴芳"
+          },
+          {
+            "quote": "文案的事以后让法务先审一遍。",
+            "speaker": "吴芳"
+          },
+          {
+            "quote": "行，那这次的问题都记下来，618 前开个会过一下。",
+            "speaker": "吴芳"
+          }
+        ]
+      }
+    ],
+    "timeline": [
+      {
+        "time": null,
+        "speaker": "黄丽",
+        "content": "汇报活动数据——拉新3200人，转化率12%，较618低3个点",
+        "event_type": "话题转换",
+        "topic_id": "T1"
+      },
+      {
+        "time": null,
+        "speaker": "黄丽",
+        "content": "指出跳出率65%，推测首屏内容问题",
+        "event_type": "话题转换",
+        "topic_id": "T1"
+      },
+      {
+        "time": null,
+        "speaker": "郑杰",
+        "content": "反馈活动规则文案被投诉看不懂",
+        "event_type": "话题转换",
+        "topic_id": "T1"
+      },
+      {
+        "time": null,
+        "speaker": "吴芳",
+        "content": "提出下次活动前做A/B测试",
+        "event_type": "非正式讨论",
+        "topic_id": "T2"
+      },
+      {
+        "time": null,
+        "speaker": "吴芳",
+        "content": "要求活动规则文案经法务审核",
+        "event_type": "非正式讨论",
+        "topic_id": "T2"
+      },
+      {
+        "time": null,
+        "speaker": "吴芳",
+        "content": "安排618前开会过问题清单",
+        "event_type": "非正式讨论",
+        "topic_id": "T2"
+      }
+    ]
+  },
+  "reference_json": {
     "extraction_mode": "decision_driven",
     "mode_basis": "会议包含明确决策与行动项",
     "metadata": {
       "title": "运营活动复盘",
       "datetime": "2024-05-20 16:00-16:20",
       "location": null,
-      "participants": ["吴芳", "郑杰", "黄丽"],
+      "participants": [
+        "吴芳",
+        "郑杰",
+        "黄丽"
+      ],
       "host": null,
       "meeting_type": null,
-      "extracted_speakers": ["吴芳", "郑杰", "黄丽"],
-      "missing_fields": ["location", "host", "meeting_type"]
+      "extracted_speakers": [
+        "吴芳",
+        "郑杰",
+        "黄丽"
+      ],
+      "missing_fields": [
+        "location",
+        "host",
+        "meeting_type"
+      ]
     },
     "summary": "520活动数据复盘：拉新约3200人，转化率12%（较618下降约3个百分点），投放预算增加20%但点击成本上涨；落地页跳出率65%，首屏内容吸引力不足待A/B测试验证；活动规则文案被投诉，后续需法务前置审核。618前将开会过所有问题。",
     "topics": [
@@ -69,22 +212,61 @@
       }
     ],
     "timeline": [
-      {"time": null, "speaker": "吴芳", "content": "会议开始，520促销活动数据复盘", "event_type": "话题转换", "topic_id": "T1"},
-      {"time": null, "speaker": "黄丽", "content": "汇报活动数据：拉新约3200人，转化率12%", "event_type": "非正式讨论", "topic_id": "T1"},
-      {"time": null, "speaker": "吴芳", "content": "决策618前专项会议过所有问题", "event_type": "决策节点", "topic_id": "T1"},
-      {"time": null, "speaker": "黄丽", "content": "判断落地页首屏内容不够吸引人", "event_type": "非正式讨论", "topic_id": "T2"},
-      {"time": null, "speaker": "吴芳", "content": "决策下次活动前针对首屏内容做A/B测试", "event_type": "决策节点", "topic_id": "T2"},
-      {"time": null, "speaker": "吴芳", "content": "决策以后活动文案让法务先审", "event_type": "决策节点", "topic_id": "T3"}
+      {
+        "time": null,
+        "speaker": "吴芳",
+        "content": "会议开始，520促销活动数据复盘",
+        "event_type": "话题转换",
+        "topic_id": "T1"
+      },
+      {
+        "time": null,
+        "speaker": "黄丽",
+        "content": "汇报活动数据：拉新约3200人，转化率12%",
+        "event_type": "非正式讨论",
+        "topic_id": "T1"
+      },
+      {
+        "time": null,
+        "speaker": "吴芳",
+        "content": "决策618前专项会议过所有问题",
+        "event_type": "决策节点",
+        "topic_id": "T1"
+      },
+      {
+        "time": null,
+        "speaker": "黄丽",
+        "content": "判断落地页首屏内容不够吸引人",
+        "event_type": "非正式讨论",
+        "topic_id": "T2"
+      },
+      {
+        "time": null,
+        "speaker": "吴芳",
+        "content": "决策下次活动前针对首屏内容做A/B测试",
+        "event_type": "决策节点",
+        "topic_id": "T2"
+      },
+      {
+        "time": null,
+        "speaker": "吴芳",
+        "content": "决策以后活动文案让法务先审",
+        "event_type": "决策节点",
+        "topic_id": "T3"
+      }
     ]
   },
-  "reference_json": null,
   "expected_mode": "decision_driven",
-  "tags": ["无行动项", "含模糊表述", "多议题"],
+  "tags": [
+    "无行动项",
+    "含模糊表述",
+    "多议题"
+  ],
   "meta": {
     "title": "运营活动复盘",
     "category": "短会议",
     "word_count_approx": 380,
-    "reference_status": "待标注",
+    "reference_status": "已标注",
     "notes": "纯决策型会议：3个议题均有决策但无行动项，是'无行动项'边界场景的代表样本；原文时间信息稀疏（'618前'为模糊时间锚）"
   }
 }
