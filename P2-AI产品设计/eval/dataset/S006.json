@@ -1,0 +1,105 @@
+{
+  "sample_id": "S006",
+  "meeting_text": "长会议3：跨部门项目启动会（星辰计划）\n摘要：大客户\"星辰计划\"供应链定制项目启动，金额八位数、四个月工期（9-12月）；需求文档8月底给存在延期风险（红线，郑华下周再催）；SAP对接通过RFC+OData，核心字段50个；可配置工作流先做MVP（下拉非拖拽）；等保三级需2-3周整改；团队8人虚拟项目组；法务把关变更条款；赵强开始技术预研。\n会议信息\n时间：2024年7月18日 10:00-12:15\n人员：陈总（总经理）、孙明（VP产品）、赵强（技术负责人）、郑华（销售总监）、李婷（客户成功）、王芳（市场负责人）、林佳（产品总监）、吴敏（安全负责人，线上接入）\n主题：大客户定制项目\"星辰计划\"启动\n议题1：项目背景与目标 [核心]\n客户：XX集团，行业头部，项目金额八位数；郑华跟进近半年\n目标：在现有产品基础上深度定制供应链管理系统，包括工作流引擎、多组织架构支持、跟自身SAP系统对接\n战略价值：标杆客户，可复制到同类型客户\n客户特点：IT总监看重稳定性，曾被供应商坑过，验收严格\n议题2：工期与需求风险 [核心] [高风险]\n合同工期：4个月（9月1日启动，12月底交付）\n风险：客户需求文档8月底给，可能延期（客户内部流程长、审批层级多）\n决策\n需求不定稿不开工（红线）｜陈总｜置信度：高\n郑华下周再拜访催需求｜郑华｜置信度：中（客户内部流程长）\n行动项\n继续催需求文档｜郑华｜下周拜访\n议题3：工作流引擎方案 [技术难点]\n背景：客户业务场景复杂，三个事业部流程各异，三套workflow工作量巨大\n方案：可配置工作流，引入开源引擎（Flowable/Camunda）\n决策\nMVP先用下拉选择配置，拖拽设计器后续优化｜陈总｜置信度：高\n风险\nFlowable二次开发学习曲线陡\n议题4：SAP对接 [技术难点]\n系统：SAP S/4HANA\n方式：RFC（读数据）+OData（写数据）\n字段：核心约50个（非全部几百个）\n支持：客户SAP顾问（中国人）协助翻译德文接口文档\n决策\n核心字段50个先对接，其余延后｜赵强/李婷确认｜置信度：高\n议题5：团队配置与合同 [资源]\n方案：虚拟项目组8人（产品1、前端2、后端3、测试1、运维1）\n项目经理：林佳兼任\n成本：毛利率约35%，需求变更多则下降\n决策\n合同变更控制：超10%变更额外收费｜陈总｜置信度：高\n法务把关合同条款｜陈总｜置信度：高\n议题6：安全合规 [待关注]\n要求：客户要求等保三级认证\n现状：系统仅等保二级\n整改项：主要是日志审计、访问控制、数据加密\n决策\n安全整改尽早启动，预计2-3周｜吴敏｜置信度：高\n行动项\n整改清单执行｜吴敏｜陈总指示尽早启动\n议题7：市场配合 [协同]\n决策\n准备案例包装素材，交付后联合推广｜王芳｜置信度：高\n行动项\n案例模板先准备｜王芳\n总体行动项（陈总结尾指派）\n开始技术预研（工作流引擎及SAP对接）｜赵强｜会后\n细化项目计划｜林佳｜周五前给陈总\n遗留待确认\n需求文档最终交付时间（客户内部审批）",
+  "generated_json": {
+    "extraction_mode": "decision_driven",
+    "mode_basis": "会议包含大量明确决策、行动项与风险",
+    "metadata": {
+      "title": "跨部门项目启动会（星辰计划）",
+      "datetime": "2024-07-18 10:00-12:15",
+      "location": null,
+      "participants": ["陈总", "孙明", "赵强", "郑华", "李婷", "王芳", "林佳", "吴敏"],
+      "host": null,
+      "meeting_type": null,
+      "extracted_speakers": ["陈总", "孙明", "赵强", "郑华", "李婷", "王芳", "林佳", "吴敏"],
+      "missing_fields": ["location", "host", "meeting_type"]
+    },
+    "summary": "大客户'星辰计划'供应链定制项目启动，金额八位数、四个月工期（9-12月）；需求文档8月底给存在延期风险（红线，郑华下周再催）；SAP对接通过RFC+OData，核心字段50个；可配置工作流先做MVP（下拉非拖拽）；等保三级需2-3周整改；团队8人虚拟项目组；法务把关变更条款；赵强开始技术预研。",
+    "topics": [
+      {
+        "topic_id": "T1", "topic_name": "项目背景与目标", "importance": "核心",
+        "discussion_summary": "客户：XX集团，行业头部，项目金额八位数；郑华跟进近半年。目标：在现有产品基础上深度定制供应链管理系统，包括工作流引擎、多组织架构支持、跟自身SAP系统对接。战略价值：标杆客户，可复制到同类型客户。客户特点：IT总监看重稳定性，曾被供应商坑过，验收严格。",
+        "decisions": [], "action_items": [], "risks": []
+      },
+      {
+        "topic_id": "T2", "topic_name": "工期与需求风险", "importance": "核心",
+        "discussion_summary": "合同工期：4个月（9月1日启动，12月底交付）。风险：客户需求文档8月底给，可能延期（客户内部流程长、审批层级多）。",
+        "decisions": [
+          {"content": "需求不定稿不开工（红线）", "confidence": "高", "confidence_basis": "陈总决策", "original_quote": "需求不定稿不开工（红线）｜陈总｜置信度：高", "quote_truncated": false},
+          {"content": "郑华下周再拜访催需求", "confidence": "中", "confidence_basis": "客户内部流程长", "original_quote": "郑华下周再拜访催需求｜郑华｜置信度：中（客户内部流程长）", "quote_truncated": false}
+        ],
+        "action_items": [{"task": "继续催需求文档", "owner": "郑华", "owner_note": null, "deadline": "下周拜访", "original_text": "继续催需求文档｜郑华｜下周拜访"}],
+        "risks": []
+      },
+      {
+        "topic_id": "T3", "topic_name": "工作流引擎方案", "importance": "难点",
+        "discussion_summary": "客户业务场景复杂，三个事业部流程各异，三套workflow工作量巨大。方案：可配置工作流，引入开源引擎（Flowable/Camunda）。",
+        "decisions": [{"content": "MVP先用下拉选择配置，拖拽设计器后续优化", "confidence": "高", "confidence_basis": "陈总决策", "original_quote": "MVP先用下拉选择配置，拖拽设计器后续优化｜陈总｜置信度：高", "quote_truncated": false}],
+        "action_items": [],
+        "risks": [{"description": "Flowable二次开发学习曲线陡", "tag": "风险", "has_disagreement": false, "original_text": "Flowable二次开发学习曲线陡"}]
+      },
+      {
+        "topic_id": "T4", "topic_name": "SAP对接", "importance": "难点",
+        "discussion_summary": "系统：SAP S/4HANA。方式：RFC（读数据）+OData（写数据）。字段：核心约50个（非全部几百个）。支持：客户SAP顾问（中国人）协助翻译德文接口文档。",
+        "decisions": [{"content": "核心字段50个先对接，其余延后", "confidence": "高", "confidence_basis": "赵强/李婷确认", "original_quote": "核心字段50个先对接，其余延后｜赵强/李婷确认｜置信度：高", "quote_truncated": false}],
+        "action_items": [], "risks": []
+      },
+      {
+        "topic_id": "T5", "topic_name": "团队配置与合同", "importance": "资源",
+        "discussion_summary": "方案：虚拟项目组8人（产品1、前端2、后端3、测试1、运维1）。项目经理：林佳兼任。成本：毛利率约35%，需求变更多则下降。",
+        "decisions": [
+          {"content": "合同变更控制：超10%变更额外收费", "confidence": "高", "confidence_basis": "陈总决策", "original_quote": "合同变更控制：超10%变更额外收费｜陈总｜置信度：高", "quote_truncated": false},
+          {"content": "法务把关合同条款", "confidence": "高", "confidence_basis": "陈总决策", "original_quote": "法务把关合同条款｜陈总｜置信度：高", "quote_truncated": false}
+        ],
+        "action_items": [], "risks": []
+      },
+      {
+        "topic_id": "T6", "topic_name": "安全合规", "importance": "待关注",
+        "discussion_summary": "要求：客户要求等保三级认证。现状：系统仅等保二级。整改项：主要是日志审计、访问控制、数据加密。",
+        "decisions": [{"content": "安全整改尽早启动，预计2-3周", "confidence": "高", "confidence_basis": "吴敏评估", "original_quote": "安全整改尽早启动，预计2-3周｜吴敏｜置信度：高", "quote_truncated": false}],
+        "action_items": [{"task": "整改清单执行", "owner": "吴敏", "owner_note": null, "deadline": "陈总指示尽早启动", "original_text": "整改清单执行｜吴敏｜陈总指示尽早启动"}],
+        "risks": []
+      },
+      {
+        "topic_id": "T7", "topic_name": "市场配合", "importance": "协同",
+        "discussion_summary": "准备案例包装素材，交付后联合推广。",
+        "decisions": [{"content": "准备案例包装素材，交付后联合推广", "confidence": "高", "confidence_basis": "王芳决策", "original_quote": "准备案例包装素材，交付后联合推广｜王芳｜置信度：高", "quote_truncated": false}],
+        "action_items": [{"task": "案例模板先准备", "owner": "王芳", "owner_note": null, "deadline": "待补充", "original_text": "案例模板先准备｜王芳"}],
+        "risks": []
+      },
+      {
+        "topic_id": "T8", "topic_name": "总体行动项（陈总结尾指派）", "importance": "非核心",
+        "discussion_summary": "陈总结尾指派的总体行动项。",
+        "decisions": [],
+        "action_items": [
+          {"task": "开始技术预研（工作流引擎及SAP对接）", "owner": "赵强", "owner_note": null, "deadline": "会后", "original_text": "开始技术预研（工作流引擎及SAP对接）｜赵强｜会后"},
+          {"task": "细化项目计划", "owner": "林佳", "owner_note": null, "deadline": "周五前给陈总", "original_text": "细化项目计划｜林佳｜周五前给陈总"}
+        ],
+        "risks": []
+      }
+    ],
+    "timeline": [
+      {"time": null, "speaker": "陈总", "content": "会议开始，星辰计划项目启动", "event_type": "话题转换", "topic_id": "T1"},
+      {"time": null, "speaker": "郑华", "content": "汇报项目背景与客户情况", "event_type": "非正式讨论", "topic_id": "T1"},
+      {"time": null, "speaker": "陈总", "content": "决策需求不定稿不开工（红线）", "event_type": "决策节点", "topic_id": "T2"},
+      {"time": null, "speaker": "陈总", "content": "决策MVP先用下拉选择配置工作流", "event_type": "决策节点", "topic_id": "T3"},
+      {"time": null, "speaker": "赵强", "content": "确认SAP核心字段50个先对接", "event_type": "决策节点", "topic_id": "T4"},
+      {"time": null, "speaker": "陈总", "content": "决策合同变更超10%额外收费", "event_type": "决策节点", "topic_id": "T5"},
+      {"time": null, "speaker": "吴敏", "content": "汇报等保三级整改需2-3周", "event_type": "非正式讨论", "topic_id": "T6"},
+      {"time": null, "speaker": "陈总", "content": "指示安全整改尽早启动", "event_type": "决策节点", "topic_id": "T6"},
+      {"time": null, "speaker": "王芳", "content": "决策准备案例包装素材", "event_type": "决策节点", "topic_id": "T7"},
+      {"time": null, "speaker": "陈总", "content": "指派赵强开始技术预研", "event_type": "行动项节点", "topic_id": "T8"},
+      {"time": null, "speaker": "陈总", "content": "指派林佳周五前细化项目计划", "event_type": "行动项节点", "topic_id": "T8"}
+    ]
+  },
+  "reference_json": null,
+  "expected_mode": "decision_driven",
+  "tags": ["多议题", "含模糊表述", "含跨议题依赖", "含隐性行动项", "含角色名而非具体人名"],
+  "meta": {
+    "title": "跨部门项目启动会（星辰计划）",
+    "category": "长会议",
+    "word_count_approx": 2100,
+    "reference_status": "待标注",
+    "notes": "T1为纯背景介绍（无决策/行动项/风险）— 测试'空壳议题'判定；T2含'红线'决策词；T8为纯行动项汇总议题；跨议题依赖链：需求文档→开工→SAP对接→交付"
+  }
+}

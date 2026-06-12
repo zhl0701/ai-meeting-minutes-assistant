@@ -1,0 +1,82 @@
+{
+  "dataset_version": "V1.0",
+  "created_date": "2026-06-12",
+  "description": "AI会议纪要助手评测数据集，共8条样本，覆盖短/长/复杂三类会议",
+  "samples": [
+    {
+      "sample_id": "S001",
+      "title": "产品周例会",
+      "category": "短会议",
+      "word_count_approx": 480,
+      "expected_mode": "decision_driven",
+      "tags": ["含非标准决策词", "含隐性行动项", "含角色名而非具体人名", "含模糊表述", "多议题", "含假设/讨论vs决策混淆"],
+      "reference_status": "待标注"
+    },
+    {
+      "sample_id": "S002",
+      "title": "技术突发问题排查",
+      "category": "短会议",
+      "word_count_approx": 420,
+      "expected_mode": "decision_driven",
+      "tags": ["含模糊表述", "含角色名而非具体人名"],
+      "reference_status": "待标注"
+    },
+    {
+      "sample_id": "S003",
+      "title": "运营活动复盘",
+      "category": "短会议",
+      "word_count_approx": 380,
+      "expected_mode": "decision_driven",
+      "tags": ["无行动项", "含模糊表述", "多议题"],
+      "reference_status": "待标注"
+    },
+    {
+      "sample_id": "S004",
+      "title": "季度产品规划会",
+      "category": "长会议",
+      "word_count_approx": 2200,
+      "expected_mode": "decision_driven",
+      "tags": ["多议题", "含角色名而非具体人名", "含跨议题依赖", "含假设/讨论vs决策混淆", "含模糊表述"],
+      "reference_status": "待标注"
+    },
+    {
+      "sample_id": "S005",
+      "title": "技术架构评审会",
+      "category": "长会议",
+      "word_count_approx": 1800,
+      "expected_mode": "decision_driven",
+      "tags": ["多议题", "含模糊表述"],
+      "reference_status": "待标注"
+    },
+    {
+      "sample_id": "S006",
+      "title": "跨部门项目启动会（星辰计划）",
+      "category": "长会议",
+      "word_count_approx": 2100,
+      "expected_mode": "decision_driven",
+      "tags": ["多议题", "含模糊表述", "含跨议题依赖", "含隐性行动项", "含角色名而非具体人名"],
+      "reference_status": "待标注"
+    },
+    {
+      "sample_id": "S007",
+      "title": "月度经营分析会",
+      "category": "复杂会议",
+      "word_count_approx": 2000,
+      "expected_mode": "decision_driven",
+      "tags": ["多议题", "含模糊表述", "含跨议题依赖", "含反讽/情绪表达", "含隐性行动项"],
+      "reference_status": "待标注"
+    },
+    {
+      "sample_id": "S008",
+      "title": "产品+技术+运营三方协同会",
+      "category": "复杂会议",
+      "word_count_approx": 2100,
+      "expected_mode": "decision_driven",
+      "tags": ["多议题", "含角色名而非具体人名", "含跨议题依赖", "含隐性行动项", "含模糊表述"],
+      "reference_status": "待标注"
+    }
+  ],
+  "boundary_coverage_gaps": [
+    "无明确决策（仅讨论/信息同步）— 当前8条均为decision_driven，缺Mode B样本"
+  ]
+}

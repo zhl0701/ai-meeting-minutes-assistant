@@ -1,0 +1,102 @@
+{
+  "sample_id": "S004",
+  "meeting_text": "长会议1：季度产品规划会\n摘要：Q1规划三方向（B端权限管理、C端体验优化、中台能力），因两核心后端提离职可能导致有效人力只剩约七成；B端字段级权限必须做（合同承诺），C端只做核心链路，中台推迟Q2；运营看板抽前端先做简单版；ERP对接评估不超两周且接口设计按公司标准进行开发的话可接；C端UI改版分三期逐步替换；涨薪目标留住一个核心后端。\n会议信息\n时间：2024年1月8日 09:30-12:00\n人员：孙明（VP产品）、林佳（产品总监）、张伟（B端产品）、王芳（C端产品）、赵强（技术负责人）、陈涛（设计负责人）、刘洋（运营负责人）\n主题：Q1产品规划与年度方向对齐\n议题1：Q1整体方向与资源评估 [核心]\n背景：技术Q1两核心后端要离职（一人已提，一人待谈），在招新人，但新人到岗至少一个月，有效人力约七成。\n决策\n三方向范围收缩：B端必做（合同承诺），C端只做核心链路，中台推迟Q2｜林佳提议，孙明及与会人采纳｜置信度：高\n赵强与HR推进涨薪留住一个核心后端｜孙明指示｜置信度：高\n行动项\nHR推进离职交接及新人到岗｜赵强/HR｜尽快\n孙明亲自跟进HR挽留与招聘进度｜孙明｜会后\n风险\n赵强强调离职交接与新人按时到岗是里程碑前提条件，原文未明确若未满足的后果\n议题2：B端字段级权限管理 [核心] [大客户交付]\n背景：大客户要求细粒度到字段级别（同报表不同部门可见字段不同），非简单角色配置。\n工作量：张伟评估一个多月\n技术难点：底层架构大改（现有架构基于菜单和页面级别），数据过滤逻辑可能影响查询性能\n决策\n架构组出缓存方案（粒度设计）｜赵强｜一周内\n行动项\n出权限管理PRD｜张伟｜1月底\n议题3：C端体验优化 [核心]\n背景：App冷启动3秒+（用户反馈多），首页推荐算法规则-based，点击率4%（行业平均6%）。\n子议题3a：冷启动优化\n方案：模块懒加载（初始化加载过多）\n工作量：代码改动面大\n配合：陈涛设计需时间出稿\n子议题3b：推荐算法\n需求：换模型推荐\n现状：算法团队Q1排满\n决策：孙明私下与算法负责人沟通能否插入；优先级往后排一点｜孙明｜置信度：低（待反馈）\n议题4：运营数据看板 [中台替代方案]\n背景：活动数据分散，复盘手动导Excel，特别麻烦。\n决策\n数据看板改动如果不算复杂就不用等中台，前端抽一人先做简单版｜孙明｜置信度：高\n行动项\n前端工作量评估｜赵强｜会后\n里程碑：2月底出第一版\n议题5：大客户ERP对接 [待评估]\n背景：标杆客户，项目金额不小，销售催得紧；标准接口对接，不破坏现有架构。\n决策\n技术评估工作量，若不超过两周可接，并且接口设计按公司标准，不破坏公司架构｜孙明｜置信度：高（待评估结果）\n行动项\n工作量评估｜张伟/技术｜会后\n议题6：里程碑对齐\nQ1关键节点：1月底权限管理PRD，2月权限开发+看板第一版+C端优化同步进行，3月中权限提测，3月底权限上线\n行动项\n各负责人整理详细计划｜全体｜周五前发出\n议题7：C端UI改版 [已决策]\n背景：陈涛想换一套设计规范，全面换工作量大。\n决策\n先改核心页面（首页、个人中心），其余逐步替换，约三个迭代｜孙明同意｜置信度：高\n遗留待确认\n算法团队能否支持推荐模型Q1插入\nERP对接工作量评估结果\n离职人员最终去留及到岗时间",
+  "generated_json": {
+    "extraction_mode": "decision_driven",
+    "mode_basis": "会议包含大量明确决策、行动项与风险",
+    "metadata": {
+      "title": "季度产品规划会",
+      "datetime": "2024-01-08 09:30-12:00",
+      "location": null,
+      "participants": ["孙明", "林佳", "张伟", "王芳", "赵强", "陈涛", "刘洋"],
+      "host": null,
+      "meeting_type": null,
+      "extracted_speakers": ["孙明", "林佳", "张伟", "王芳", "赵强", "陈涛", "刘洋"],
+      "missing_fields": ["location", "host", "meeting_type"]
+    },
+    "summary": "Q1规划三方向（B端权限管理、C端体验优化、中台能力），因两核心后端提离职可能导致有效人力只剩约七成；B端字段级权限必须做（合同承诺），C端只做核心链路，中台推迟Q2；运营看板抽前端先做简单版；ERP对接评估不超两周且接口设计按公司标准进行开发的话可接；C端UI改版分三期逐步替换；涨薪目标留住一个核心后端。",
+    "topics": [
+      {
+        "topic_id": "T1", "topic_name": "Q1整体方向与资源评估", "importance": "核心",
+        "discussion_summary": "技术Q1两核心后端要离职（一人已提，一人待谈），在招新人，但新人到岗至少一个月，有效人力约七成。",
+        "decisions": [
+          {"content": "三方向范围收缩：B端必做（合同承诺），C端只做核心链路，中台推迟Q2", "confidence": "高", "confidence_basis": "林佳提议，孙明及与会人采纳", "original_quote": "三方向范围收缩：B端必做（合同承诺），C端只做核心链路，中台推迟Q2｜林佳提议，孙明及与会人采纳｜置信度：高", "quote_truncated": false},
+          {"content": "赵强与HR推进涨薪留住一个核心后端", "confidence": "高", "confidence_basis": "孙明指示", "original_quote": "赵强与HR推进涨薪留住一个核心后端｜孙明指示｜置信度：高", "quote_truncated": false}
+        ],
+        "action_items": [
+          {"task": "HR推进离职交接及新人到岗", "owner": "赵强/HR", "owner_note": null, "deadline": "尽快", "original_text": "HR推进离职交接及新人到岗｜赵强/HR｜尽快"},
+          {"task": "孙明亲自跟进HR挽留与招聘进度", "owner": "孙明", "owner_note": null, "deadline": "会后", "original_text": "孙明亲自跟进HR挽留与招聘进度｜孙明｜会后"}
+        ],
+        "risks": [{"description": "离职交接与新人按时到岗是里程碑前提条件", "tag": "风险", "has_disagreement": false, "original_text": "赵强强调离职交接与新人按时到岗是里程碑前提条件，原文未明确若未满足的后果"}]
+      },
+      {
+        "topic_id": "T2", "topic_name": "B端字段级权限管理", "importance": "核心",
+        "discussion_summary": "大客户要求细粒度到字段级别（同报表不同部门可见字段不同），非简单角色配置。张伟评估一个多月，技术难点为底层架构大改（现有架构基于菜单和页面级别），数据过滤逻辑可能影响查询性能。",
+        "decisions": [{"content": "架构组出缓存方案（粒度设计）", "confidence": "高", "confidence_basis": "赵强决策", "original_quote": "架构组出缓存方案（粒度设计）｜赵强｜一周内", "quote_truncated": false}],
+        "action_items": [{"task": "出权限管理PRD", "owner": "张伟", "owner_note": null, "deadline": "1月底", "original_text": "出权限管理PRD｜张伟｜1月底"}],
+        "risks": []
+      },
+      {
+        "topic_id": "T3", "topic_name": "C端体验优化", "importance": "核心",
+        "discussion_summary": "App冷启动3秒+（用户反馈多），首页推荐算法规则-based，点击率4%（行业平均6%）。",
+        "decisions": [
+          {"content": "冷启动优化采用模块懒加载", "confidence": "高", "confidence_basis": "方案确定", "original_quote": "方案：模块懒加载（初始化加载过多）", "quote_truncated": false},
+          {"content": "孙明私下与算法负责人沟通能否插入推荐模型需求，优先级往后排一点", "confidence": "低", "confidence_basis": "待反馈", "original_quote": "孙明私下与算法负责人沟通能否插入；优先级往后排一点｜孙明｜置信度：低（待反馈）", "quote_truncated": false}
+        ],
+        "action_items": [],
+        "risks": []
+      },
+      {
+        "topic_id": "T4", "topic_name": "运营数据看板", "importance": "非核心",
+        "discussion_summary": "活动数据分散，复盘手动导Excel，特别麻烦。",
+        "decisions": [{"content": "数据看板改动如果不算复杂就不用等中台，前端抽一人先做简单版", "confidence": "高", "confidence_basis": "孙明决策", "original_quote": "数据看板改动如果不算复杂就不用等中台，前端抽一人先做简单版｜孙明｜置信度：高", "quote_truncated": false}],
+        "action_items": [{"task": "前端工作量评估", "owner": "赵强", "owner_note": null, "deadline": "会后", "original_text": "前端工作量评估｜赵强｜会后"}],
+        "risks": []
+      },
+      {
+        "topic_id": "T5", "topic_name": "大客户ERP对接", "importance": "待评估",
+        "discussion_summary": "标杆客户，项目金额不小，销售催得紧；标准接口对接，不破坏现有架构。",
+        "decisions": [{"content": "技术评估工作量，若不超过两周可接，并且接口设计按公司标准，不破坏公司架构", "confidence": "高", "confidence_basis": "待评估结果", "original_quote": "技术评估工作量，若不超过两周可接，并且接口设计按公司标准，不破坏公司架构｜孙明｜置信度：高（待评估结果）", "quote_truncated": false}],
+        "action_items": [{"task": "工作量评估", "owner": "张伟/技术", "owner_note": null, "deadline": "会后", "original_text": "工作量评估｜张伟/技术｜会后"}],
+        "risks": []
+      },
+      {
+        "topic_id": "T6", "topic_name": "里程碑对齐", "importance": "非核心",
+        "discussion_summary": "Q1关键节点对齐：1月底权限管理PRD，2月权限开发+看板第一版+C端优化同步进行，3月中权限提测，3月底权限上线。",
+        "decisions": [],
+        "action_items": [{"task": "各负责人整理详细计划", "owner": "全体", "owner_note": null, "deadline": "周五前发出", "original_text": "各负责人整理详细计划｜全体｜周五前发出"}],
+        "risks": []
+      },
+      {
+        "topic_id": "T7", "topic_name": "C端UI改版", "importance": "非核心",
+        "discussion_summary": "陈涛想换一套设计规范，全面换工作量大。",
+        "decisions": [{"content": "先改核心页面（首页、个人中心），其余逐步替换，约三个迭代", "confidence": "高", "confidence_basis": "孙明同意", "original_quote": "先改核心页面（首页、个人中心），其余逐步替换，约三个迭代｜孙明同意｜置信度：高", "quote_truncated": false}],
+        "action_items": [],
+        "risks": []
+      }
+    ],
+    "timeline": [
+      {"time": null, "speaker": "林佳", "content": "会议开始，Q1产品规划与年度方向对齐", "event_type": "话题转换", "topic_id": "T1"},
+      {"time": null, "speaker": "赵强", "content": "汇报两核心后端要离职，有效人力约七成", "event_type": "风险节点", "topic_id": "T1"},
+      {"time": null, "speaker": "林佳", "content": "提议三方向范围收缩", "event_type": "决策节点", "topic_id": "T1"},
+      {"time": null, "speaker": "孙明", "content": "指示赵强与HR推进涨薪留住一个核心后端", "event_type": "决策节点", "topic_id": "T1"},
+      {"time": null, "speaker": "张伟", "content": "汇报B端字段级权限管理评估", "event_type": "非正式讨论", "topic_id": "T2"},
+      {"time": null, "speaker": "赵强", "content": "决策架构组出缓存方案", "event_type": "决策节点", "topic_id": "T2"},
+      {"time": null, "speaker": "王芳", "content": "汇报C端体验优化现状", "event_type": "非正式讨论", "topic_id": "T3"},
+      {"time": null, "speaker": "孙明", "content": "决策私下与算法负责人沟通推荐模型", "event_type": "决策节点", "topic_id": "T3"},
+      {"time": null, "speaker": "孙明", "content": "决策前端抽一人先做简单版运营看板", "event_type": "决策节点", "topic_id": "T4"},
+      {"time": null, "speaker": "孙明", "content": "决策ERP对接若不超过两周可接", "event_type": "决策节点", "topic_id": "T5"},
+      {"time": null, "speaker": "孙明", "content": "决策C端UI改版分三期逐步替换", "event_type": "决策节点", "topic_id": "T7"}
+    ]
+  },
+  "reference_json": null,
+  "expected_mode": "decision_driven",
+  "tags": ["多议题", "含角色名而非具体人名", "含跨议题依赖", "含假设/讨论vs决策混淆", "含模糊表述"],
+  "meta": {
+    "title": "季度产品规划会",
+    "category": "长会议",
+    "word_count_approx": 2200,
+    "reference_status": "待标注",
+    "notes": "7个议题的大规模规划会；含'hanging comparison'模式（'若评估一天能完成'、'如果不算复杂'）；owner含'赵强/HR'多人共享格式；含跨议题资源依赖（人力→多项目）"
+  }
+}
