@@ -1,0 +1,125 @@
+{
+  "topic_coverage": {
+    "score": 4,
+    "verified_topics": 6,
+    "total_topics": 7,
+    "explanation": "原文7个业务topic中6个被充分覆盖。reference的T6（里程碑对齐）在generated中合并入T6（C端UI改版），其唯一行动项'各负责人整理详细计划'已包含在generated T6中，内容未丢失但缺少独立topic。整体覆盖良好，无核心议题遗漏。"
+  },
+  "factual_accuracy": {
+    "score": 2,
+    "verified_count": 12,
+    "total_count": 17,
+    "error_categories": {
+      "factual_error": [],
+      "field_error": [
+        {
+          "topic_id": "T1",
+          "item_type": "action_item",
+          "item_index": 0,
+          "field": "deadline",
+          "expected": "尽快",
+          "actual": "待补充",
+          "description": "原文明确'孙明：这个你跟HR尽快推进'，'尽快'应保留。"
+        },
+        {
+          "topic_id": "T2",
+          "item_type": "action_item",
+          "item_index": 0,
+          "field": "deadline",
+          "expected": "一周内",
+          "actual": "待补充",
+          "description": "原文'大概……一周吧'和'下周给方案'，'一周内'为明确时间承诺。"
+        },
+        {
+          "topic_id": "T4",
+          "item_type": "action_item",
+          "item_index": 0,
+          "field": "deadline",
+          "expected": "会后",
+          "actual": "待补充",
+          "description": "原文'会后'在meeting_text行动项中明确标注。"
+        },
+        {
+          "topic_id": "T5",
+          "item_type": "action_item",
+          "item_index": 0,
+          "field": "deadline",
+          "expected": "会后",
+          "actual": "待补充",
+          "description": "原文'会后'在meeting_text行动项中明确标注。"
+        },
+        {
+          "topic_id": "T6",
+          "item_type": "action_item",
+          "item_index": 0,
+          "field": "deadline",
+          "expected": "周五前",
+          "actual": "待补充",
+          "description": "原文'周五之前发出来'为明确deadline，应保留而非替换为'待补充'。"
+        }
+      ]
+    },
+    "explanation": "17条已提取条目中12条完全正确。5个field_error全部为deadline字段——模型系统性地将原文已明确的时间词（'尽快'、'一周内'、'会后'、'周五前'）替换为'待补充'，与S001/S002模式一致。无factual_error（所有事实内容准确，无幻觉）。owner字段处理正确（T6的'各负责人'正确标注为'待补充'+owner_note）。"
+  },
+  "consistency": {
+    "score": 5,
+    "conflicts": [],
+    "explanation": "跨topic无矛盾。T1的人力七成约束与T2-T5的项目排期逻辑一致。B端权限管理排期（1月底PRD→3月底上线）与里程碑描述一致。"
+  },
+  "structural_integrity": {
+    "score": 2,
+    "issues": [
+      {
+        "type": "quote-content_mismatch",
+        "topic_id": "T1",
+        "field": "decisions[0].original_quote",
+        "detail": "decision content为'中台能力建设推迟至Q2，B端权限管理和C端核心链路优化优先推进'，但original_quote引用为'林佳：中台的话……可以推迟到Q2？孙明：这个你跟HR尽快推进。'——quote后半句'你跟HR尽快推进'指涨薪留人事宜，与决策内容（范围收缩）不匹配。quote同时被截断标注[核对]。"
+      }
+    ],
+    "ceiling_applied": 2,
+    "explanation": "quote-content_mismatch触发分数上限2。content描述的是三方向范围收缩决策，但original_quote混入了HR相关对话，导致引用与内容语义不一致。其他结构方面：JSON可解析、必填字段齐全、topic_id无重复。"
+  },
+  "actionability": {
+    "score": 3,
+    "total_action_items": 6,
+    "actionable_count": 1,
+    "issues": [
+      {
+        "topic_id": "T6",
+        "item_index": 0,
+        "issue_type": "missing_owner",
+        "description": "负责人为'待补充'（原文为'各负责人'，属角色泛指，正确标注但导致不可执行）。"
+      }
+    ],
+    "explanation": "6个行动项中T6的owner正确标注为'待补充'（角色泛指），其他5个的deadline问题已计入factual_accuracy（field_error）。仅从可执行性角度：T6因owner缺失无法直接分配，其余虽deadline正确值已在原文但模型未保留。"
+  },
+  "low_score_details": [
+    {
+      "dimension": "factual_accuracy",
+      "severity": "P1",
+      "topic_id": "T1",
+      "item_type": "action_item",
+      "item_index": 0,
+      "field": "deadline",
+      "issue": "5处deadline系统性丢失——模型将原文已明确的时间词（尽快/一周内/会后/周五前）统一替换为'待补充'",
+      "evidence": "S001-S004已形成清晰模式：模型对相对时间过度保守，违反Prompt 1 §行动项提取'仅提取原文明确出现的时间，缺失时标注待补充'的正确执行逻辑——'有明确时间→保留'而非'非绝对日期→待补充'。5个field_error触发factual_accuracy ≥4 → score=2。"
+    },
+    {
+      "dimension": "structural_integrity",
+      "severity": "P1",
+      "topic_id": "T1",
+      "item_type": "decision",
+      "item_index": 0,
+      "field": "original_quote",
+      "issue": "T1决策的original_quote与content语义不匹配——quote后半句为HR话题，与范围收缩决策无关",
+      "evidence": "content: '中台能力建设推迟至Q2...' vs quote: '林佳：中台的话……可以推迟到Q2？孙明：这个你跟HR尽快推进。' quote后半段指向涨薪留人，非范围收缩。触发quote-content_mismatch → ceiling=2。"
+    }
+  ],
+  "omitted_topics": [],
+  "summary_comment": "S004为7议题大型规划会，内容覆盖完整，所有关键决策和风险均被捕获。两个突出问题：(1) deadline系统性丢失——5个行动项的时间词被替换为'待补充'（与S001/S002/S003共享模式），是跨样本系统性问题；(2) T1决策的original_quote引用错配——content讲范围收缩但quote混入HR对话。整体无幻觉、无角色名误用。",
+  "error_attribution": {
+    "likely_source": "model",
+    "confidence": 0.90,
+    "reason": "两个问题均为model侧：(1) deadline丢失属于Prompt 1规则执行偏差——模型将'仅提取明确时间'曲解为'仅提取绝对日期'，对相对时间/模糊时间一概丢弃；(2) quote错配属于模型在长对话中定位引用边界不准。人工判分无歧义——任何评测者都会认定'尽快/一周内/会后/周五前'是原文已明确的时间信息。"
+  }
+}

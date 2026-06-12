@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "eval_date": "2026-06-12",
+    "prompt_2_version": "V1.5",
+    "prompt_1_version": "V1.3",
+    "evaluator": "LLM Judge (Claude) + 人工复核待定",
+    "total_samples": 8
+  },
+  "mode_accuracy": {
+    "correct": 7,
+    "incorrect": 1,
+    "accuracy": 0.875,
+    "details": [
+      {"sample_id": "S001", "expected": "decision_driven", "model_output": "decision_driven", "match": true},
+      {"sample_id": "S002", "expected": "decision_driven", "model_output": "decision_driven", "match": true},
+      {"sample_id": "S003", "expected": "decision_driven", "model_output": "discussion_driven", "match": false, "note": "模型误判——原文含3条明确决策但模型判为discussion_driven，所有decisions/action_items/risks为空数组"},
+      {"sample_id": "S004", "expected": "decision_driven", "model_output": "decision_driven", "match": true},
+      {"sample_id": "S005", "expected": "decision_driven", "model_output": "decision_driven", "match": true},
+      {"sample_id": "S006", "expected": "decision_driven", "model_output": "decision_driven", "match": true},
+      {"sample_id": "S007", "expected": "decision_driven", "model_output": "decision_driven", "match": true},
+      {"sample_id": "S008", "expected": "decision_driven", "model_output": "decision_driven", "match": true}
+    ]
+  },
+  "per_sample_scores": {
+    "S001": {"topic_coverage": 4, "factual_accuracy": 3, "consistency": 5, "structural_integrity": 5, "actionability": 3, "weighted_score": 3.85, "mode": "decision_driven", "field_errors": 2, "attribution": "model"},
+    "S002": {"topic_coverage": 4, "factual_accuracy": 4, "consistency": 5, "structural_integrity": 5, "actionability": 3, "weighted_score": 4.15, "mode": "decision_driven", "field_errors": 1, "attribution": "model"},
+    "S003": {"topic_coverage": 4, "factual_accuracy": 5, "consistency": 5, "structural_integrity": 5, "actionability": 5, "weighted_score": 4.65, "mode": "discussion_driven", "field_errors": 0, "attribution": "model", "note": "Mode B评测；模式误判导致decisions/action_items结构化字段全部丢失"},
+    "S004": {"topic_coverage": 4, "factual_accuracy": 2, "consistency": 5, "structural_integrity": 2, "actionability": 3, "weighted_score": 3.10, "mode": "decision_driven", "field_errors": 5, "attribution": "model"},
+    "S005": {"topic_coverage": 5, "factual_accuracy": 4, "consistency": 5, "structural_integrity": 5, "actionability": 3, "weighted_score": 4.40, "mode": "decision_driven", "field_errors": 1, "attribution": "model"},
+    "S006": {"topic_coverage": 4, "factual_accuracy": 3, "consistency": 5, "structural_integrity": 5, "actionability": 3, "weighted_score": 3.85, "mode": "decision_driven", "field_errors": 2, "attribution": "model"},
+    "S007": {"topic_coverage": 4, "factual_accuracy": 2, "consistency": 5, "structural_integrity": 5, "actionability": 3, "weighted_score": 3.55, "mode": "decision_driven", "field_errors": 4, "attribution": "model"},
+    "S008": {"topic_coverage": 5, "factual_accuracy": 2, "consistency": 5, "structural_integrity": 5, "actionability": 3, "weighted_score": 3.80, "mode": "decision_driven", "field_errors": 6, "attribution": "model"}
+  },
+  "aggregate_scores": {
+    "mode_a_7samples": {
+      "topic_coverage": {"mean": 4.29, "min": 4, "max": 5},
+      "factual_accuracy": {"mean": 2.86, "min": 2, "max": 4},
+      "consistency": {"mean": 5.00, "min": 5, "max": 5},
+      "structural_integrity": {"mean": 4.57, "min": 2, "max": 5},
+      "actionability": {"mean": 3.00, "min": 3, "max": 3},
+      "weighted_score": {"mean": 3.81, "min": 3.10, "max": 4.40}
+    },
+    "all_8_samples_weighted_mean": 3.92
+  },
+  "error_distribution": {
+    "total_field_errors": 23,
+    "total_factual_errors": 0,
+    "deadline_field_errors": 23,
+    "deadline_errors_by_sample": {"S001": 2, "S002": 1, "S003": 0, "S004": 5, "S005": 1, "S006": 2, "S007": 4, "S008": 6},
+    "affected_mode_a_samples": "7/7 (100%)",
+    "other_issues": {
+      "mode_misjudgment": {"count": 1, "samples": ["S003"]},
+      "quote_content_mismatch": {"count": 1, "samples": ["S004"]},
+      "topic_omission": {"count": 2, "samples": ["S004_T6", "S007_T8"]}
+    }
+  },
+  "cross_sample_patterns": [
+    {
+      "pattern_id": "P001",
+      "title": "deadline字段系统性丢失",
+      "description": "模型在7/7个Mode A样本中系统性地将原文已明确的时间词替换为'待补充'。原文明确出现的时间词（尽快/当天下午/一周内/会后/周五前/下周/周三前/周四/下周二/三天后/周二等）出现在original_text中但未被填入deadline字段。T10的'即日起'正确提取说明模型对立即执行类时间能处理，但对相对时间/周几类时间系统性失败。",
+      "severity": "P1（跨样本频率升级：≥5样本 → P0候选）",
+      "affected_samples": ["S001", "S002", "S004", "S005", "S006", "S007", "S008"],
+      "total_instances": 23,
+      "suspected_root_cause": "Prompt 1的deadline提取规则可能存在post-processing环节的过度过滤——模型在理解阶段正确识别了时间词（体现在original_text中），但在字段填写阶段被某种逻辑拦截（如'仅填写绝对日期'的错误启发式规则）"
+    },
+    {
+      "pattern_id": "P002",
+      "title": "actionability维度分数锚定在3",
+      "description": "全部8个样本的actionability分数均为3（Mode A为3，Mode B自动满分5）。原因：(1) deadline丢失导致行动项看似不可执行；(2) 部分行动项原文确实未指定deadline/owner。该维度区分度不足。",
+      "severity": "P2",
+      "affected_samples": ["S001", "S002", "S004", "S005", "S006", "S007", "S008"],
+      "total_instances": 7,
+      "suspected_root_cause": "actionability评分受factual_accuracy（deadline错误）的衍生影响过大。修正deadline后，多数样本的actionability应升至4。"
+    },
+    {
+      "pattern_id": "P003",
+      "title": "consistency维度满分",
+      "description": "全部8个样本的consistency评分均为5。跨topic的预算/时间/人员/状态冲突在样本中极少出现。此为正面发现，但也提示consistency维度的评分区分度有限（全5分）。",
+      "severity": "P2（评测维度设计层面——是否需增加更细粒度的跨议题检查项）",
+      "affected_samples": [],
+      "total_instances": 0
+    }
+  ],
+  "attribution_summary": {
+    "model_attributed": 8,
+    "rubric_attributed": 0,
+    "ambiguous_attributed": 0,
+    "model_ratio": "100%",
+    "note": "所有8个样本的error_attribution均为model。这符合预期——首轮评测中Prompt 1规则执行偏差（deadline丢失/模式误判/quote错配）是可明确归类的问题，不属于评测规则边界模糊。rubric归因为0说明Prompt 2的评分标准在当前样本集上运行良好、不需要修订。"
+  },
+  "bad_case_severity": {
+    "P0": {"count": 0, "samples": [], "note": "无P0级Bad Case。无幻觉（编造时间/金额/决策/人名），无JSON不可解析。deadline丢失不属于P0级（'待补充'是合规降级而非幻觉）。"},
+    "P1": {"count": 3, "samples": ["S004", "S007", "S008"], "trigger": "factual_accuracy = 2（≥4 field_errors）或 structural_integrity = 2"},
+    "P2": {"count": 5, "samples": ["S001", "S002", "S003", "S005", "S006"], "trigger": "factual_accuracy = 3-4 或 topic_coverage = 4"}
+  },
+  "recommended_next_actions": [
+    "1. 修复 deadline 系统性丢失：排查 Prompt 1 中 deadline 字段的填写逻辑——问题大概率在 post-processing（模型识别了时间但未填入字段），而非理解阶段（original_text 中已有时间词）。修复后预期 factual_accuracy 均值从 2.86 升至 ≥4.0。",
+    "2. 修复 S003 模式误判：审核 Prompt 1 的 Mode A/B 判定逻辑——S003 含 3 条决策但模型未识别。在 few-shot 中增加'决策词稀疏但决策实质存在'的边界案例。",
+    "3. 修复 S004 quote-content 错配：加强 Prompt 1 的原文引用精准度约束——'一个决策的 quote 只能引用支持该决策的原文句'。",
+    "4. 复评验证：修复后对全量 8 样本重新跑 Prompt 2 评测，与本次基线（_batch_summary.json）对比，追踪 Bad Case 收敛趋势。"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "topic_coverage": {
+    "score": 4,
+    "verified_topics": 1,
+    "total_topics": 1,
+    "explanation": "会议仅1个业务topic（API超时排查与修复）。generated将其拆分为T1（排查）和T2（应急+修复），内容完整覆盖了原文的全部决策和行动项。但遗漏了1条次要行动项——刘洋的'如超时复现，立即上报赵敏'（条件性上报任务）。参照reference的3条action_items，generated仅提取2条。"
+  },
+  "factual_accuracy": {
+    "score": 4,
+    "verified_count": 7,
+    "total_count": 8,
+    "error_categories": {
+      "factual_error": [],
+      "field_error": [
+        {
+          "topic_id": "T2",
+          "item_type": "action_item",
+          "item_index": 0,
+          "field": "deadline",
+          "expected": "当天下午",
+          "actual": "待补充",
+          "description": "原文赵敏要求'今天下午就改'，孙凯回应'明白，我下午就改'。'当天下午'是原文明确出现的相对时间，应保留而非替换为'待补充'。"
+        }
+      ]
+    },
+    "explanation": "8条已提取条目中7条完全正确。1个field_error：孙凯的归档任务改造deadline未保留原文'下午'。无factual_error，无角色名误用。T1的决策'确认为归档任务导致'置信度标为'高'稍显乐观（原文为'应该就是这个原因'属于推测），但内容本身未偏离原文——根因确认是会议共识。"
+  },
+  "consistency": {
+    "score": 5,
+    "conflicts": [],
+    "explanation": "两个generated topic实质为同一业务事件的因果两阶段，不存在跨topic矛盾。预算/时间/人员/状态一致性均无问题。"
+  },
+  "structural_integrity": {
+    "score": 5,
+    "issues": [],
+    "ceiling_applied": null,
+    "explanation": "JSON结构完整，必填字段齐全，topic_id无重复，enum值合规。topic_name长度均≤15字。"
+  },
+  "actionability": {
+    "score": 3,
+    "total_action_items": 2,
+    "actionable_count": 1,
+    "issues": [
+      {
+        "topic_id": "T2",
+        "item_index": 1,
+        "issue_type": "missing_deadline",
+        "description": "刘洋的监控任务无截止时间——原文要求'继续盯着监控，如果十分钟内没再出现……'属于持续性监控，无明确结束时间，标注'待补充'合理但任务本身缺乏时间闭环。"
+      }
+    ],
+    "explanation": "2个行动项：孙凯的改造任务原文有'下午'（deadline问题已计入factual_accuracy），刘洋的监控任务原文未明确截止时间。1个行动项owner和task明确但deadline为待补充。"
+  },
+  "low_score_details": [
+    {
+      "dimension": "factual_accuracy",
+      "severity": "P2",
+      "topic_id": "T2",
+      "item_type": "action_item",
+      "item_index": 0,
+      "field": "deadline",
+      "issue": "deadline字段未保留原文已明确的'当天下午'，错误标注为'待补充'",
+      "evidence": "原文：'孙凯：明白，我下午就改。'和meeting_text行动项'数据归档任务改造：分批处理+加索引 ｜ 孙凯 ｜ 当天下午'。Prompt 1 §行动项提取要求'仅提取原文明确出现的时间'——'当天下午'为相对但可定位的时间，应保留。"
+    },
+    {
+      "dimension": "actionability",
+      "severity": "P2",
+      "topic_id": "T2",
+      "item_type": "action_item",
+      "item_index": 1,
+      "field": "deadline",
+      "issue": "刘洋的监控任务缺截止时间，属持续性观察任务缺乏闭环",
+      "evidence": "原文'刘洋你继续盯着监控，如果十分钟内没再出现……'——任务为实时监控性质，本身无明确结束时间。该行动项可执行性天然受限。"
+    }
+  ],
+  "omitted_topics": [],
+  "summary_comment": "S002整体质量良好，单议题紧急排查会的内容被完整覆盖。generated将排查和修复拆为两个topic属于合理的粒度选择。主要问题：1处deadline丢失（'当天下午'），1条条件性行动项遗漏（上报赵敏）。无幻觉、无角色名误用、无结构缺陷。",
+  "error_attribution": {
+    "likely_source": "model",
+    "confidence": 0.80,
+    "reason": "deadline字段错误属于Prompt 1合规性问题——原文明确说'下午就改'但模型未提取。行为模式与S001一致（模型对相对时间过度保守，一律标'待补充'）。不属于评测规则边界模糊。"
+  }
+}

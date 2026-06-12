@@ -1,0 +1,111 @@
+{
+  "topic_coverage": {
+    "score": 4,
+    "verified_topics": 7,
+    "total_topics": 8,
+    "explanation": "8个原文topic中7个被充分覆盖，generated的8个topic覆盖了reference T1-T7的全部业务内容。但reference T8（下周进度对齐）作为独立topic在generated中缺失——其核心决策'下周同一时间再对齐进度'和行动项'各部门行动计划明天发出'在generated中无对应议题（仅部分行动项分散在其他topic中）。T8属会议协调性议题，非核心业务topic，按1个次要topic遗漏处理。"
+  },
+  "factual_accuracy": {
+    "score": 2,
+    "verified_count": 22,
+    "total_count": 26,
+    "error_categories": {
+      "factual_error": [],
+      "field_error": [
+        {
+          "topic_id": "T2",
+          "item_type": "action_item",
+          "item_index": 0,
+          "field": "deadline",
+          "expected": "下周",
+          "actual": "待补充",
+          "description": "original_text含'下周给我方案'，但deadline字段未保留'下周'。"
+        },
+        {
+          "topic_id": "T2",
+          "item_type": "action_item",
+          "item_index": 1,
+          "field": "deadline",
+          "expected": "下周",
+          "actual": "待补充",
+          "description": "original_text含'下周见面'，但deadline字段未保留'下周'。"
+        },
+        {
+          "topic_id": "T3",
+          "item_type": "action_item",
+          "item_index": 0,
+          "field": "deadline",
+          "expected": "周三前",
+          "actual": "待补充",
+          "description": "original_text含'周三之前'，但deadline字段未保留。"
+        },
+        {
+          "topic_id": "T6",
+          "item_type": "action_item",
+          "item_index": 0,
+          "field": "deadline",
+          "expected": "8月15日前",
+          "actual": "待补充",
+          "description": "meeting_text明确'多语言功能8月15日前交付'。虽然original_text中孙明说'8月份能补上'（较模糊），但meeting_text结构化摘要已给出精确节点'8/15前'，模型应综合提取。"
+        }
+      ]
+    },
+    "explanation": "26条已提取条目中22条完全正确。4个field_error全部为deadline丢失——且original_text中已包含时间信息（'下周'/'周三之前'），模型却仍标'待补充'，说明问题不在信息提取阶段而在字段填写阶段。所有决策内容、风险描述、owner字段均准确。关键数字（收入降12%/续费率78%/留存率38%/CPA高一倍/价格低30%）无错误。"
+  },
+  "consistency": {
+    "score": 5,
+    "conflicts": [],
+    "explanation": "跨topic无矛盾。T2客户流失原因（A预算收紧/B服务不满）与T3技术故障（两次故障影响B公司）形成因果链且表述一致。T6回款延期原因（多语言未交付）与营销线一致。"
+  },
+  "structural_integrity": {
+    "score": 5,
+    "issues": [],
+    "ceiling_applied": null,
+    "explanation": "JSON结构完整，必填字段齐全，topic_id无重复。T1为纯数据汇报议题（无decisions/action_items），仅有risks——符合Prompt 1规则（无决策时留空）。"
+  },
+  "actionability": {
+    "score": 3,
+    "total_action_items": 9,
+    "actionable_count": 5,
+    "issues": [
+      {
+        "topic_id": "T4",
+        "item_index": 0,
+        "issue_type": "missing_deadline",
+        "description": "王芳的8月预算调整任务无截止时间（原文未明确）。"
+      },
+      {
+        "topic_id": "T7",
+        "item_index": 0,
+        "issue_type": "missing_deadline",
+        "description": "张丽的招聘加速任务无截止时间（原文'亲自盯'无具体日期）。"
+      }
+    ],
+    "explanation": "9个行动项中：4个的deadline问题已计入factual_accuracy（T2 AI1/T2 AI2/T3 AI1/T6 AI1的deadline应分别为下周/下周/周三前/8月15日前），3个原文确实无deadline的正常标注。所有owner均为具体人名，无角色名误用。"
+  },
+  "low_score_details": [
+    {
+      "dimension": "factual_accuracy",
+      "severity": "P1",
+      "topic_id": "T2",
+      "item_type": "action_item",
+      "item_index": 0,
+      "field": "deadline",
+      "issue": "4处deadline丢失——与S001-S006形成跨样本系统性问题。更关键的是：original_text中已包含时间词但deadline字段仍标'待补充'，说明错误出在字段填写环节而非信息提取环节",
+      "evidence": "S007的4处丢失中，3处的original_text明确含有时间词（'下周给我方案'/'下周见面'/'周三之前'），但deadline字段被错误置为'待补充'。S001-S007累计17处deadline丢失，已构成系统性缺陷（≥3样本同类错误→P1升级条件），严重度从P2升为P1。"
+    }
+  ],
+  "omitted_topics": [
+    {
+      "topic_name": "下周进度对齐",
+      "reference_topic_id": "T8",
+      "description": "陈总决策'下周同一时间再对齐进度'及'各部门行动计划明天发出'在generated中无独立议题或对应条目。该议题为会议收尾的协调性议题，内容较薄（1个决策+1个行动项汇总），属于次要topic遗漏。"
+    }
+  ],
+  "summary_comment": "S007为8议题月度经营分析会，技术性内容（财务数据/客户流失原因/产品反馈）提取准确。4处deadline丢失延续系统性问题，且暴露关键模式：错误不在信息提取阶段（original_text已含时间词），而在字段填写阶段（模型对相对时间一律标'待补充'）。该发现对Prompt 1修复有重要指导价值：问题可能不在§行动项提取规则本身，而在Schema输出的post-processing环节。",
+  "error_attribution": {
+    "likely_source": "model",
+    "confidence": 0.90,
+    "reason": "4处field_error均为Prompt 1合规性问题——original_text中明确包含时间信息但deadline字段未提取。不属于评测规则边界模糊。S001-S007累计17处deadline丢失，已构成跨样本系统性缺陷，符合Prompt 4 Mode B的频率升级条件。"
+  }
+}
