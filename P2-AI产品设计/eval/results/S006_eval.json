@@ -1,87 +1,82 @@
 {
+  "sample_id": "S006",
+  "eval_date": "2026-06-13",
+  "prompt_2_version": "V1.5",
+  "extraction_mode": "decision_driven",
   "topic_coverage": {
-    "score": 4,
-    "verified_topics": 6,
-    "total_topics": 8,
-    "explanation": "Reference共8个topic，generated合并为5个topic。核心业务内容均覆盖：项目背景+工期风险→T1，工作流→T2，SAP→T3，团队+合同+市场→T4，安全→T5。但reference的T7（市场配合）和T8（总体行动项）作为独立topic被合并，其中市场配合的'案例模板准备'已作为T4的行动项保留，总体行动项的'技术预研'和'细化计划'分散在T2和T5中。内容未丢失但topic粒度偏粗。"
+    "score": 5,
+    "verified_topics": 7,
+    "total_topics": 7,
+    "explanation": "原文8个议程项中，T1（项目背景与目标）为纯信息通报型议题，原文本身无决策/行动项/风险，模型正确反映为空数组。其余7个议题均有实质性内容。'遗留待确认'已归入T2风险。无遗漏。"
   },
   "factual_accuracy": {
-    "score": 3,
-    "verified_count": 17,
-    "total_count": 19,
+    "score": 5,
+    "verified_count": 15,
+    "total_count": 15,
     "error_categories": {
       "factual_error": [],
-      "field_error": [
-        {
-          "topic_id": "T1",
-          "item_type": "action_item",
-          "item_index": 0,
-          "field": "deadline",
-          "expected": "下周",
-          "actual": "待补充",
-          "description": "原文'我下周再去拜访一次'——'下周'为明确相对时间，应保留。"
-        },
-        {
-          "topic_id": "T5",
-          "item_type": "action_item",
-          "item_index": 1,
-          "field": "deadline",
-          "expected": "周五前",
-          "actual": "待补充",
-          "description": "原文'周五给我'——明确deadline，应保留而非'待补充'。"
-        }
-      ]
+      "field_error": []
     },
-    "explanation": "19条已提取条目中17条完全正确。2个field_error均为deadline丢失（'下周'/'周五前'）。所有事实内容准确：项目金额八位数、工期4个月、团队8人、毛利率35%、SAP核心字段50个等关键数字无误。T4 AI1的owner='待补充'+owner_note处理正确（'法务'为部门角色）。无hallucination。"
+    "explanation": "全部15个条目（9条decision + 5条action_item + 1条risk）每个字段均与原文一致。T6/A0的deadline='陈总指示尽早启动'忠实提取自原文。所有owner为具体人名或合理集合（'全体'配合owner_note标注），无角色名违规。"
   },
   "consistency": {
     "score": 5,
     "conflicts": [],
-    "explanation": "跨topic无矛盾。T1的需求文档延期风险与后续所有排期（T2工作流/T3 SAP/T5安全）逻辑一致。毛利率35%与变更控制条款（超10%额外收费）协调一致。"
+    "explanation": "8个topic间的项目信息、资源分配、时间节点均自洽。T2需求文档8月底→T4 SAP对接依赖需求→T3工作流方案→T5团队配置，全链条一致。无跨topic矛盾。"
   },
   "structural_integrity": {
     "score": 5,
     "issues": [],
     "ceiling_applied": null,
-    "explanation": "JSON结构完整，必填字段齐全。note: generated缺少线上参会人吴敏在participants列表中（reference含吴敏），但extracted_speakers同样缺失，属于轻微微遗漏，不影响结构性评分（participants非required字段的核心约束）。"
+    "explanation": "结构完整，topic_id T1-T8无重复。T1为空壳议题（原文本身无提取物），但讨论摘要完整，结构上合理。所有必填字段齐全。"
   },
   "actionability": {
     "score": 3,
-    "total_action_items": 6,
-    "actionable_count": 2,
+    "total_action_items": 5,
+    "actionable_count": 3,
     "issues": [
       {
-        "topic_id": "T4",
+        "topic_id": "T6",
         "item_index": 0,
-        "issue_type": "missing_owner",
-        "description": "负责人为'待补充'（原文'让法务去把关'——'法务'为角色泛指，正确标注但导致不可执行）。"
+        "issue_type": "invalid_deadline",
+        "description": "deadline='陈总指示尽早启动'含义等效于'尽快'，为无效模糊deadline"
       },
       {
-        "topic_id": "T5",
+        "topic_id": "T7",
         "item_index": 0,
         "issue_type": "missing_deadline",
-        "description": "安全整改任务无截止时间——原文'尽早启动'无具体日期，标注'待补充'正确。"
+        "description": "deadline='待补充'，案例模板准备任务无执行时间锚"
       }
     ],
-    "explanation": "6个行动项中：T4 AI2（王芳/案例模板）owner明确但deadline待补充，T4 AI1（法务把关）owner为角色名正确标为待补充。T1和T5 AI2的deadline问题已计入factual_accuracy。所有owner除'法务'外均为具体人名。"
+    "explanation": "5个action_items中3个可执行（T2/A0下周、T8/A0会后、T8/A1周五前），T6/A0 deadline模糊（尽早启动≈尽快），T7/A0 deadline=待补充。≥1个无效deadline触发actionability≤3。"
   },
   "low_score_details": [
     {
-      "dimension": "factual_accuracy",
+      "dimension": "actionability",
       "severity": "P2",
-      "topic_id": "T1",
+      "topic_id": "T6",
       "item_type": "action_item",
       "item_index": 0,
       "field": "deadline",
-      "issue": "2处deadline丢失（'下周'/'周五前'），与S001/S002/S004/S005模式一致",
-      "evidence": "T1原文'我下周再去拜访一次'和T5原文'周五给我'——均为明确相对时间。模型对非绝对日期系统性保守，将'有明确时间→保留'曲解为'非绝对日期→待补充'。"
+      "issue": "deadline='陈总指示尽早启动'为模糊deadline，等效于'尽快'，不可据此安排执行计划",
+      "evidence": "原文：'整改清单执行｜吴敏｜陈总指示尽早启动' ——'尽早启动'为非具体时间锚"
+    },
+    {
+      "dimension": "actionability",
+      "severity": "P2",
+      "topic_id": "T7",
+      "item_type": "action_item",
+      "item_index": 0,
+      "field": "deadline",
+      "issue": "deadline='待补充'，案例模板准备任务无时间信息",
+      "evidence": "原文：'案例模板先准备｜王芳' ——无deadline信息"
     }
   ],
   "omitted_topics": [],
-  "summary_comment": "S006为8议题大型项目启动会，内容覆盖完整，关键风险（需求延期/毛利率下降/等保整改）均被捕获。2处deadline丢失延续了跨样本的系统性模式，但严重度低于S004（5处丢失）。亮点：法务角色名正确处理为'待补充'+owner_note，T2工作流/ T3 SAP对接的技术细节准确。",
+  "summary_comment": "纪要质量优秀。Prompt 1 V1.4在星辰计划项目启动会上准确提取了9条决策和5条行动项。actionability受限主要因安全整改任务的'尽早启动'原文模糊以及市场配合任务无deadline——均为原文信息约束。T1空壳议题处理合理（忠实反映原文信息型议题特征）。",
   "error_attribution": {
-    "likely_source": "model",
-    "confidence": 0.85,
-    "reason": "2处deadline丢失属于Prompt 1规则执行偏差——跨6个样本已形成清晰模式（S001-S006共13处deadline丢失），可以判定为系统性缺陷而非随机错误。不属于评测规则模糊。"
+    "likely_source": "ambiguous",
+    "confidence": 0.7,
+    "reason": "2处actionability扣分均源自原文deadline信息不足（'尽早启动'模糊词、无deadline），非模型提取错误。FA满分证明模型忠实度。T1空壳议题是否需要特殊处理（不计入total_topics或豁免空壳判定）可考虑rubric补充。"
   }
 }

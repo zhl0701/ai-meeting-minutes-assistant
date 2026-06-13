@@ -1,72 +1,66 @@
 {
+  "sample_id": "S005",
+  "eval_date": "2026-06-13",
+  "prompt_2_version": "V1.5",
+  "extraction_mode": "decision_driven",
   "topic_coverage": {
     "score": 5,
     "verified_topics": 7,
     "total_topics": 7,
-    "explanation": "7个原文业务topic均被覆盖。generated将reference的T1（拆分策略）拆为T1（范围确定）和T7（优先级+登录态），将reference的T5（前端改造）内容合并入T2（Gateway选型），内容完整无遗漏。每个topic均有decisions/action_items/risks实质性内容。"
+    "explanation": "原文7个技术议题（拆分策略、Gateway选型、数据层拆分、服务间安全、前端改造、熔断降级、部署监控）均被覆盖，每个topic下至少有decision或action_item或risk。'遗留待确认'2项已归入T1风险及T1 action_item。无遗漏。"
   },
   "factual_accuracy": {
-    "score": 4,
-    "verified_count": 15,
-    "total_count": 16,
+    "score": 5,
+    "verified_count": 14,
+    "total_count": 14,
     "error_categories": {
       "factual_error": [],
-      "field_error": [
-        {
-          "topic_id": "T7",
-          "item_type": "action_item",
-          "item_index": 1,
-          "field": "deadline",
-          "expected": "周四前",
-          "actual": "待补充",
-          "description": "原文赵强明确说'周四再review一次'，reference标注为'周四前'。模型未保留此时间承诺。"
-        }
-      ]
+      "field_error": []
     },
-    "explanation": "16条已提取条目中15条完全正确。1个field_error：钱峰修改方案的deadline丢失（原文'周四再review'）。所有技术决策内容准确（Gateway选型/Sentinel/mTLS/Schema隔离/K8s方案），无幻觉。owner字段全部为具体人名，无角色名误用。"
+    "explanation": "全部14个条目（10条decision + 1条action_item + 3条risk）每个字段均与原文一致。所有技术选型决策内容准确，owner均为具体人名，无角色名违规。T7/A0的deadline='待补充'忠实反映原文无deadline信息。"
   },
   "consistency": {
     "score": 5,
     "conflicts": [],
-    "explanation": "跨topic无矛盾。T1拆分范围与T7优先级排序一致；T3数据层Schema隔离方案与T6部署的K8s独立部署一致；T4安全方案(mTLS)与T2 Gateway选型兼容。无预算/时间/人员/状态冲突。"
+    "explanation": "7个技术议题间架构决策一致——T2 Gateway选型与T5前端走Gateway衔接，T4 mTLS与T2 Gateway互补，T1拆分策略与T3数据层方案对齐。无跨topic技术矛盾。"
   },
   "structural_integrity": {
     "score": 5,
     "issues": [],
     "ceiling_applied": null,
-    "explanation": "JSON结构完整，必填字段齐全，topic_id无重复，enum值合规。topic_name长度合理。"
+    "explanation": "结构完整，topic_id T1-T7无重复，所有必填字段齐全，quote与content对应准确。"
   },
   "actionability": {
-    "score": 3,
-    "total_action_items": 4,
-    "actionable_count": 1,
+    "score": 2,
+    "total_action_items": 1,
+    "actionable_count": 0,
     "issues": [
       {
-        "topic_id": "T6",
+        "topic_id": "T1",
         "item_index": 0,
         "issue_type": "missing_deadline",
-        "description": "CI/CD流水线改造无截止时间——原文周伟仅汇报方案未承诺具体时间，标注'待补充'正确但任务缺乏时间闭环。"
+        "description": "唯一action_item（部署模板及流水线改造）deadline='待补充'，owner='周伟'具体但无时间锚，不满足可执行性"
       }
     ],
-    "explanation": "4个行动项：T7 AI2的deadline问题已计入factual_accuracy（应为'周四前'）。其余3个行动项原文确实未明确deadline（自动续期/CI/CD改造/前端评估），标注'待补充'正确。所有owner均为具体人名，仅T6 AI1缺失deadline影响可执行性。T7 AI2 deadline若修正为'周四前'则完全可执行。"
+    "explanation": "仅1个action_item（T7/A0），owner='周伟'明确但deadline='待补充'。≥50%（即100%）action_items的deadline为'待补充'，触发actionability≤2。任务描述本身具体可执行，非系统性失败，故取2而非1。"
   },
   "low_score_details": [
     {
-      "dimension": "factual_accuracy",
+      "dimension": "actionability",
       "severity": "P2",
       "topic_id": "T7",
       "item_type": "action_item",
-      "item_index": 1,
+      "item_index": 0,
       "field": "deadline",
-      "issue": "钱峰修改方案的deadline应保留'周四前'而非'待补充'",
-      "evidence": "原文：'赵强：钱峰你把方案按今天讨论的改一下，周四再review一次。'和reference: '方案按讨论修改，周四再review ｜ 钱峰 ｜ 周四前'。'周四前'为明确相对时间，应保留。"
+      "issue": "deadline='待补充'——原文未提供部署模板改造的时间信息",
+      "evidence": "原文：'部署模板及流水线改造｜周伟' ——无deadline信息"
     }
   ],
   "omitted_topics": [],
-  "summary_comment": "S005为7议题纯技术评审会，整体质量优秀——16条条目中仅1处deadline丢失。技术决策内容准确（Gateway选型/Sentinel/mTLS/Schema隔离/K8s），所有技术选型均有原文支撑。跨S001-S005的模式：S005的deadline丢失率（1/4=25%）明显低于S001-S004（2/4, 1/2, -, 5/6），可能因为技术评审会的时间约束更明确。",
+  "summary_comment": "技术评审会纪要质量优秀，10条技术决策均准确提取，架构方案完整。唯一不足是部署类action_item缺少deadline——这是原文信息缺失，非模型提取问题。全样本仅1个action_item，deadline缺失的绝对影响有限但相对占比高（100%），导致actionability评分偏低。建议Promp 1考虑对'部署/运维类'任务添加默认deadline推断提示。",
   "error_attribution": {
-    "likely_source": "model",
-    "confidence": 0.85,
-    "reason": "唯一field_error是deadline丢失——Prompt 1合规性问题，模式与S001/S002/S004一致但S005频率显著降低。无歧义。"
+    "likely_source": "ambiguous",
+    "confidence": 0.65,
+    "reason": "actionability低分反映原文在部署类任务上缺乏deadline信息（1个action_item即100%缺失）。此为原文信息约束，非模型提取错误。但全样本仅1个action_item也提示：此会议为评审决策型，本就不以action_item产出为主——actionability维度的敏感度在低action_item样本上偏高，可能需rubric调整。"
   }
 }

@@ -1,44 +1,48 @@
 {
+  "sample_id": "S003",
+  "eval_date": "2026-06-13",
+  "prompt_2_version": "V1.5",
+  "extraction_mode": "decision_driven",
   "topic_coverage": {
-    "score": 4,
+    "score": 5,
     "verified_topics": 3,
     "total_topics": 3,
-    "explanation": "【Mode B标准评测】原文3个业务topic（活动数据复盘、落地页问题、活动规则文案）的讨论内容均在generated的discussion_points中得到反映。但generated仅拆分为2个topic，将'活动规则文案'并入T1的discussion_points中，虽内容未丢失但topic粒度偏粗。每个topic的discussion_points ≥ 3条，关键引述覆盖了核心数据点。"
+    "explanation": "原文3个业务topic（活动数据复盘、落地页问题分析、活动规则文案）均被覆盖，每个topic下均有decision。原文无行动项——这属于'纯决策型'会议的正常特征，非遗漏。'遗留待确认'中的'618前会议具体时间'属于原文信息缺失，非topic遗漏。"
   },
   "factual_accuracy": {
     "score": 5,
-    "verified_count": 13,
-    "total_count": 13,
+    "verified_count": 3,
+    "total_count": 3,
     "error_categories": {
       "factual_error": [],
       "field_error": []
     },
-    "explanation": "【Mode B标准】7条discussion_points + 6条key_quotes均与原文一致。拉新3200人、转化率12%、跳出率65%等关键数字准确。key_quotes引用措辞与原文匹配（允许口语→书面压缩）。无编造内容，无事实错误。"
+    "explanation": "全部3条decision每个字段均与原文一致。所有decision的content、confidence、quote均准确。原文无action_item和risk，故无对应条目需检查。extraction_mode='decision_driven'判断正确（此前版本曾误判为discussion_driven，现版本已修正）。"
   },
   "consistency": {
     "score": 5,
     "conflicts": [],
-    "explanation": "【Mode B自动满分】本次为讨论/信息型会议（模型判定），无跨议题结论可检测一致性。"
+    "explanation": "3个topic各自独立（数据复盘、落地页分析、规则文案），无跨topic预算/时间/人员/状态矛盾。"
   },
   "structural_integrity": {
     "score": 5,
     "issues": [],
     "ceiling_applied": null,
-    "explanation": "【Mode B标准】decisions/action_items/risks均为空数组（Mode B预期行为）。各topic的discussion_points ≥ 2条，key_quotes格式合规。JSON结构完整。"
+    "explanation": "结构完整，所有必填字段齐全，topic_id无重复，空数组正确使用[]。quote与content对应准确。"
   },
   "actionability": {
     "score": 5,
     "total_action_items": 0,
     "actionable_count": 0,
     "issues": [],
-    "explanation": "【Mode B自动满分】本次为讨论/信息型会议（模型判定），不适用行动项评估。"
+    "explanation": "无action items。此会议为纯决策型——3个决策均为方向性决定（'618前开会'、'做A/B测试'、'法务先审'），未产生具体可执行的任务分配。不能因无行动项而扣分。"
   },
   "low_score_details": [],
   "omitted_topics": [],
-  "summary_comment": "【关键发现：模式误判】模型将S003判定为discussion_driven（Mode B），但原文含3条明确决策（618前开会、A/B测试、法务审核）和明确决策人（吴芳），expected_mode为decision_driven。在Mode B标准下内容质量高（discussion_points准确、key_quotes精准），但结构化决策/行动项字段全空——所有决策被'降级'为讨论要点，丢失了confidence/quote字段等结构化信息。模式判定准确率问题需单独统计。",
+  "summary_comment": "纪要质量优秀。Prompt 1 V1.4正确识别extraction_mode为decision_driven（此前版本误判为discussion_driven已修正），3个决策准确提取。纯决策型会议无行动项属正常，不影响评分。",
   "error_attribution": {
     "likely_source": "model",
-    "confidence": 0.90,
-    "reason": "模式误判是明确的model错误——meeting_text中'吴芳 ｜ 置信度：高'出现3次，'下次活动前针对首屏内容做A/B测试'等为明确决策指引，但模型mode_basis称'全文无明确决策关键词，无具体人名+动作+时间的任务分配'与原文事实不符。人工判断无歧义。评测按模型实际输出Mode B标准执行，各维度得分反映'若真为Mode B场景则内容质量良好'，但模式误判本身构成独立缺陷（P1级——导致所有决策丢失结构化字段）。"
+    "confidence": 0.9,
+    "reason": "无任何错误——extraction_mode已修正为decision_driven，所有决策准确提取。全满分反映Prompt 1 V1.4在此样本上表现完美。"
   }
 }

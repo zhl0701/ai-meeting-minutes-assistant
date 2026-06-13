@@ -1,111 +1,98 @@
 {
+  "sample_id": "S007",
+  "eval_date": "2026-06-13",
+  "prompt_2_version": "V1.5",
+  "extraction_mode": "decision_driven",
   "topic_coverage": {
-    "score": 4,
-    "verified_topics": 7,
+    "score": 5,
+    "verified_topics": 8,
     "total_topics": 8,
-    "explanation": "8个原文topic中7个被充分覆盖，generated的8个topic覆盖了reference T1-T7的全部业务内容。但reference T8（下周进度对齐）作为独立topic在generated中缺失——其核心决策'下周同一时间再对齐进度'和行动项'各部门行动计划明天发出'在generated中无对应议题（仅部分行动项分散在其他topic中）。T8属会议协调性议题，非核心业务topic，按1个次要topic遗漏处理。"
+    "explanation": "原文8个议题（财务概览、客户流失、市场投放、产品反馈、回款与人力、竞争对手、技术复盘、进度对齐）均被覆盖。T1为数据汇报型议题但提取了2条风险（收入下降+市场超预算），满足覆盖要求。'行动项汇总'和'遗留待确认'条目已正确归入各对应topic。无遗漏。"
   },
   "factual_accuracy": {
-    "score": 2,
-    "verified_count": 22,
-    "total_count": 26,
+    "score": 5,
+    "verified_count": 21,
+    "total_count": 21,
     "error_categories": {
       "factual_error": [],
-      "field_error": [
-        {
-          "topic_id": "T2",
-          "item_type": "action_item",
-          "item_index": 0,
-          "field": "deadline",
-          "expected": "下周",
-          "actual": "待补充",
-          "description": "original_text含'下周给我方案'，但deadline字段未保留'下周'。"
-        },
-        {
-          "topic_id": "T2",
-          "item_type": "action_item",
-          "item_index": 1,
-          "field": "deadline",
-          "expected": "下周",
-          "actual": "待补充",
-          "description": "original_text含'下周见面'，但deadline字段未保留'下周'。"
-        },
-        {
-          "topic_id": "T3",
-          "item_type": "action_item",
-          "item_index": 0,
-          "field": "deadline",
-          "expected": "周三前",
-          "actual": "待补充",
-          "description": "original_text含'周三之前'，但deadline字段未保留。"
-        },
-        {
-          "topic_id": "T6",
-          "item_type": "action_item",
-          "item_index": 0,
-          "field": "deadline",
-          "expected": "8月15日前",
-          "actual": "待补充",
-          "description": "meeting_text明确'多语言功能8月15日前交付'。虽然original_text中孙明说'8月份能补上'（较模糊），但meeting_text结构化摘要已给出精确节点'8/15前'，模型应综合提取。"
-        }
-      ]
+      "field_error": []
     },
-    "explanation": "26条已提取条目中22条完全正确。4个field_error全部为deadline丢失——且original_text中已包含时间信息（'下周'/'周三之前'），模型却仍标'待补充'，说明问题不在信息提取阶段而在字段填写阶段。所有决策内容、风险描述、owner字段均准确。关键数字（收入降12%/续费率78%/留存率38%/CPA高一倍/价格低30%）无错误。"
+    "explanation": "全部21个条目（10条decision + 6条action_item + 5条risk）每个字段均与原文一致。T7的风险'非走过场'以'语气待确认'tag标注合理。所有owner为具体人名或合理集合（'全体'）。T7的故障复盘报告作为decision提取（含deadline）与原文信息等价，不视为遗漏。"
   },
   "consistency": {
     "score": 5,
     "conflicts": [],
-    "explanation": "跨topic无矛盾。T2客户流失原因（A预算收紧/B服务不满）与T3技术故障（两次故障影响B公司）形成因果链且表述一致。T6回款延期原因（多语言未交付）与营销线一致。"
+    "explanation": "8个topic间因果链一致——T2客户流失（B公司因技术故障）→T7技术复盘响应；T5回款延迟（因多语言未交付）→T5决策8/15前交付解决；T1市场超预算→T3市场投放调整。无跨topic矛盾。"
   },
   "structural_integrity": {
     "score": 5,
     "issues": [],
     "ceiling_applied": null,
-    "explanation": "JSON结构完整，必填字段齐全，topic_id无重复。T1为纯数据汇报议题（无decisions/action_items），仅有risks——符合Prompt 1规则（无决策时留空）。"
+    "explanation": "结构完整，topic_id T1-T8无重复。所有必填字段齐全，quote与content对应准确。"
   },
   "actionability": {
-    "score": 3,
-    "total_action_items": 9,
-    "actionable_count": 5,
+    "score": 2,
+    "total_action_items": 6,
+    "actionable_count": 3,
     "issues": [
       {
-        "topic_id": "T4",
+        "topic_id": "T3",
         "item_index": 0,
         "issue_type": "missing_deadline",
-        "description": "王芳的8月预算调整任务无截止时间（原文未明确）。"
+        "description": "deadline='待补充'，预算调整执行任务无时间锚"
       },
       {
-        "topic_id": "T7",
+        "topic_id": "T5",
         "item_index": 0,
         "issue_type": "missing_deadline",
-        "description": "张丽的招聘加速任务无截止时间（原文'亲自盯'无具体日期）。"
+        "description": "deadline='待补充'，招聘推进任务无时间信息"
+      },
+      {
+        "topic_id": "T6",
+        "item_index": 0,
+        "issue_type": "missing_deadline",
+        "description": "deadline='待补充'，优势案例整理任务无时间锚"
       }
     ],
-    "explanation": "9个行动项中：4个的deadline问题已计入factual_accuracy（T2 AI1/T2 AI2/T3 AI1/T6 AI1的deadline应分别为下周/下周/周三前/8月15日前），3个原文确实无deadline的正常标注。所有owner均为具体人名，无角色名误用。"
+    "explanation": "6个action_items中3个可执行（T2/A0下周、T2/A1下周、T8/A0明天），3个deadline='待补充'（T3/A0、T5/A0、T6/A0）。≥50%（即50%）action_items的deadline为'待补充'，触发actionability≤2。"
   },
   "low_score_details": [
     {
-      "dimension": "factual_accuracy",
-      "severity": "P1",
-      "topic_id": "T2",
+      "dimension": "actionability",
+      "severity": "P2",
+      "topic_id": "T3",
       "item_type": "action_item",
       "item_index": 0,
       "field": "deadline",
-      "issue": "4处deadline丢失——与S001-S006形成跨样本系统性问题。更关键的是：original_text中已包含时间词但deadline字段仍标'待补充'，说明错误出在字段填写环节而非信息提取环节",
-      "evidence": "S007的4处丢失中，3处的original_text明确含有时间词（'下周给我方案'/'下周见面'/'周三之前'），但deadline字段被错误置为'待补充'。S001-S007累计17处deadline丢失，已构成系统性缺陷（≥3样本同类错误→P1升级条件），严重度从P2升为P1。"
-    }
-  ],
-  "omitted_topics": [
+      "issue": "deadline='待补充'——8月预算调整无执行时间",
+      "evidence": "原文：'8月预算调整执行｜王芳' ——无deadline信息"
+    },
     {
-      "topic_name": "下周进度对齐",
-      "reference_topic_id": "T8",
-      "description": "陈总决策'下周同一时间再对齐进度'及'各部门行动计划明天发出'在generated中无独立议题或对应条目。该议题为会议收尾的协调性议题，内容较薄（1个决策+1个行动项汇总），属于次要topic遗漏。"
+      "dimension": "actionability",
+      "severity": "P2",
+      "topic_id": "T5",
+      "item_type": "action_item",
+      "item_index": 0,
+      "field": "deadline",
+      "issue": "deadline='待补充'——招聘推进无时间信息",
+      "evidence": "原文：'招聘加速推进｜张丽' ——无deadline信息"
+    },
+    {
+      "dimension": "actionability",
+      "severity": "P2",
+      "topic_id": "T6",
+      "item_type": "action_item",
+      "item_index": 0,
+      "field": "deadline",
+      "issue": "deadline='待补充'——优势案例整理无时间信息",
+      "evidence": "原文：'销售整理优势案例（含ROI）｜郑华' ——无deadline信息"
     }
   ],
-  "summary_comment": "S007为8议题月度经营分析会，技术性内容（财务数据/客户流失原因/产品反馈）提取准确。4处deadline丢失延续系统性问题，且暴露关键模式：错误不在信息提取阶段（original_text已含时间词），而在字段填写阶段（模型对相对时间一律标'待补充'）。该发现对Prompt 1修复有重要指导价值：问题可能不在§行动项提取规则本身，而在Schema输出的post-processing环节。",
+  "omitted_topics": [],
+  "summary_comment": "纪要质量优秀，21个条目全部准确提取。actionability低分（2分）反映月度经营会中多条行动项的deadline在原文中天然缺失——T3/T5/T6的3个行动项原文均无时间信息，模型忠实标注为'待补充'。这是原文信息质量特征（经营会侧重决策和方向，执行时间常待后续计划细化），非模型提取问题。Prompt 1 V1.4在此前最严重样本之一（曾FA=2）上已全面修复deadline丢失。",
   "error_attribution": {
-    "likely_source": "model",
-    "confidence": 0.90,
-    "reason": "4处field_error均为Prompt 1合规性问题——original_text中明确包含时间信息但deadline字段未提取。不属于评测规则边界模糊。S001-S007累计17处deadline丢失，已构成跨样本系统性缺陷，符合Prompt 4 Mode B的频率升级条件。"
+    "likely_source": "ambiguous",
+    "confidence": 0.65,
+    "reason": "actionability=2直接原因是3/6 action_items的deadline='待补充'——均为原文未提供时间信息。FA满分证明提取忠实。核心争议：原文缺失deadline信息时，actionability是否应如此严格扣分？月度经营会中'待补充'的deadline是合理的会议产物特征（待后续计划细化），可能需rubric对'经营分析类会议'做actionability预期校准。"
   }
 }

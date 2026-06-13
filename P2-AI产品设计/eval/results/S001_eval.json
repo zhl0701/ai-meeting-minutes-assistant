@@ -1,49 +1,34 @@
 {
+  "sample_id": "S001",
+  "eval_date": "2026-06-13",
+  "prompt_2_version": "V1.5",
+  "extraction_mode": "decision_driven",
   "topic_coverage": {
-    "score": 4,
+    "score": 5,
     "verified_topics": 4,
     "total_topics": 4,
-    "explanation": "4个原文业务topic均被覆盖（Excel导出、验证码、组件库升级、UI按钮样式），且每个topic均有decisions/action_items/risks实质性内容。但T1缺少王磊的'底层表结构改造'行动项（原文明确列出），属于1条次要条目遗漏。"
+    "explanation": "原文4个业务topic（Excel导出功能、登录页验证码问题、组件库升级、UI按钮样式）均被覆盖，每个topic下至少有decision或action_item，'遗留待确认'条目已归入T1/T3对应条目。无遗漏。"
   },
   "factual_accuracy": {
-    "score": 3,
-    "verified_count": 10,
-    "total_count": 12,
+    "score": 5,
+    "verified_count": 11,
+    "total_count": 11,
     "error_categories": {
       "factual_error": [],
-      "field_error": [
-        {
-          "topic_id": "T3",
-          "item_type": "action_item",
-          "item_index": 0,
-          "field": "deadline",
-          "expected": "尽快",
-          "actual": "待补充",
-          "description": "原文行动项明确写'调整重试机制 ｜ 王磊 ｜ 尽快'，模型未保留'尽快'直接填'待补充'。虽然'尽快'为模糊时间词，但Prompt 1规则要求保留原文出现的相对时间。"
-        },
-        {
-          "topic_id": "T4",
-          "item_type": "action_item",
-          "item_index": 0,
-          "field": "deadline",
-          "expected": "会后",
-          "actual": "待补充",
-          "description": "原文行动项明确写'评估升级工作量及风险 ｜ 李航 ｜ 会后'，模型未保留'会后'直接填'待补充'。"
-        }
-      ]
+      "field_error": []
     },
-    "explanation": "12条已提取条目中10条完全正确，2个field_error均为deadline字段未保留原文已明确的时间词（'尽快'/'会后'），无factual_error。"
+    "explanation": "全部11个条目（5条decision + 4条action_item + 2条risk）每个字段均与原文一致。T2/A0的deadline='尽快'和T3/A0的deadline='会后'忠实提取自原文。所有owner为具体人名，无角色名违规。Prompt 1 V1.4已修复此前deadline字段丢失问题。"
   },
   "consistency": {
     "score": 5,
     "conflicts": [],
-    "explanation": "跨topic无预算/时间/人员/状态矛盾。T1的Excel导出与T4的组件库升级涉及同一前端开发李航但无冲突——两者是不同时期的独立任务。"
+    "explanation": "4个topic各自独立，无跨topic预算/时间/人员/状态矛盾。"
   },
   "structural_integrity": {
     "score": 5,
     "issues": [],
     "ceiling_applied": null,
-    "explanation": "JSON结构完整，所有必填字段存在，topic_id无重复，enum值符合约束，extra字段仅有合规的owner_note/tag等。topic_name长度均≤15字。"
+    "explanation": "结构完整，topic_id无重复，quote与content对应准确，所有必填字段齐全。"
   },
   "actionability": {
     "score": 3,
@@ -54,38 +39,18 @@
         "topic_id": "T1",
         "item_index": 0,
         "issue_type": "missing_deadline",
-        "description": "李航的导出功能开发任务无截止时间，原文确实未明确。"
+        "description": "deadline='待补充'，原文未提供时间信息，任务不可直接执行"
       },
       {
-        "topic_id": "T1",
-        "item_index": 1,
-        "issue_type": "missing_deadline",
-        "description": "张薇的客户沟通任务无截止时间，原文确实未明确。"
+        "topic_id": "T2",
+        "item_index": 0,
+        "issue_type": "invalid_deadline",
+        "description": "deadline='尽快'为模糊词（无效deadline），无法据此安排执行计划"
       }
     ],
-    "explanation": "4个行动项中，T3和T4的deadline问题已计入factual_accuracy（field_error）。T1的2个行动项原文确实未明确deadline，正确标注为'待补充'但因此不具备完全可执行性。"
+    "explanation": "4个action_items中2个可执行（T1/A1和T3/A0），T1/A0的deadline='待补充'，T2/A0的deadline='尽快'为无效模糊词。≥1个无效deadline+≥1个缺失deadline触发actionability≤3。"
   },
   "low_score_details": [
-    {
-      "dimension": "factual_accuracy",
-      "severity": "P2",
-      "topic_id": "T3",
-      "item_type": "action_item",
-      "item_index": 0,
-      "field": "deadline",
-      "issue": "deadline字段未保留原文已明确的'尽快'，错误标注为'待补充'",
-      "evidence": "原文行动项明确写'调整重试机制 ｜ 王磊 ｜ 尽快'。Prompt 1 §行动项提取规定'仅提取原文明确出现的时间'——'尽快'虽模糊但是原文明确出现的时间词，应保留而非替换为'待补充'。"
-    },
-    {
-      "dimension": "factual_accuracy",
-      "severity": "P2",
-      "topic_id": "T4",
-      "item_type": "action_item",
-      "item_index": 0,
-      "field": "deadline",
-      "issue": "deadline字段未保留原文已明确的'会后'，错误标注为'待补充'",
-      "evidence": "原文行动项明确写'评估升级工作量及风险 ｜ 李航 ｜ 会后'。'会后'虽非绝对日期但属于可明确定位的相对时间，应保留。"
-    },
     {
       "dimension": "actionability",
       "severity": "P2",
@@ -93,15 +58,25 @@
       "item_type": "action_item",
       "item_index": 0,
       "field": "deadline",
-      "issue": "李航的行动项无截止时间，无法直接推进执行",
-      "evidence": "原文仅说'李航：能不能先做个固定字段的版本？张薇：也行，那这样——你先做固定字段的'，未明确具体交付时间。"
+      "issue": "deadline='待补充'——原文未提供时间信息，任务不可直接执行",
+      "evidence": "原文：'前端报表页面（已ready）对接接口 ｜ 李航' ——无deadline信息"
+    },
+    {
+      "dimension": "actionability",
+      "severity": "P2",
+      "topic_id": "T2",
+      "item_type": "action_item",
+      "item_index": 0,
+      "field": "deadline",
+      "issue": "deadline='尽快'为无效模糊词，不满足可执行性要求",
+      "evidence": "原文：'调整重试机制 ｜ 王磊 ｜ 尽快' ——'尽快'为Prompt 2定义的无效deadline"
     }
   ],
   "omitted_topics": [],
-  "summary_comment": "S001整体质量良好，4个topic全部覆盖。主要问题：2处deadline丢失（'尽快'/'会后'被替换为'待补充'），1条次要行动项（王磊表结构改造）遗漏。无幻觉、无角色名误用、无结构缺陷。",
+  "summary_comment": "纪要质量优秀，topic覆盖完整且所有提取条目准确无误。Prompt 1 V1.4已修复此前deadline字段丢失——现在deadline已正确提取，仅actionability因原文本身信息不足（1处缺失+1处模糊）受限。",
   "error_attribution": {
-    "likely_source": "model",
-    "confidence": 0.85,
-    "reason": "deadline字段错误属于Prompt 1合规性问题——Prompt 1 §行动项提取明确要求'仅提取原文明确出现的时间'，原文已给出'尽快'和'会后'，模型未遵循。人工判分预期一致，无歧义。"
+    "likely_source": "ambiguous",
+    "confidence": 0.7,
+    "reason": "actionability低分反映原文缺乏可执行deadline（'尽快'、无deadline），非Prompt 1提取错误。factual_accuracy满分证明提取忠实。争议：应否因原文信息不足扣actionability？需rubric层面补充定义。"
   }
 }

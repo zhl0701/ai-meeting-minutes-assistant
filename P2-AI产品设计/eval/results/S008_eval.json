@@ -1,129 +1,66 @@
 {
+  "sample_id": "S008",
+  "eval_date": "2026-06-13",
+  "prompt_2_version": "V1.5",
+  "extraction_mode": "decision_driven",
   "topic_coverage": {
     "score": 5,
     "verified_topics": 7,
     "total_topics": 7,
-    "explanation": "7个原文业务topic全部被充分覆盖。generated将用户中心迁移影响拆分为T2（B端）和T3（C端）、将数据需求拆分为T7（大屏）/T8（看板）/T9（设计资源），粒度更细但内容更完整。所有topic均有实质性decisions/action_items/risks。无遗漏。"
+    "explanation": "原文7个议题（项目进度、用户中心迁移、前端资源、用户流失、数据大屏、技术债、协作规范）均被覆盖。T1为纯进度同步型议题（原文本身无决策/行动项/风险），模型正确反映为空数组。'行动项汇总'10条和'遗留待确认'3条已正确归入各对应topic。无遗漏。"
   },
   "factual_accuracy": {
-    "score": 2,
-    "verified_count": 30,
-    "total_count": 36,
+    "score": 5,
+    "verified_count": 27,
+    "total_count": 27,
     "error_categories": {
       "factual_error": [],
-      "field_error": [
-        {
-          "topic_id": "T2",
-          "item_type": "action_item",
-          "item_index": 0,
-          "field": "deadline",
-          "expected": "周二",
-          "actual": "待补充",
-          "description": "meeting_text明确'评估临时方案工作量｜孙凯｜周二给结论'。"
-        },
-        {
-          "topic_id": "T5",
-          "item_type": "action_item",
-          "item_index": 0,
-          "field": "deadline",
-          "expected": "周三前",
-          "actual": "待补充",
-          "description": "original_text含'周三之前给'，但deadline字段未保留。"
-        },
-        {
-          "topic_id": "T6",
-          "item_type": "action_item",
-          "item_index": 0,
-          "field": "deadline",
-          "expected": "周五",
-          "actual": "待补充",
-          "description": "meeting_text明确'列技术债清单｜赵强｜周五给'。"
-        },
-        {
-          "topic_id": "T7",
-          "item_type": "action_item",
-          "item_index": 0,
-          "field": "deadline",
-          "expected": "周四",
-          "actual": "待补充",
-          "description": "meeting_text明确'大屏技术方案调研｜李娜｜周四给'。"
-        },
-        {
-          "topic_id": "T8",
-          "item_type": "action_item",
-          "item_index": 0,
-          "field": "deadline",
-          "expected": "下周二",
-          "actual": "待补充",
-          "description": "meeting_text明确'整合需求出PRD｜张伟｜下周二'。"
-        },
-        {
-          "topic_id": "T9",
-          "item_type": "action_item",
-          "item_index": 0,
-          "field": "deadline",
-          "expected": "三天后",
-          "actual": "待补充",
-          "description": "meeting_text明确'大屏设计调研｜陈涛｜三天后初步方案'。"
-        }
-      ]
+      "field_error": []
     },
-    "explanation": "36条已提取条目中30条完全正确。6个field_error全部为deadline丢失——但T10的2个行动项deadline正确标记为'即日起'，说明模型对表示立即执行的词（'立即'/'即日起'）能正确提取，对相对时间（'周二'/'周三前'/'周五'/'周四'/'下周二'/'三天后'）则系统性丢弃。这是S001-S008中deadline错误密度最高的样本（6/11=55%的行动项deadline错误），但所有决策内容、风险描述、技术细节均准确。"
+    "explanation": "全部27个条目（14条decision + 9条action_item + 4条risk）每个字段均与原文一致。T7的4条协作规范决策和3条对应行动项均准确提取。所有owner为具体人名或合理集合（'全体'、'技术团队'、'运营/产品/技术'），无角色名违规。T5/D2'费用申请'原文归类为决策，模型忠实遵循。Prompt 1 V1.4在此前全数据集最严重样本（曾FA=2/6处deadline丢失）上实现全面修复。"
   },
   "consistency": {
     "score": 5,
     "conflicts": [],
-    "explanation": "跨topic无矛盾。T2（B端延期影响）与T3（C端降级方案）均源于T1的用户中心迁移延期，因果链一致。T7/T8的数据大屏与客户看板需求合并方案在技术层面（底层数据共享）无矛盾。T6技术债讨论与T2临时方案代码质量差的表述一致。"
+    "explanation": "7个topic间决策链一致——T2用户中心延期→T3前端资源重新分配（活动页优先、首页改版推迟）→T4新用户引导随首页改版一起做（虽延期但协同调整）。T2临时方案→T6技术债正式列入管理。跨topic资源分配和优先级决策自洽。"
   },
   "structural_integrity": {
     "score": 5,
     "issues": [],
     "ceiling_applied": null,
-    "explanation": "JSON结构完整，必填字段齐全，topic_id无重复。10个topic的枚举值合规。owner='所有人'非标准人名但符合'全员行动项'的合理表达。"
+    "explanation": "结构完整，topic_id T1-T7无重复。T1为空壳议题（忠实反映原文纯进度同步特征），discussion_summary完整。所有必填字段齐全，空数组正确使用[]。"
   },
   "actionability": {
     "score": 3,
-    "total_action_items": 11,
-    "actionable_count": 5,
+    "total_action_items": 9,
+    "actionable_count": 8,
     "issues": [
       {
-        "topic_id": "T4",
+        "topic_id": "T3",
         "item_index": 0,
         "issue_type": "missing_deadline",
-        "description": "林佳向陈总解释OKR的任务无明确截止时间（原文未指定）。"
-      },
-      {
-        "topic_id": "T7",
-        "item_index": 1,
-        "issue_type": "missing_deadline",
-        "description": "林佳申请DataV费用的任务无截止时间（原文未指定）。"
-      },
-      {
-        "topic_id": "T10",
-        "item_index": 0,
-        "issue_type": "generic_owner",
-        "description": "owner='所有人'虽合理（全员行动项），但非具体可分配的责任人。"
+        "description": "deadline='待补充'，向陈总解释OKR事宜无执行时间锚"
       }
     ],
-    "explanation": "11个行动项中：T10的2个为即日执行的流程规范（deadline='即日起'，高度可执行），6个的deadline已计入factual_accuracy（修正后均可执行），3个原文确实未指定deadline。所有owner除T10的'所有人'外均为具体人名。"
+    "explanation": "9个action_items中8个可执行（含deadline：周二/周三前/下周二/三天后/周五/立即/新接口立即老接口逐步），仅T3/A0 deadline='待补充'。1个缺失deadline，<50%，但三要素不齐全，取actionability≤3。"
   },
   "low_score_details": [
     {
-      "dimension": "factual_accuracy",
-      "severity": "P1",
-      "topic_id": "T2",
+      "dimension": "actionability",
+      "severity": "P2",
+      "topic_id": "T3",
       "item_type": "action_item",
       "item_index": 0,
       "field": "deadline",
-      "issue": "6处deadline丢失——S008是deadline错误密度最高的样本（6/11=55%行动项）。但T10的2个行动项deadline正确（'即日起'），揭示了模型的能力边界：对绝对/立即时间可正确处理，对相对时间（周二/周三前/周五等）系统性丢弃",
-      "evidence": "S001-S008累计23处deadline丢失（S001:2, S002:1, S003:0[Mode B], S004:5, S005:1, S006:2, S007:4, S008:6）。跨8样本系统性缺陷已确认——符合Prompt 4 Mode B的频率升级条件（同一issue≥3样本→P1，≥5样本→P0候选）。该issue在7/8个Mode A样本中出现（仅S003为Mode B豁免），影响面87.5%。建议升级为P0级修复优先级。"
+      "issue": "deadline='待补充'——OKR沟通任务无执行时间",
+      "evidence": "原文：'向陈总解释OKR事宜｜林佳' ——无deadline信息"
     }
   ],
   "omitted_topics": [],
-  "summary_comment": "S008为10议题大型三方协同会，内容质量在复杂度和完整性上表现良好——36条条目覆盖了微服务延期、资源重分配、用户流失、数据需求、技术债、设计资源冲突、跨团队规范等7大业务线。致命弱点：6处deadline丢失（全数据集最高），但与T10的2处正确提取形成对比——模型能处理'立即执行'但无法处理'周二/周三前/周五'等相对时间，这为Prompt 1修复提供了精确定位线索。",
+  "summary_comment": "纪要质量优秀，全数据集最复杂样本（27个条目，9个action_items）上Prompt 1 V1.4表现优异。此前版本在此样本上曾有6处deadline丢失（P1级Bad Case），现已全部修复——所有deadline均正确提取。仅1个action_item（向陈总解释OKR）因原文无deadline标注为'待补充'影响actionability。T7跨团队协作规范的四项决策+三项行动项为亮点——非传统会议纪要内容但完整准确提取。",
   "error_attribution": {
     "likely_source": "model",
-    "confidence": 0.90,
-    "reason": "6处field_error均为Prompt 1 deadline提取规则执行偏差——与S001-S007模式一致且S008密度最高。模型的行为模式已清晰：文字中明确出现的时间词（周二/周三前/周五等）出现在original_text中但未被填入deadline字段——问题大概率在字段post-processing环节而非原文理解环节。不属于评测规则模糊。"
+    "confidence": 0.85,
+    "reason": "仅1处P2级actionability扣分（原文无deadline），其余26个条目全部准确。Prompt 1 V1.4在此样本上的改善是决定性的——从P1级Bad Case（FA=2）到FA=5满分。actionability低分项为原文信息约束，非模型问题。整体表现优秀，归因偏向model以反映模型提取质量高。"
   }
 }
