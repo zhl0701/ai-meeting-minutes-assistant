@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1440">
+<title>AI 会议纪要助手 — Demo</title>
+<style>
+/* ========== Reset & Base ========== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 14px; line-height: 1.6; color: #1e293b; background: #f1f5f9;
+  width: 1440px; margin: 0 auto; min-height: 100vh;
+}
+h2 { font-size: 20px; font-weight: 700; }
+h3 { font-size: 16px; font-weight: 600; }
+
+/* ========== Top Nav Bar ========== */
+#topbar {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 24px; background: #0f172a; color: #e2e8f0;
+}
+#topbar .logo { font-size: 18px; font-weight: 700; margin-right: 24px; color: #fff; }
+#topbar .state-btn {
+  padding: 8px 20px; border: 1px solid #475569; border-radius: 6px;
+  background: transparent; color: #cbd5e1; cursor: pointer;
+  font-size: 13px; font-weight: 500; transition: all 0.2s;
+}
+#topbar .state-btn:hover { background: #1e293b; color: #f1f5f9; }
+#topbar .state-btn.active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+#topbar .hint { margin-left: auto; font-size: 12px; color: #94a3b8; }
+
+/* ========== State Containers ========== */
+.state { display: none; padding: 24px; }
+.state.active { display: block; }
+
+/* ========== State 1: Normal Output ========== */
+.s1-layout { display: flex; gap: 24px; height: calc(100vh - 140px); }
+.s1-left { width: 40%; display: flex; flex-direction: column; }
+.s1-right { width: 60%; overflow-y: auto; }
+.panel-header {
+  display: flex; align-items: center; gap: 8px; padding: 10px 16px;
+  background: #fff; border-radius: 8px 8px 0 0; border: 1px solid #e2e8f0;
+  font-weight: 600; font-size: 13px; color: #475569;
+}
+.panel-body {
+  background: #fff; border: 1px solid #e2e8f0; border-top: none;
+  border-radius: 0 0 8px 8px; padding: 16px; overflow-y: auto; flex: 1;
+}
+
+/* Meeting Text */
+.meeting-text {
+  font-size: 13px; line-height: 1.8; white-space: pre-wrap;
+  color: #334155; font-family: "PingFang SC", "Microsoft YaHei", monospace;
+}
+.meeting-text .hl-oral {
+  background: #fef08a; padding: 1px 4px; border-radius: 3px;
+  animation: flash-oral 1.5s ease-in-out 1;
+}
+@keyframes flash-oral {
+  0% { background: #fef08a; }
+  50% { background: #fde047; box-shadow: 0 0 8px rgba(253,224,71,0.6); }
+  100% { background: #fef08a; }
+}
+
+/* Generated Output */
+.gen-block { margin-bottom: 24px; }
+.gen-meta { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-bottom: 16px; font-size: 13px; }
+.gen-meta .kv { display: flex; gap: 4px; }
+.gen-meta .key { color: #94a3b8; }
+.gen-meta .val { color: #1e293b; font-weight: 500; }
+.gen-meta .val.missing { color: #f59e0b; font-style: italic; }
+.gen-summary { padding: 12px 16px; background: #f8fafc; border-left: 3px solid #3b82f6; border-radius: 4px; margin-bottom: 16px; font-size: 13px; color: #475569; }
+
+.gen-topic { margin-bottom: 20px; padding: 16px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; }
+.gen-topic .topic-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.gen-topic .topic-id { font-size: 11px; color: #64748b; font-weight: 600; }
+.gen-topic .topic-name { font-size: 15px; font-weight: 600; color: #0f172a; }
+.gen-topic .topic-importance {
+  font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 500;
+}
+.imp-core { background: #fee2e2; color: #dc2626; }
+.imp-attention { background: #fef3c7; color: #d97706; }
+.imp-normal { background: #e2e8f0; color: #64748b; }
+.topic-summary { font-size: 13px; color: #475569; margin-bottom: 12px; line-height: 1.7; }
+
+.gen-decisions, .gen-actions, .gen-risks { margin-bottom: 10px; }
+.gen-label { font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+.gen-decision { padding: 10px 12px; margin-bottom: 6px; background: #f0fdf4; border-left: 3px solid #22c55e; border-radius: 4px; }
+.gen-decision .dc-content { font-size: 13px; color: #1e293b; font-weight: 500; }
+.gen-decision .dc-meta { font-size: 11px; color: #64748b; margin-top: 4px; display: flex; gap: 12px; }
+.gen-decision .dc-quote { font-size: 11px; color: #94a3b8; margin-top: 4px; font-style: italic; }
+.gen-decision .dc-quote::before { content: "「"; }
+.gen-decision .dc-quote::after { content: "」"; }
+
+.gen-action { padding: 10px 12px; margin-bottom: 6px; background: #eff6ff; border-left: 3px solid #3b82f6; border-radius: 4px; }
+.gen-action .ac-task { font-size: 13px; color: #1e293b; font-weight: 500; }
+.gen-action .ac-meta { font-size: 12px; color: #475569; margin-top: 4px; display: flex; gap: 16px; flex-wrap: wrap; }
+.gen-action .ac-deadline { font-weight: 600; }
+.gen-action .ac-deadline.is-missing { color: #94a3b8; }
+.gen-action .ac-deadline.is-ok { color: #16a34a; }
+.gen-action .ac-deadline.is-vague { color: #d97706; }
+.gen-action .ac-deadline.editable { cursor: text; border-bottom: 1px dashed #94a3b8; padding: 0 2px; }
+.gen-action .ac-deadline.editable:focus { outline: 2px solid #3b82f6; border-radius: 2px; background: #fff; }
+
+.gen-risk { padding: 8px 12px; margin-bottom: 4px; background: #fff7ed; border-left: 3px solid #f97316; border-radius: 4px; font-size: 12px; color: #9a3412; }
+
+/* Eval Score Panel */
+.eval-toggle-btn {
+  display: inline-block; padding: 8px 16px; margin-top: 12px;
+  background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;
+  cursor: pointer; font-size: 13px; font-weight: 500; color: #475569;
+}
+.eval-panel { margin-top: 12px; display: none; }
+.eval-panel.show { display: block; }
+.eval-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+.eval-dim {
+  flex: 1; min-width: 60px; text-align: center;
+  padding: 12px 8px; background: #f8fafc; border-radius: 8px;
+  border: 2px solid #e2e8f0;
+}
+.eval-dim .dim-label { font-size: 10px; color: #64748b; font-weight: 600; margin-bottom: 4px; }
+.eval-dim .dim-score { font-size: 28px; font-weight: 700; }
+.eval-dim.score-5 { border-color: #22c55e; }
+.eval-dim.score-5 .dim-score { color: #16a34a; }
+.eval-dim.score-4 { border-color: #86efac; }
+.eval-dim.score-4 .dim-score { color: #22c55e; }
+.eval-dim.score-3 { border-color: #fdba74; }
+.eval-dim.score-3 .dim-score { color: #d97706; }
+.eval-dim.score-2 { border-color: #fca5a5; }
+.eval-dim.score-2 .dim-score { color: #dc2626; }
+.eval-detail { font-size: 12px; color: #64748b; margin-top: 8px; line-height: 1.6; }
+
+/* ========== State 2: Version Comparison ========== */
+.s2-top { margin-bottom: 16px; }
+.s2-top .panel-body { max-height: 140px; overflow-y: auto; }
+.s2-compare { display: flex; gap: 16px; margin-bottom: 16px; }
+.s2-v13, .s2-v14 { flex: 1; }
+.s2-v13 .panel-body { border-color: #fecaca; }
+.s2-v14 .panel-body { border-color: #bbf7d0; }
+
+/* V1.3 bad markers */
+.bad-deadline {
+  display: inline-block; padding: 2px 8px; border-radius: 4px;
+  background: #fee2e2; color: #dc2626; font-weight: 600;
+  border: 1px solid #fca5a5;
+}
+.bad-quote { text-decoration: line-through; color: #94a3b8; }
+.good-deadline {
+  display: inline-block; padding: 2px 8px; border-radius: 4px;
+  background: #dcfce7; color: #16a34a; font-weight: 600;
+  border: 1px solid #86efac;
+}
+.good-quote { color: #16a34a; }
+
+/* Comparison Table */
+.s2-eval-table { margin-bottom: 16px; }
+.s2-eval-table table {
+  width: 100%; border-collapse: collapse; font-size: 14px;
+}
+.s2-eval-table th {
+  text-align: left; padding: 10px 16px; background: #f8fafc;
+  font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0;
+}
+.s2-eval-table td {
+  padding: 10px 16px; border-bottom: 1px solid #f1f5f9;
+}
+.s2-eval-table .score-bad { color: #dc2626; font-weight: 700; font-size: 24px; }
+.s2-eval-table .score-good { color: #16a34a; font-weight: 700; font-size: 24px; }
+.s2-eval-table .arrow { margin: 0 8px; color: #64748b; font-size: 18px; }
+.s2-eval-table .delta { font-size: 13px; font-weight: 600; padding: 2px 6px; border-radius: 4px; }
+.s2-eval-table .delta.pos { background: #dcfce7; color: #16a34a; }
+
+/* Diagnosis Card */
+.diag-btn {
+  display: inline-block; padding: 8px 16px;
+  background: #1e293b; color: #fff; border: none; border-radius: 6px;
+  cursor: pointer; font-size: 13px; font-weight: 500;
+}
+.diag-card {
+  display: none; position: fixed; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 680px; max-height: 80vh; background: #fff;
+  border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+  z-index: 200; overflow-y: auto; padding: 32px;
+}
+.diag-card.show { display: block; }
+.diag-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+  z-index: 199;
+}
+.diag-overlay.show { display: block; }
+.diag-card .diag-close {
+  position: absolute; top: 16px; right: 16px;
+  width: 32px; height: 32px; border: none; background: #f1f5f9;
+  border-radius: 50%; font-size: 18px; cursor: pointer; display: flex;
+  align-items: center; justify-content: center; color: #64748b;
+}
+.diag-card h2 { margin-bottom: 20px; font-size: 18px; color: #0f172a; }
+.diag-steps { margin-bottom: 20px; }
+.diag-step { padding: 8px 12px; margin-bottom: 4px; border-radius: 6px; display: flex; align-items: center; gap: 12px; font-size: 13px; }
+.diag-step.pass { background: #f0fdf4; color: #16a34a; }
+.diag-step.fail { background: #fef2f2; color: #dc2626; }
+.diag-step.skip { background: #f8fafc; color: #94a3b8; }
+.diag-step .step-num { font-weight: 700; min-width: 60px; }
+.diag-step .step-label { flex: 1; }
+.diag-step .step-status { font-weight: 600; }
+.diag-root-cause { padding: 16px; background: #fef2f2; border-radius: 8px; margin-bottom: 16px; }
+.diag-root-cause h3 { color: #dc2626; margin-bottom: 8px; font-size: 15px; }
+.diag-root-cause p { font-size: 13px; line-height: 1.8; }
+.diag-root-cause .rc-highlight { background: #fee2e2; padding: 2px 4px; border-radius: 3px; font-weight: 600; }
+.diag-root-cause .rc-ambiguity { background: #fef08a; padding: 2px 4px; border-radius: 3px; }
+.diag-fix { padding: 16px; background: #f0fdf4; border-radius: 8px; }
+.diag-fix h3 { color: #16a34a; margin-bottom: 8px; font-size: 15px; }
+.diag-fix p { font-size: 13px; line-height: 1.8; }
+.diag-fix .fix-prose { font-family: "SF Mono", "Cascadia Code", "Consolas", monospace; font-size: 12px; background: #fff; padding: 8px 12px; border-radius: 4px; display: block; margin-top: 8px; white-space: pre-wrap; }
+
+/* ========== State 3: Overview ========== */
+.s3-container { max-width: 960px; margin: 0 auto; }
+.s3-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+.s3-table th { text-align: left; padding: 12px 16px; background: #f8fafc; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; font-size: 13px; }
+.s3-table td { padding: 14px 16px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+.s3-table .metric { font-weight: 600; }
+.s3-table .v13 { color: #64748b; }
+.s3-table .v14 { font-weight: 700; color: #0f172a; }
+.s3-table .improve { color: #16a34a; font-weight: 600; }
+.s3-badcase { margin-bottom: 24px; }
+.s3-badcase h3 { margin-bottom: 12px; }
+.bc-row { display: flex; align-items: center; gap: 12px; padding: 10px 16px; margin-bottom: 6px; border-radius: 8px; font-size: 13px; }
+.bc-row.resolved { background: #f0fdf4; border: 1px solid #bbf7d0; }
+.bc-row.ongoing { background: #fffbeb; border: 1px solid #fde68a; }
+.bc-status { font-weight: 700; font-size: 12px; padding: 2px 8px; border-radius: 10px; }
+.bc-status.done { background: #dcfce7; color: #16a34a; }
+.bc-status.warn { background: #fef3c7; color: #d97706; }
+.s3-footer { font-size: 12px; color: #94a3b8; text-align: center; margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; }
+
+/* ========== Editable Metadata Form ========== */
+.meta-form { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 12px; background: #f8fafc; border-radius: 8px; margin-bottom: 12px; }
+.meta-form label { font-size: 12px; color: #64748b; font-weight: 500; display: flex; align-items: center; gap: 4px; }
+.meta-form input, .meta-form select {
+  padding: 4px 8px; border: 1px solid #e2e8f0; border-radius: 4px;
+  font-size: 12px; font-family: inherit; background: #fff;
+}
+.meta-form input:focus, .meta-form select:focus { outline: 2px solid #3b82f6; border-color: transparent; }
+.meta-form input { width: 100px; }
+.meta-form .field-missing { border-color: #f59e0b; background: #fffbeb; }
+
+/* ========== Misc ========== */
+.empty-state { color: #94a3b8; font-style: italic; text-align: center; padding: 40px; }
+.badge-count { font-size: 11px; color: #64748b; margin-left: 4px; }
+</style>
+</head>
+<body>
+
+<!-- ==================== TOP BAR ==================== -->
+<div id="topbar">
+  <span class="logo">📋 AI 会议纪要助手</span>
+  <button class="state-btn active" data-state="1" onclick="switchState(1)">① 正常输出</button>
+  <button class="state-btn" data-state="2" onclick="switchState(2)">② 版本对比</button>
+  <button class="state-btn" data-state="3" onclick="switchState(3)">③ 评测总览</button>
+  <span class="hint">AI PM Portfolio · 离线演示</span>
+</div>
+
+<!-- ==================== STATE 1: NORMAL OUTPUT (S001) ==================== -->
+<div id="state-1" class="state active">
+<div class="s1-layout">
+  <!-- Left: Meeting Text -->
+  <div class="s1-left">
+    <div class="panel-header">📋 会议文本 · S001 产品周例会</div>
+    <div class="panel-body" id="s1-meeting-text"></div>
+    <!-- Metadata Form -->
+    <div class="meta-form" id="s1-meta-form">
+      <label>标题 <input type="text" id="s1-meta-title"></label>
+      <label>时间 <input type="text" id="s1-meta-datetime"></label>
+      <label>参会人 <input type="text" id="s1-meta-participants" style="width:180px"></label>
+      <label>主持人 <input type="text" id="s1-meta-host" class="field-missing" placeholder="待补充"></label>
+      <label>类型 <select id="s1-meta-type"><option>周会</option><option>评审会</option><option>规划会</option><option>复盘会</option></select></label>
+      <button onclick="regenerateMeta('s1')" style="padding:4px 12px;font-size:12px;cursor:pointer;background:#3b82f6;color:#fff;border:none;border-radius:4px;">应用元信息</button>
+    </div>
+  </div>
+  <!-- Right: Structured Output -->
+  <div class="s1-right" id="s1-output">
+    <div class="panel-header">📄 结构化会议纪要</div>
+    <div class="panel-body" id="s1-generated"></div>
+    <button class="eval-toggle-btn" onclick="toggleEval('s1')">📊 查看质量评分 ▼</button>
+    <div class="eval-panel" id="s1-eval-panel">
+      <div class="eval-grid" id="s1-eval-grid"></div>
+      <div class="eval-detail" id="s1-eval-detail"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ==================== STATE 2: VERSION COMPARISON (S004) ==================== -->
+<div id="state-2" class="state">
+  <!-- Top: Meeting Text -->
+  <div class="s2-top">
+    <div class="panel-header">📋 会议文本 · S004 季度产品规划会 · 2024-01-08 · 2200字 · 7个议题</div>
+    <div class="panel-body" id="s2-meeting-text"></div>
+  </div>
+  <!-- Side-by-side V1.3 vs V1.4 -->
+  <div class="s2-compare">
+    <div class="s2-v13">
+      <div class="panel-header">⬅ V1.3（旧版 Prompt）</div>
+      <div class="panel-body" id="s2-v13-output" style="max-height: 520px; overflow-y: auto;"></div>
+    </div>
+    <div class="s2-v14">
+      <div class="panel-header">➡ V1.4（修复后）</div>
+      <div class="panel-body" id="s2-v14-output" style="max-height: 520px; overflow-y: auto;"></div>
+    </div>
+  </div>
+  <!-- Eval Comparison Table -->
+  <div class="s2-eval-table">
+    <table>
+      <thead><tr><th>评测维度</th><th>V1.3</th><th></th><th>V1.4</th><th>变化</th></tr></thead>
+      <tbody id="s2-eval-body"></tbody>
+    </table>
+  </div>
+  <!-- Diagnosis Card Trigger -->
+  <button class="diag-btn" onclick="toggleDiag()">🔍 查看 Prompt 4 诊断</button>
+</div>
+
+<!-- Diagnosis Card Overlay -->
+<div class="diag-overlay" id="diag-overlay" onclick="toggleDiag()"></div>
+<div class="diag-card" id="diag-card">
+  <button class="diag-close" onclick="toggleDiag()">✕</button>
+  <h2>🔍 Prompt 4 诊断：S004 根因定位</h2>
+  <p style="font-size:12px;color:#64748b;margin-bottom:16px;">排查链（7 步结构化排除法）</p>
+  <div class="diag-steps" id="diag-steps"></div>
+  <div class="diag-root-cause" id="diag-rc"></div>
+  <div class="diag-fix" id="diag-fix"></div>
+</div>
+
+<!-- ==================== STATE 3: EVAL OVERVIEW ==================== -->
+<div id="state-3" class="state">
+<div class="s3-container">
+  <h2 style="margin-bottom:20px;">📊 全量评测总结</h2>
+  <table class="s3-table">
+    <thead><tr><th>指标</th><th>V1.3</th><th>V1.4</th><th>变化</th></tr></thead>
+    <tbody id="s3-aggregate-body"></tbody>
+  </table>
+  <div class="s3-badcase">
+    <h3>Bad Case 收敛状态</h3>
+    <div id="s3-bc-status"></div>
+  </div>
+  <div class="s3-footer">
+    样本数：8 ｜ Judge：DeepSeek V4 Pro ｜ 人工抽检：3/8 (37.5%)，与 Judge 零分歧 ｜ Prompt 1 V1.4 + Prompt 2 V1.5
+  </div>
+</div>
+</div>
+
+<!-- ==================== DATA SLOTS ==================== -->
+<script id="data-s001-meeting" type="application/json">__S001_MEETING__</script>
+<script id="data-s001-gen-v14" type="application/json">__S001_GEN_V14__</script>
+<script id="data-s001-eval-v14" type="application/json">__S001_EVAL_V14__</script>
+<script id="data-s004-meeting" type="application/json">__S004_MEETING__</script>
+<script id="data-s004-gen-v13" type="application/json">__S004_GEN_V13__</script>
+<script id="data-s004-gen-v14" type="application/json">__S004_GEN_V14__</script>
+<script id="data-s004-eval-v13" type="application/json">__S004_EVAL_V13__</script>
+<script id="data-s004-eval-v14" type="application/json">__S004_EVAL_V14__</script>
+<script id="data-s004-diagnosis" type="application/json">__S004_DIAGNOSIS__</script>
+<script id="data-bc1-changelog" type="application/json">__BC1_CHANGELOG__</script>
+<script id="data-batch-summary" type="application/json">__BATCH_SUMMARY__</script>
+<script id="data-batch-summary-v13" type="application/json">__BATCH_SUMMARY_V13__</script>
+
+<!-- ==================== SCRIPTS ==================== -->
+<script>
+/* ========== Data Loader ========== */
+function loadData(id) {
+  var el = document.getElementById(id);
+  if (!el) { console.error('Data slot not found:', id); return null; }
+  return JSON.parse(el.textContent);
+}
+
+var DATA = {};
+
+function initData() {
+  DATA.s001Meeting = loadData('data-s001-meeting');
+  DATA.s001GenV14 = loadData('data-s001-gen-v14');
+  DATA.s001EvalV14 = loadData('data-s001-eval-v14');
+  DATA.s004Meeting = loadData('data-s004-meeting');
+  DATA.s004GenV13 = loadData('data-s004-gen-v13');
+  DATA.s004GenV14 = loadData('data-s004-gen-v14');
+  DATA.s004EvalV13 = loadData('data-s004-eval-v13');
+  DATA.s004EvalV14 = loadData('data-s004-eval-v14');
+  DATA.s004Diagnosis = loadData('data-s004-diagnosis');
+  DATA.bc1Changelog = loadData('data-bc1-changelog');
+  DATA.batchSummary = loadData('data-batch-summary');
+  DATA.batchSummaryV13 = loadData('data-batch-summary-v13');
+}
+
+/* ========== State Switching ========== */
+function switchState(n) {
+  document.querySelectorAll('.state').forEach(function(s) { s.classList.remove('active'); });
+  document.getElementById('state-' + n).classList.add('active');
+  document.querySelectorAll('#topbar .state-btn').forEach(function(b) {
+    b.classList.remove('active');
+    if (b.getAttribute('data-state') == n) b.classList.add('active');
+  });
+}
+
+/* ========== Meeting Text Rendering ========== */
+function renderMeetingText(containerId, text) {
+  var el = document.getElementById(containerId);
+  if (!el) return;
+  // Escape HTML and highlight oral language words
+  var escaped = text
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  // Highlight oral language patterns
+  escaped = escaped
+    .replace(/(也行|尽快|回头再说吧|先这样吧|行吧|那这样|颜色回头再说|先把功能跑通)/g,
+      '<span class="hl-oral">$1</span>');
+  el.innerHTML = '<div class="meeting-text">' + escaped + '</div>';
+}
+
+/* ========== Generated JSON Rendering ========== */
+function getImportanceClass(imp) {
+  if (!imp) return 'imp-normal';
+  if (imp.indexOf('核心') >= 0) return 'imp-core';
+  if (imp.indexOf('关注') >= 0 || imp.indexOf('待关注') >= 0) return 'imp-attention';
+  return 'imp-normal';
+}
+
+function getDeadlineClass(dl) {
+  if (!dl || dl === '待补充') return 'is-missing';
+  if (dl === '尽快' || dl === '尽早启动' || dl === '尽早') return 'is-vague';
+  return 'is-ok';
+}
+
+function renderGenerated(containerId, data, isBadVersion) {
+  var el = document.getElementById(containerId);
+  if (!el || !data) { el.innerHTML = '<div class="empty-state">无数据</div>'; return; }
+
+  var html = '';
+
+  // Metadata
+  var meta = data.metadata || {};
+  html += '<div class="gen-block">';
+  html += '<div class="gen-meta">';
+  html += '<span class="kv"><span class="key">标题</span><span class="val">' + esc(meta.title) + '</span></span>';
+  html += '<span class="kv"><span class="key">时间</span><span class="val">' + esc(meta.datetime || '待补充') + '</span></span>';
+  html += '<span class="kv"><span class="key">参会人</span><span class="val">' + esc((meta.participants || []).join('、')) + '</span></span>';
+  if (meta.host) html += '<span class="kv"><span class="key">主持人</span><span class="val">' + esc(meta.host) + '</span></span>';
+  if (meta.meeting_type) html += '<span class="kv"><span class="key">类型</span><span class="val">' + esc(meta.meeting_type) + '</span></span>';
+  html += '</div>';
+
+  // Summary
+  if (data.summary) {
+    html += '<div class="gen-summary">📌 ' + esc(data.summary) + '</div>';
+  }
+
+  // Topics
+  var topics = data.topics || [];
+  topics.forEach(function(t) {
+    html += '<div class="gen-topic">';
+    html += '<div class="topic-header">';
+    html += '<span class="topic-id">' + esc(t.topic_id) + '</span>';
+    html += '<span class="topic-name">' + esc(t.topic_name) + '</span>';
+    if (t.importance) {
+      html += '<span class="topic-importance ' + getImportanceClass(t.importance) + '">' + esc(t.importance) + '</span>';
+    }
+    html += '</div>';
+    if (t.discussion_summary) {
+      html += '<div class="topic-summary">' + esc(t.discussion_summary) + '</div>';
+    }
+
+    // Decisions
+    var decisions = t.decisions || [];
+    if (decisions.length > 0) {
+      html += '<div class="gen-decisions"><div class="gen-label">✅ 决策 (' + decisions.length + ')</div>';
+      decisions.forEach(function(d) {
+        html += '<div class="gen-decision">';
+        html += '<div class="dc-content">' + esc(d.content) + '</div>';
+        html += '<div class="dc-meta">';
+        if (d.confidence) html += '<span>置信度：' + esc(d.confidence) + '</span>';
+        html += '</div>';
+        if (d.original_quote) {
+          var quoteClass = isBadVersion ? 'dc-quote' : 'dc-quote good-quote';
+          html += '<div class="' + quoteClass + '">' + esc(d.original_quote) + '</div>';
+        }
+        html += '</div>';
+      });
+      html += '</div>';
+    }
+
+    // Action Items
+    var actions = t.action_items || [];
+    if (actions.length > 0) {
+      html += '<div class="gen-actions"><div class="gen-label">📌 行动项 (' + actions.length + ')</div>';
+      actions.forEach(function(a) {
+        var dlClass = getDeadlineClass(a.deadline);
+        var deadlineLabel = isBadVersion && (a.deadline === '待补充' || !a.deadline) ? 'bad-deadline' : (isBadVersion ? '' : (dlClass === 'is-ok' ? 'good-deadline' : ''));
+        html += '<div class="gen-action">';
+        html += '<div class="ac-task">' + esc(a.task) + '</div>';
+        html += '<div class="ac-meta">';
+        html += '<span>负责人：' + esc(a.owner || '待补充') + '</span>';
+        html += '<span>截止：';
+        if (deadlineLabel) {
+          html += '<span class="' + deadlineLabel + '">' + esc(a.deadline || '待补充') + '</span>';
+        } else {
+          html += '<span class="ac-deadline ' + dlClass + ' editable" contenteditable="true">' + esc(a.deadline || '待补充') + '</span>';
+        }
+        html += '</span>';
+        html += '</div>';
+        if (a.original_text) {
+          html += '<div style="font-size:11px;color:#94a3b8;margin-top:2px;">原文：' + esc(a.original_text) + '</div>';
+        }
+        html += '</div>';
+      });
+      html += '</div>';
+    }
+
+    // Risks
+    var risks = t.risks || [];
+    if (risks.length > 0) {
+      html += '<div class="gen-risks"><div class="gen-label">⚠️ 风险 (' + risks.length + ')</div>';
+      risks.forEach(function(r) {
+        html += '<div class="gen-risk">' + esc(r.description) + '</div>';
+      });
+      html += '</div>';
+    }
+
+    html += '</div>'; // .gen-topic
+  });
+
+  // Pending confirms
+  var pending = data.pending_confirms || [];
+  if (pending.length > 0) {
+    html += '<div class="gen-block"><div class="gen-label">⏳ 遗留待确认</div>';
+    pending.forEach(function(p) {
+      html += '<div style="padding:4px 0;font-size:13px;color:#64748b;">· ' + esc(p) + '</div>';
+    });
+    html += '</div>';
+  }
+
+  el.innerHTML = html;
+}
+
+/* ========== Eval Rendering ========== */
+function renderEvalGrid(containerId, evalData) {
+  var el = document.getElementById(containerId);
+  if (!el || !evalData) return;
+
+  var dims = ['topic_coverage', 'factual_accuracy', 'consistency', 'structural_integrity', 'actionability'];
+  var labels = { topic_coverage: 'TC 话题覆盖', factual_accuracy: 'FA 事实准确', consistency: 'CO 逻辑一致', structural_integrity: 'SI 结构完整', actionability: 'AC 可执行性' };
+  var weights = { topic_coverage: 0.25, factual_accuracy: 0.30, consistency: 0.15, structural_integrity: 0.15, actionability: 0.15 };
+
+  var html = '';
+  dims.forEach(function(d) {
+    var score = evalData[d] ? evalData[d].score : evalData[d];
+    if (typeof score !== 'number') score = evalData[d] ? evalData[d].score : '-';
+    html += '<div class="eval-dim score-' + score + '">';
+    html += '<div class="dim-label">' + labels[d] + ' <span style="font-size:9px;color:#94a3b8;">(' + (weights[d]*100) + '%)</span></div>';
+    html += '<div class="dim-score">' + score + '</div>';
+    html += '</div>';
+  });
+  el.innerHTML = html;
+
+  // Detail
+  var detailEl = document.getElementById(containerId.replace('grid', 'detail'));
+  if (detailEl && evalData.actionability) {
+    var ac = evalData.actionability;
+    detailEl.innerHTML = 'AC=' + ac.score + '：' + esc(ac.explanation || '') +
+      (evalData.weighted_score ? ' | 加权分：<b>' + evalData.weighted_score.toFixed(2) + '</b>' : '');
+  }
+}
+
+function toggleEval(prefix) {
+  var panel = document.getElementById(prefix + '-eval-panel');
+  if (panel) panel.classList.toggle('show');
+}
+
+/* ========== State 2: Eval Comparison Table ========== */
+function renderEvalCompare(v13, v14) {
+  var el = document.getElementById('s2-eval-body');
+  if (!el) return;
+
+  var dims = [
+    { id: 'topic_coverage', label: 'TC 话题覆盖度' },
+    { id: 'factual_accuracy', label: 'FA 事实准确性' },
+    { id: 'consistency', label: 'CO 逻辑一致性' },
+    { id: 'structural_integrity', label: 'SI 结构完整性' },
+    { id: 'actionability', label: 'AC 可执行性' },
+  ];
+
+  // Extract scores from eval objects
+  function getScore(ev, dim) {
+    if (!ev) return '-';
+    var d = ev[dim];
+    if (!d) return '-';
+    return typeof d.score === 'number' ? d.score : (typeof d === 'number' ? d : '-');
+  }
+
+  // Also add weighted score row
+  function getWeighted(ev) { return ev.weighted_score ? ev.weighted_score.toFixed(2) : '-'; }
+
+  // Count deadline errors
+  function countDeadlineErrors(ev) {
+    var fa = ev.factual_accuracy;
+    if (!fa || !fa.error_categories || !fa.error_categories.field_error) return 0;
+    return fa.error_categories.field_error.length;
+  }
+
+  // Count P1 issues — from SI
+  function hasSIssue(ev) {
+    var si = ev.structural_integrity;
+    return si && si.issues && si.issues.length > 0;
+  }
+
+  var html = '';
+  dims.forEach(function(dim) {
+    var s13 = getScore(v13, dim.id);
+    var s14 = getScore(v14, dim.id);
+    var delta = (typeof s13 === 'number' && typeof s14 === 'number') ? s14 - s13 : 0;
+    html += '<tr>';
+    html += '<td style="font-weight:600">' + dim.label + '</td>';
+    html += '<td><span class="' + (typeof s13 === 'number' && s13 <= 2 ? 'score-bad' : '') + '">' + s13 + '</span></td>';
+    html += '<td><span class="arrow">→</span></td>';
+    html += '<td><span class="score-good">' + s14 + '</span></td>';
+    html += '<td><span class="delta ' + (delta > 0 ? 'pos' : '') + '">' + (delta >= 0 ? '+' + delta : '' + delta) + '</span></td>';
+    html += '</tr>';
+  });
+
+  // Weighted score row
+  html += '<tr style="border-top:2px solid #e2e8f0;">';
+  html += '<td style="font-weight:700;">加权总分</td>';
+  html += '<td><span class="score-bad">' + getWeighted(v13) + '</span></td>';
+  html += '<td><span class="arrow">→</span></td>';
+  html += '<td><span class="score-good">' + getWeighted(v14) + '</span></td>';
+  html += '<td><span class="delta pos">+' + (parseFloat(getWeighted(v14)) - parseFloat(getWeighted(v13))).toFixed(2) + '</span></td>';
+  html += '</tr>';
+
+  // Deadline errors row
+  var dl13 = countDeadlineErrors(v13);
+  var dl14 = countDeadlineErrors(v14);
+  html += '<tr>';
+  html += '<td style="font-weight:600">deadline 字段错误</td>';
+  html += '<td><span class="score-bad">' + dl13 + ' 处</span></td>';
+  html += '<td><span class="arrow">→</span></td>';
+  html += '<td><span class="score-good">' + dl14 + ' 处</span></td>';
+  html += '<td><span class="delta pos">全部清零</span></td>';
+  html += '</tr>';
+
+  // Bad Case row
+  var bc13 = (typeof getScore(v13, 'factual_accuracy') === 'number' && getScore(v13, 'factual_accuracy') <= 2 ? 1 : 0) +
+             (hasSIssue(v13) ? 1 : 0);
+  var bc14 = 0;
+  html += '<tr>';
+  html += '<td style="font-weight:600">P1 级 Bad Case</td>';
+  html += '<td><span style="color:#dc2626;font-weight:700;">' + bc13 + ' 个</span></td>';
+  html += '<td><span class="arrow">→</span></td>';
+  html += '<td><span class="score-good">' + bc14 + ' 个</span></td>';
+  html += '<td><span class="delta pos">全部消除</span></td>';
+  html += '</tr>';
+
+  el.innerHTML = html;
+}
+
+/* ========== State 2: Diagnosis Card ========== */
+function buildDiagCard() {
+  // Steps visualization
+  var stepsEl = document.getElementById('diag-steps');
+  var steps = [
+    { num: 'Step 1', label: '精确定位', status: '✅ 通过', cls: 'pass' },
+    { num: 'Step 2', label: '规则覆盖', status: '✅ 通过', cls: 'pass' },
+    { num: 'Step 3', label: '规则明确性', status: '❌ 不通过', cls: 'fail' },
+    { num: 'Step 4-7', label: '链终止，未到达', status: '—', cls: 'skip' },
+  ];
+  var sh = '';
+  steps.forEach(function(s) {
+    sh += '<div class="diag-step ' + s.cls + '">';
+    sh += '<span class="step-num">' + s.num + '</span>';
+    sh += '<span class="step-label">' + s.label + '</span>';
+    sh += '<span class="step-status">' + s.status + '</span>';
+    sh += '</div>';
+  });
+  stepsEl.innerHTML = sh;
+
+  // Root cause
+  var rcEl = document.getElementById('diag-rc');
+  rcEl.innerHTML = '<h3>根因：RC2 规则模糊</h3>' +
+    '<p>Prompt 1 §行动项提取 > 截止时间规则中，一句话——' +
+    '<span class="rc-highlight">「禁止推断相对时间」</span>（如<span class="rc-ambiguity">「本周五保持原样」</span>）' +
+    '——的正负混合歧义导致模型优先响应否定指令。</p>' +
+    '<p style="margin-top:8px;">模型将主句"禁止推断相对时间"解析为分类规则（相对时间 → 跳过 → 填"待补充"），' +
+    '而非处理规则（相对时间 → 保留原样，仅禁止推断为绝对日期）。' +
+    '规则文本歧义压倒 few-shot 示范效应——few-shot example_1 中"周五前给报告"已被正确示范，' +
+    '但模型在 S004 中仍将其丢弃。</p>';
+
+  // Fix
+  var fixEl = document.getElementById('diag-fix');
+  fixEl.innerHTML = '<h3>修复方案（2 条指令拆分）</h3>' +
+    '<p>将一条歧义指令拆分为两条独立指令：</p>' +
+    '<span class="fix-prose">① 正面指令：「原文 original_text 中出现的任何时间信息必须原样填入 deadline 字段」\n' +
+    '② 负面边界：「禁止将相对时间推断为绝对日期」</span>' +
+    '<p style="margin-top:8px;"><strong>效果：</strong>跨 5 样本 16 处 deadline field_error 清零。修复精确到一句话的替换，未引入新问题。</p>';
+}
+
+function toggleDiag() {
+  document.getElementById('diag-card').classList.toggle('show');
+  document.getElementById('diag-overlay').classList.toggle('show');
+}
+
+/* ========== State 3: Aggregate Table ========== */
+function renderAggregate() {
+  var v14 = DATA.batchSummary;
+  var v13 = DATA.batchSummaryV13;
+  if (!v14 || !v13) return;
+
+  var el = document.getElementById('s3-aggregate-body');
+  var rows = [
+    { metric: '加权总分均值', v13: v13.all_8_samples_weighted_mean || v13.aggregate_scores.all_8_samples_weighted_mean, v14: v14.aggregate_scores.all_8_samples_weighted_mean },
+    { metric: 'FA 事实准确性均值', v13: v13.aggregate_scores.all_8_samples_mode_a.factual_accuracy.mean, v14: v14.aggregate_scores.all_8_samples_mode_a.factual_accuracy.mean },
+    { metric: 'TC 话题覆盖度均值', v13: v13.aggregate_scores.all_8_samples_mode_a.topic_coverage.mean, v14: v14.aggregate_scores.all_8_samples_mode_a.topic_coverage.mean },
+    { metric: 'SI 结构完整性均值', v13: v13.aggregate_scores.all_8_samples_mode_a.structural_integrity.mean, v14: v14.aggregate_scores.all_8_samples_mode_a.structural_integrity.mean },
+    { metric: 'AC 可执行性均值', v13: v13.aggregate_scores.all_8_samples_mode_a.actionability.mean, v14: v14.aggregate_scores.all_8_samples_mode_a.actionability.mean },
+    { metric: 'field_error 总数', v13: v13.error_distribution ? v13.error_distribution.total_field_errors : 23, v14: v14.error_distribution.total_field_errors, format: true },
+    { metric: 'P1 级 Bad Case', v13: (v13.bad_case_severity && v13.bad_case_severity.P1) ? v13.bad_case_severity.P1.count : 3, v14: v14.bad_case_severity.P1.count, format: true },
+    { metric: 'Mode 判定准确率', v13: (v13.mode_accuracy ? v13.mode_accuracy.accuracy * 100 : 87.5) + '%', v14: (v14.mode_accuracy.accuracy * 100) + '%' },
+  ];
+
+  var html = '';
+  rows.forEach(function(r) {
+    var v13v = r.v13, v14v = r.v14;
+    var delta = '';
+    if (typeof v13v === 'number' && typeof v14v === 'number') {
+      delta = v14v - v13v;
+      delta = (delta >= 0 ? '+' : '') + (r.format ? delta : delta.toFixed(2));
+    } else if (r.format) {
+      delta = r.v13 + ' → ' + r.v14;
+    }
+    html += '<tr>';
+    html += '<td class="metric">' + r.metric + '</td>';
+    html += '<td class="v13">' + (typeof v13v === 'number' ? (r.format ? v13v : v13v.toFixed(2)) : v13v) + '</td>';
+    html += '<td class="v14">' + (typeof v14v === 'number' ? (r.format ? v14v : v14v.toFixed(2)) : v14v) + '</td>';
+    html += '<td class="improve">' + delta + '</td>';
+    html += '</tr>';
+  });
+  el.innerHTML = html;
+
+  // Bad Case status
+  var bcEl = document.getElementById('s3-bc-status');
+  bcEl.innerHTML =
+    '<div class="bc-row resolved"><span class="bc-status done">✅ 已修复</span> BC1：deadline 系统性丢失 — 23 处 field_error → 0，FA 2.86 → 5.00</div>' +
+    '<div class="bc-row resolved"><span class="bc-status done">✅ 已修复</span> BC3：quote 引用错配 — SI 2 → 5，BC1 修复时附带收敛（未单独修改 Prompt）</div>' +
+    '<div class="bc-row ongoing"><span class="bc-status warn">⚠️ 原文约束</span> BC2：actionability 约束 — 非模型缺陷，原文信息质量限制（7/8 样本 AC ≤ 3）</div>';
+}
+
+/* ========== Metadata Form ========== */
+function fillMetaForm(prefix, data) {
+  var meta = data.metadata || {};
+  var setVal = function(id, val) { var el = document.getElementById(id); if (el) el.value = val || ''; };
+  setVal(prefix + '-meta-title', meta.title || '');
+  setVal(prefix + '-meta-datetime', meta.datetime || '');
+  setVal(prefix + '-meta-participants', (meta.participants || []).join('、'));
+  setVal(prefix + '-meta-host', meta.host || '');
+  setVal(prefix + '-meta-type', meta.meeting_type || '');
+}
+
+function regenerateMeta(prefix) {
+  // In demo mode: read form values and update the generated output metadata area
+  // This is purely DOM manipulation — no API call
+  var title = document.getElementById(prefix + '-meta-title').value;
+  var datetime = document.getElementById(prefix + '-meta-datetime').value;
+  var participants = document.getElementById(prefix + '-meta-participants').value;
+  var host = document.getElementById(prefix + '-meta-host').value;
+  var type = document.getElementById(prefix + '-meta-type').value;
+
+  // Update the metadata display in the generated output
+  var outputEl = document.getElementById(prefix + '-generated');
+  if (!outputEl) return;
+  var metaDiv = outputEl.querySelector('.gen-meta');
+  if (!metaDiv) return;
+
+  var kvs = metaDiv.querySelectorAll('.kv');
+  if (kvs.length >= 1) kvs[0].querySelector('.val').textContent = title;
+  if (kvs.length >= 2) kvs[1].querySelector('.val').textContent = datetime;
+  if (kvs.length >= 3) kvs[2].querySelector('.val').textContent = participants;
+  // Update host/type if present
+  kvs.forEach(function(kv) {
+    var key = kv.querySelector('.key');
+    if (key && key.textContent === '主持人') kv.querySelector('.val').textContent = host;
+    if (key && key.textContent === '类型') kv.querySelector('.val').textContent = type;
+  });
+}
+
+/* ========== Utility ========== */
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/* ========== Init ========== */
+function init() {
+  initData();
+
+  // State 1: S001
+  renderMeetingText('s1-meeting-text', DATA.s001Meeting.meeting_text);
+  fillMetaForm('s1', DATA.s001GenV14);
+  renderGenerated('s1-generated', DATA.s001GenV14, false);
+  renderEvalGrid('s1-eval-grid', DATA.s001EvalV14);
+
+  // State 2: S004
+  renderMeetingText('s2-meeting-text', DATA.s004Meeting.meeting_text);
+  renderGenerated('s2-v13-output', DATA.s004GenV13, true);
+  renderGenerated('s2-v14-output', DATA.s004GenV14, false);
+  renderEvalCompare(DATA.s004EvalV13, DATA.s004EvalV14);
+  buildDiagCard();
+
+  // State 3: Overview
+  renderAggregate();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>

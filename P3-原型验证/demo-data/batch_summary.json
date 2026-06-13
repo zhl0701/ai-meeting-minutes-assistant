@@ -1,0 +1,323 @@
+{
+  "meta": {
+    "eval_date": "2026-06-13",
+    "prompt_2_version": "V1.5",
+    "prompt_1_version": "V1.4",
+    "evaluator": "LLM Judge (DeepSeek V4 Pro)",
+    "total_samples": 8,
+    "previous_eval_date": "2026-06-12",
+    "previous_prompt_1_version": "V1.3",
+    "change_summary": "Prompt 1 V1.3 → V1.4 复测：deadline字段系统性丢失已修复，FA均值从2.86→5.00，加权总分从3.92→4.70。"
+  },
+  "mode_accuracy": {
+    "correct": 8,
+    "incorrect": 0,
+    "accuracy": 1,
+    "details": [
+      {
+        "sample_id": "S001",
+        "expected": "decision_driven",
+        "model_output": "decision_driven",
+        "match": true
+      },
+      {
+        "sample_id": "S002",
+        "expected": "decision_driven",
+        "model_output": "decision_driven",
+        "match": true
+      },
+      {
+        "sample_id": "S003",
+        "expected": "decision_driven",
+        "model_output": "decision_driven",
+        "match": true,
+        "note": "V1.3曾误判为discussion_driven，V1.4已修正"
+      },
+      {
+        "sample_id": "S004",
+        "expected": "decision_driven",
+        "model_output": "decision_driven",
+        "match": true
+      },
+      {
+        "sample_id": "S005",
+        "expected": "decision_driven",
+        "model_output": "decision_driven",
+        "match": true
+      },
+      {
+        "sample_id": "S006",
+        "expected": "decision_driven",
+        "model_output": "decision_driven",
+        "match": true
+      },
+      {
+        "sample_id": "S007",
+        "expected": "decision_driven",
+        "model_output": "decision_driven",
+        "match": true
+      },
+      {
+        "sample_id": "S008",
+        "expected": "decision_driven",
+        "model_output": "decision_driven",
+        "match": true
+      }
+    ]
+  },
+  "per_sample_scores": {
+    "S001": {
+      "topic_coverage": 5,
+      "factual_accuracy": 5,
+      "consistency": 5,
+      "structural_integrity": 5,
+      "actionability": 3,
+      "weighted_score": 4.7,
+      "mode": "decision_driven",
+      "field_errors": 0,
+      "factual_errors": 0,
+      "attribution": "ambiguous"
+    },
+    "S002": {
+      "topic_coverage": 5,
+      "factual_accuracy": 5,
+      "consistency": 5,
+      "structural_integrity": 5,
+      "actionability": 3,
+      "weighted_score": 4.7,
+      "mode": "decision_driven",
+      "field_errors": 0,
+      "factual_errors": 0,
+      "attribution": "ambiguous"
+    },
+    "S003": {
+      "topic_coverage": 5,
+      "factual_accuracy": 5,
+      "consistency": 5,
+      "structural_integrity": 5,
+      "actionability": 5,
+      "weighted_score": 5,
+      "mode": "decision_driven",
+      "field_errors": 0,
+      "factual_errors": 0,
+      "attribution": "model",
+      "note": "V1.4修复了模式误判+纯决策型会议无行动项，全满分"
+    },
+    "S004": {
+      "topic_coverage": 5,
+      "factual_accuracy": 5,
+      "consistency": 5,
+      "structural_integrity": 5,
+      "actionability": 3,
+      "weighted_score": 4.7,
+      "mode": "decision_driven",
+      "field_errors": 0,
+      "factual_errors": 0,
+      "attribution": "ambiguous",
+      "note": "V1.3曾FA=2/SI=2（P1级Bad Case），V1.4全面修复"
+    },
+    "S005": {
+      "topic_coverage": 5,
+      "factual_accuracy": 5,
+      "consistency": 5,
+      "structural_integrity": 5,
+      "actionability": 2,
+      "weighted_score": 4.55,
+      "mode": "decision_driven",
+      "field_errors": 0,
+      "factual_errors": 0,
+      "attribution": "ambiguous",
+      "note": "唯一action_item（部署改造）原文无deadline，100%缺失触发AC=2"
+    },
+    "S006": {
+      "topic_coverage": 5,
+      "factual_accuracy": 5,
+      "consistency": 5,
+      "structural_integrity": 5,
+      "actionability": 3,
+      "weighted_score": 4.7,
+      "mode": "decision_driven",
+      "field_errors": 0,
+      "factual_errors": 0,
+      "attribution": "ambiguous"
+    },
+    "S007": {
+      "topic_coverage": 5,
+      "factual_accuracy": 5,
+      "consistency": 5,
+      "structural_integrity": 5,
+      "actionability": 2,
+      "weighted_score": 4.55,
+      "mode": "decision_driven",
+      "field_errors": 0,
+      "factual_errors": 0,
+      "attribution": "ambiguous",
+      "note": "V1.3曾FA=2（P1级Bad Case），V1.4全面修复。3/6 action_items原文无deadline"
+    },
+    "S008": {
+      "topic_coverage": 5,
+      "factual_accuracy": 5,
+      "consistency": 5,
+      "structural_integrity": 5,
+      "actionability": 3,
+      "weighted_score": 4.7,
+      "mode": "decision_driven",
+      "field_errors": 0,
+      "factual_errors": 0,
+      "attribution": "model",
+      "note": "V1.3曾FA=2（P1级Bad Case/全数据集最严重6处deadline丢失），V1.4全面修复"
+    }
+  },
+  "aggregate_scores": {
+    "all_8_samples_mode_a": {
+      "note": "全部8个样本均为Mode A (decision_driven)，V1.3时S003的误判已修正",
+      "topic_coverage": {
+        "mean": 5,
+        "min": 5,
+        "max": 5
+      },
+      "factual_accuracy": {
+        "mean": 5,
+        "min": 5,
+        "max": 5
+      },
+      "consistency": {
+        "mean": 5,
+        "min": 5,
+        "max": 5
+      },
+      "structural_integrity": {
+        "mean": 5,
+        "min": 5,
+        "max": 5
+      },
+      "actionability": {
+        "mean": 3,
+        "min": 2,
+        "max": 5
+      },
+      "weighted_score": {
+        "mean": 4.7,
+        "min": 4.55,
+        "max": 5
+      }
+    },
+    "all_8_samples_weighted_mean": 4.7,
+    "vs_previous": {
+      "previous_weighted_mean": 3.92,
+      "improvement": "+0.78",
+      "previous_fa_mean": 2.86,
+      "current_fa_mean": 5,
+      "fa_improvement": "+2.14"
+    }
+  },
+  "error_distribution": {
+    "total_field_errors": 0,
+    "total_factual_errors": 0,
+    "deadline_field_errors": 0,
+    "note": "Prompt 1 V1.4已完全修复此前23处deadline_field_error。所有deadline字段现在正确提取自原文。",
+    "previous_deadline_errors": 23,
+    "actionability_issues": {
+      "total_issues": 12,
+      "by_type": {
+        "missing_deadline": 9,
+        "invalid_deadline": 3
+      },
+      "by_sample": {
+        "S001": 2,
+        "S002": 1,
+        "S003": 0,
+        "S004": 1,
+        "S005": 1,
+        "S006": 2,
+        "S007": 3,
+        "S008": 1
+      },
+      "root_cause": "原文本身缺乏可执行deadline/owner信息（如'尽快'、无deadline标注），非模型提取错误。模型忠实提取了原文中的所有时间信息。"
+    }
+  },
+  "cross_sample_patterns": [
+    {
+      "pattern_id": "P001",
+      "title": "✅ RESOLVED: deadline字段系统性丢失",
+      "status": "已修复",
+      "description": "V1.3中在7/7 Mode A样本中系统性出现的deadline字段丢失（23处），在V1.4中已完全消失。所有原文中出现的时间词现均已正确填入deadline字段。",
+      "severity": "已消除",
+      "affected_samples": [],
+      "total_instances": 0
+    },
+    {
+      "pattern_id": "P002",
+      "title": "actionability维度受原文信息质量约束——区分度改善",
+      "status": "部分改善",
+      "description": "V1.3中actionability全部锚定在3分（缺乏区分度）。V1.4中分数分布为：5分(1样本)、3分(5样本)、2分(2样本)，区分度明显改善。剩余低分项根因为原文本身缺乏deadline/owner信息，非模型提取问题。",
+      "severity": "P2（评测维度设计层面——是否需对'原文信息缺失'场景做actionability预期校准）",
+      "affected_samples": [
+        "S001",
+        "S002",
+        "S004",
+        "S005",
+        "S006",
+        "S007",
+        "S008"
+      ],
+      "total_instances": 7,
+      "suspected_root_cause": "actionability低分反映的是原文信息质量约束（会议中部分任务确实未指定deadline），而非Prompt 1提取缺陷。FA满分证明模型提取忠实。建议rubric层面考虑：当原文本身无deadline信息时，是否豁免actionability扣分（将'待补充'视为合规标注而非缺陷）。"
+    },
+    {
+      "pattern_id": "P003",
+      "title": "TC/FA/CO/SI四维度全满分——天花板效应",
+      "status": "新发现",
+      "description": "8个样本的topic_coverage、factual_accuracy、consistency、structural_integrity四项均为5分。这说明：(1) Prompt 1 V1.4的提取质量已达到当前评测体系的'天花板'；(2) 现有8样本边界场景已被充分覆盖；(3) 评测体系在TC/FA/CO/SI四个维度的区分度在当前样本集上不足。仅actionability维度保留了区分度。",
+      "severity": "P2（评测体系设计层面——是否需增加更具区分度的评测维度或更细粒度的扣分标准，或扩展数据集边界场景）",
+      "affected_samples": [],
+      "total_instances": 0,
+      "suggested_actions": [
+        "考虑增加Mode B样本（无明确决策/纯讨论/信息同步型会议）以测试TC/FA在discussion_driven模式下的区分度",
+        "考虑增加含事实错误的对抗样本（如数字篡改、状态变更）以测试FA在错误存在时的敏感度",
+        "考虑细化FA评分——当前0错误=5分，1错误=3-4分，刻度粗。可考虑引入'partial correctness'概念"
+      ]
+    }
+  ],
+  "attribution_summary": {
+    "model_attributed": 2,
+    "rubric_attributed": 0,
+    "ambiguous_attributed": 6,
+    "model_ratio": "25%",
+    "note": "V1.3时100%归因model（模型提取错误）。V1.4中75%归因ambiguous（原文信息约束导致的actionability低分），仅S003和S008归因model（因整体质量优秀）。这反映Prompt 1 V1.4的提取质量已接近人工标注水平，剩余扣分更多是评测规则与原文信息质量之间的张力。"
+  },
+  "bad_case_severity": {
+    "P0": {
+      "count": 0,
+      "samples": [],
+      "note": "无P0级Bad Case。无幻觉，无JSON不可解析。"
+    },
+    "P1": {
+      "count": 0,
+      "samples": [],
+      "note": "V1.3时有3个P1级（S004/S007/S008 FA=2），V1.4全部消除。"
+    },
+    "P2": {
+      "count": 7,
+      "samples": [
+        "S001",
+        "S002",
+        "S004",
+        "S005",
+        "S006",
+        "S007",
+        "S008"
+      ],
+      "trigger": "actionability ≤ 3（原文信息约束所致）",
+      "note": "S003为唯一无任何扣分的样本（纯决策型会议+无action_item=AC自动满分）。剩余7样本的P2级均为actionability问题，根源是原文缺少deadline/owner信息而非模型错误。"
+    }
+  },
+  "recommended_next_actions": [
+    "1. ✅ 已完成：deadline系统性丢失修复——Prompt 1 V1.4将23处field_error降至0。FA从2.86→5.00。",
+    "2. ✅ 已完成：S003模式误判修复——V1.4正确识别为decision_driven。Mode准确率从87.5%→100%。",
+    "3. ✅ 已完成：S004 quote-content错配修复——V1.4已解决。",
+    "4. 待决策：actionability rubric校准——当前7/8样本因原文信息缺失在actionability维度扣分。需决策：(a) 是否对'待补充'做豁免处理（当原文确实无信息时）；(b) 是否在AC评分中区分'模型未提取'和'原文无信息'两种场景。",
+    "5. 待决策：评测体系天花板效应——TC/FA/CO/SI四项满分提示当前样本集+评分体系已达饱和。建议：(a) 增加Mode B样本（discussion_driven）；(b) 引入对抗样本（含注入错误）测试FA敏感度；(c) 考虑更细粒度评分刻度。",
+    "6. 下一步：基于本批复测结果更新Bad Case汇总表和诊断报告，追踪收敛趋势。"
+  ]
+}

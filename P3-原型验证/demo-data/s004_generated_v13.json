@@ -1,0 +1,328 @@
+{
+  "extraction_mode": "decision_driven",
+  "mode_basis": "全文出现≥10次明确决策关键词，多条具体人名+动作的任务分配",
+  "metadata": {
+    "title": "季度产品规划会",
+    "datetime": "2024年1月8日 09:30-12:00",
+    "location": null,
+    "participants": [
+      "孙明",
+      "林佳",
+      "张伟",
+      "王芳",
+      "赵强",
+      "陈涛",
+      "刘洋"
+    ],
+    "host": "孙明",
+    "meeting_type": null,
+    "extracted_speakers": [
+      "孙明",
+      "林佳",
+      "张伟",
+      "王芳",
+      "赵强",
+      "陈涛",
+      "刘洋"
+    ],
+    "missing_fields": [
+      "location",
+      "meeting_type"
+    ]
+  },
+  "summary": "Q1产品规划会围绕B端权限管理、C端体验优化、中台能力建设三个方向展开，因技术团队人力仅剩七成，决定推迟中台建设，聚焦B端字段级权限管理这一合同承诺项。",
+  "topics": [
+    {
+      "topic_id": "T1",
+      "topic_name": "Q1三大方向对齐与资源评估",
+      "importance": "核心",
+      "time_range": null,
+      "discussion_summary": "Q1规划三个方向，但技术团队有两名核心后端即将离职，Q1有效人力仅七成。决定砍掉中台建设推迟至Q2，集中资源保障B端合同承诺项和C端核心链路优化。",
+      "decisions": [
+        {
+          "content": "中台能力建设推迟至Q2，B端权限管理和C端核心链路优化优先推进",
+          "confidence": "高",
+          "confidence_basis": "与会各方达成一致，孙明拍板确认",
+          "original_quote": "林佳：中台的话……可以推迟到Q2？孙明：这个你跟HR尽快推进。",
+          "quote_truncated": true,
+          "quote_note": "[核对]"
+        }
+      ],
+      "action_items": [
+        {
+          "task": "推进涨薪留人方案，与HR落实",
+          "owner": "赵强",
+          "owner_note": null,
+          "deadline": "待补充",
+          "original_text": "赵强：我已经跟HR谈过了，看看能不能涨薪留住一个。孙明：这个你跟HR尽快推进。"
+        }
+      ],
+      "risks": [
+        {
+          "description": "两名核心后端离职，新人到岗至少一个月，Q1人力仅七成",
+          "tag": "风险",
+          "has_disagreement": false,
+          "original_text": "赵强：我们有两个核心后端要离职，一个已经提了，另一个还在谈。Q1的有效人力大概只有平时的七成左右。"
+        }
+      ]
+    },
+    {
+      "topic_id": "T2",
+      "topic_name": "B端字段级权限管理",
+      "importance": "核心",
+      "time_range": null,
+      "discussion_summary": "大客户要求细粒度到字段级别的权限控制，当前架构需底层改造。决定由架构组先出缓存方案，按1月底PRD→2月开发→3月中提测→3月底上线排期推进。",
+      "decisions": [
+        {
+          "content": "字段级权限管理作为B端Q1核心交付项，按给定排期推进",
+          "confidence": "高",
+          "confidence_basis": "林佳提出里程碑时间，孙明未反对，各方默认",
+          "original_quote": "1月底要出权限管理的PRD，2月开发，3月中提测，月底上线。",
+          "quote_truncated": false
+        },
+        {
+          "content": "架构组先出缓存设计方案解决性能问题，一周内输出",
+          "confidence": "高",
+          "confidence_basis": "明确决策词'行'，附带时间要求",
+          "original_quote": "行，那你下周给方案。",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [
+        {
+          "task": "架构组出缓存设计方案",
+          "owner": "赵强",
+          "owner_note": null,
+          "deadline": "待补充",
+          "original_text": "赵强：这个我得让架构组出个方案，大概……一周吧。孙明：行，那你下周给方案。"
+        }
+      ],
+      "risks": [
+        {
+          "description": "字段级权限需底层大改，查询性能可能受影响",
+          "tag": "风险",
+          "has_disagreement": false,
+          "original_text": "赵强：我们现在的架构是基于菜单和页面级别的，底层要大改。查询性能可能会受影响。"
+        }
+      ]
+    },
+    {
+      "topic_id": "T3",
+      "topic_name": "C端App冷启动优化与推荐算法",
+      "importance": "待关注",
+      "time_range": null,
+      "discussion_summary": "App冷启动时间约3秒多，拟通过懒加载减少初始化模块。推荐算法从规则改为模型但算法团队Q1排满，决定推荐算法优先级后移。",
+      "decisions": [
+        {
+          "content": "App冷启动优化优先做，推荐算法优先级后移",
+          "confidence": "中",
+          "confidence_basis": "孙明说了'往后排'，但未明确排入Q1开发计划",
+          "original_quote": "那先记着，优先级往后排一点。",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [
+        {
+          "task": "与算法负责人沟通能否将推荐模型优化排入Q1",
+          "owner": "孙明",
+          "owner_note": null,
+          "deadline": "待补充",
+          "original_text": "孙明：算法的事我回头跟算法负责人聊一下，看能不能插进来。"
+        }
+      ],
+      "risks": [
+        {
+          "description": "算法团队Q1排满，推荐模型优化可能无法排入",
+          "tag": "待确认",
+          "has_disagreement": false,
+          "original_text": "王芳：算法团队说Q1排满了，可能支持不上。"
+        }
+      ]
+    },
+    {
+      "topic_id": "T4",
+      "topic_name": "运营数据看板需求",
+      "importance": "待关注",
+      "time_range": null,
+      "discussion_summary": "运营团队急需统一的活动效果看板实时查看关键指标，当前数据分散需手动导Excel。决定由前端组抽一人先做简单版本，不等中台，2月底出第一版。",
+      "decisions": [
+        {
+          "content": "由前端组抽一人先做一版简单的数据看板，2月底出第一版",
+          "confidence": "高",
+          "confidence_basis": "孙明直接决策，有明确时间节点",
+          "original_quote": "看板这个事如果不太复杂，可以让前端抽一个人先做一版简单的，不用等中台。",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [
+        {
+          "task": "前端组评估数据看板工作量并安排人力",
+          "owner": "赵强",
+          "owner_note": null,
+          "deadline": "待补充",
+          "original_text": "赵强：行，我让前端组评估一下工作量。"
+        }
+      ],
+      "risks": []
+    },
+    {
+      "topic_id": "T5",
+      "topic_name": "大客户ERP定制对接",
+      "importance": "待关注",
+      "time_range": null,
+      "discussion_summary": "标杆客户提出ERP对接需求，项目金额可观。原则上公司不做定制，但该客户可作为案例。决定若技术评估不超两周则可安排，接口需按公司标准。",
+      "decisions": [
+        {
+          "content": "条件通过——若技术评估工作量不超过两周，则可安排ERP对接",
+          "confidence": "高",
+          "confidence_basis": "孙明明确给出条件边界",
+          "original_quote": "如果不超两周可以考虑。但接口设计要按我们的标准来，不能为了他们破坏架构。",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [
+        {
+          "task": "技术评估ERP对接工作量",
+          "owner": "张伟",
+          "owner_note": null,
+          "deadline": "待补充",
+          "original_text": "孙明：那你让技术评估一下工作量。张伟：明白。"
+        }
+      ],
+      "risks": [
+        {
+          "description": "定制化需求可能破坏产品标准化原则",
+          "tag": "潜在分歧",
+          "has_disagreement": true,
+          "original_text": "孙明：定制化……我们原则上不是不做定制吗？张伟：是这个道理，但这个客户是标杆客户。"
+        }
+      ]
+    },
+    {
+      "topic_id": "T6",
+      "topic_name": "C端UI改版分期执行",
+      "importance": "非核心",
+      "time_range": null,
+      "discussion_summary": "设计负责人希望换设计规范，全面换工作量太大。决定分期执行——先改核心页面（首页和个人中心），其余逐步替换，预计三个迭代完成。",
+      "decisions": [
+        {
+          "content": "C端设计规范更换分期执行，先改核心页面再逐步替换",
+          "confidence": "高",
+          "confidence_basis": "孙明明确同意'可以'",
+          "original_quote": "可以，先做核心页面。",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [
+        {
+          "task": "各负责人整理详细计划并发出",
+          "owner": "待补充",
+          "owner_note": "角色名，需会后手动补充具体人名",
+          "deadline": "待补充",
+          "original_text": "孙明：各负责人把详细计划整理一下，周五之前发出来。"
+        }
+      ],
+      "risks": []
+    }
+  ],
+  "timeline": [
+    {
+      "time": null,
+      "speaker": "林佳",
+      "content": "提出Q1三大方向——B端权限管理、C端优化、中台建设",
+      "event_type": "话题转换",
+      "topic_id": "T1"
+    },
+    {
+      "time": null,
+      "speaker": "赵强",
+      "content": "报告两名核心后端要离职，人力仅七成",
+      "event_type": "风险节点",
+      "topic_id": "T1"
+    },
+    {
+      "time": null,
+      "speaker": "林佳",
+      "content": "建议砍中台，集中B端和C端核心链路",
+      "event_type": "决策节点",
+      "topic_id": "T1"
+    },
+    {
+      "time": null,
+      "speaker": "张伟",
+      "content": "说明B端字段级权限需求复杂，需一个多月",
+      "event_type": "话题转换",
+      "topic_id": "T2"
+    },
+    {
+      "time": null,
+      "speaker": "孙明",
+      "content": "要求一周内出缓存方案",
+      "event_type": "决策节点",
+      "topic_id": "T2"
+    },
+    {
+      "time": null,
+      "speaker": "王芳",
+      "content": "提出C端冷启动和推荐算法问题",
+      "event_type": "话题转换",
+      "topic_id": "T3"
+    },
+    {
+      "time": null,
+      "speaker": "孙明",
+      "content": "推荐算法优先级后移",
+      "event_type": "决策节点",
+      "topic_id": "T3"
+    },
+    {
+      "time": null,
+      "speaker": "刘洋",
+      "content": "提出运营数据看板需求",
+      "event_type": "话题转换",
+      "topic_id": "T4"
+    },
+    {
+      "time": null,
+      "speaker": "孙明",
+      "content": "决定前端抽一人先做简单版看板",
+      "event_type": "决策节点",
+      "topic_id": "T4"
+    },
+    {
+      "time": null,
+      "speaker": "张伟",
+      "content": "提出大客户ERP对接需求",
+      "event_type": "话题转换",
+      "topic_id": "T5"
+    },
+    {
+      "time": null,
+      "speaker": "孙明",
+      "content": "条件通过——两周以内可做，接口需标准化",
+      "event_type": "决策节点",
+      "topic_id": "T5"
+    },
+    {
+      "time": null,
+      "speaker": "林佳",
+      "content": "对齐Q1里程碑排期",
+      "event_type": "决策节点",
+      "topic_id": "T1"
+    },
+    {
+      "time": null,
+      "speaker": "王芳",
+      "content": "提出UI改版能否分期做",
+      "event_type": "话题转换",
+      "topic_id": "T6"
+    },
+    {
+      "time": null,
+      "speaker": "孙明",
+      "content": "决定先做核心页面，分期替换",
+      "event_type": "决策节点",
+      "topic_id": "T6"
+    }
+  ]
+}

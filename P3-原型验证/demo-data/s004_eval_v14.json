@@ -1,0 +1,66 @@
+{
+  "sample_id": "S004",
+  "eval_date": "2026-06-13",
+  "prompt_2_version": "V1.5",
+  "extraction_mode": "decision_driven",
+  "topic_coverage": {
+    "score": 5,
+    "verified_topics": 7,
+    "total_topics": 7,
+    "explanation": "原文7个业务topic（Q1方向、B端权限、C端优化、运营看板、ERP对接、里程碑对齐、C端UI）均被覆盖，每个topic下至少有decision或action_item。'遗留待确认'3项已分别归入T1/T3/T5对应条目。无遗漏。"
+  },
+  "factual_accuracy": {
+    "score": 5,
+    "verified_count": 18,
+    "total_count": 18,
+    "error_categories": {
+      "factual_error": [],
+      "field_error": []
+    },
+    "explanation": "全部18个条目（8条decision + 6条action_item + 4条risk）每个字段均与原文一致。T6/A0的owner='全体'配合owner_note='角色名，需会后手动补充具体人名'正确标注。所有deadline忠实提取自原文。Prompt 1 V1.4已修复此前5处deadline丢失问题。"
+  },
+  "consistency": {
+    "score": 5,
+    "conflicts": [],
+    "explanation": "7个topic间资源分配、时间节点、人员安排均自洽。T1范围收缩决策与T2-T7各议题执行一致，T6里程碑与T2/T4时间节点对齐。无跨topic预算/时间/人员/状态矛盾。"
+  },
+  "structural_integrity": {
+    "score": 5,
+    "issues": [],
+    "ceiling_applied": null,
+    "explanation": "结构完整，topic_id T1-T7无重复，quote与content对应准确，所有必填字段齐全，空数组正确使用[]。"
+  },
+  "actionability": {
+    "score": 3,
+    "total_action_items": 6,
+    "actionable_count": 4,
+    "issues": [
+      {
+        "topic_id": "T1",
+        "item_index": 0,
+        "issue_type": "invalid_deadline",
+        "description": "deadline='尽快'为无效模糊词，无法据此安排执行计划"
+      }
+    ],
+    "explanation": "6个action_items中4个可执行（T1/A1会后、T2/A0 1月底、T4/A0会后、T6/A0周五前），T1/A0 deadline='尽快'无效，T5/A0 deadline='会后'弱但可定位。≥1个无效deadline触发actionability≤3。"
+  },
+  "low_score_details": [
+    {
+      "dimension": "actionability",
+      "severity": "P2",
+      "topic_id": "T1",
+      "item_type": "action_item",
+      "item_index": 0,
+      "field": "deadline",
+      "issue": "deadline='尽快'为无效模糊词，不满足可执行性要求",
+      "evidence": "原文：'HR推进离职交接及新人到岗｜赵强/HR｜尽快' ——'尽快'为Prompt 2定义的无效deadline"
+    }
+  ],
+  "omitted_topics": [],
+  "summary_comment": "纪要质量优秀。Prompt 1 V1.4在此前最严重的样本（曾因5处deadline丢失+quote错配被评为FA=2/P1级Bad Case）上取得了全面改善——所有deadline已正确提取，FA满分。仅T1/A0的'尽快'为原文固有模糊词影响actionability。",
+  "error_attribution": {
+    "likely_source": "ambiguous",
+    "confidence": 0.7,
+    "reason": "唯一扣分项为原文中'尽快'这一固有模糊deadline——模型忠实提取了原文信息，非提取错误。actionability扣分反映原文信息质量约束。是否应豁免此类因原文信息不足导致的actionability扣分，需rubric层面补充。"
+  }
+}

@@ -1,0 +1,226 @@
+{
+  "extraction_mode": "decision_driven",
+  "mode_basis": "全文出现≥2次决策关键词，多条明确任务分配",
+  "metadata": {
+    "title": "产品周例会",
+    "datetime": "2024-03-15 10:00-10:25",
+    "location": null,
+    "participants": [
+      "张薇",
+      "李航",
+      "王磊",
+      "陈晨"
+    ],
+    "host": null,
+    "meeting_type": "周会",
+    "extracted_speakers": [
+      "张薇",
+      "李航",
+      "王磊",
+      "陈晨"
+    ],
+    "missing_fields": [
+      "location",
+      "host"
+    ]
+  },
+  "summary": "产品周例会围绕v2.3版本功能排期确定了导出功能分阶段交付、验证码重试优化及组件库升级评估等关键决策，核心目标是确保客户月底交付节点。",
+  "topics": [
+    {
+      "topic_id": "T1",
+      "topic_name": "Excel导出功能",
+      "importance": "核心",
+      "time_range": null,
+      "discussion_summary": "客户催月底上线，否则可能延期付款。张薇起初误记需求为PDF，经核对聊天记录后确认，需求为Excel且需支持自定义字段筛选。",
+      "decisions": [
+        {
+          "content": "先做固定字段版本，v2.3上线",
+          "confidence": "高",
+          "confidence_basis": "原文有明确决策词'提议'和'同意'，责任人明确",
+          "original_quote": "李航提议先做固定字段版本，v2.3上线 ｜ 张薇同意并决策 ｜ 置信度：高",
+          "quote_truncated": false
+        },
+        {
+          "content": "自定义字段筛选延至v2.4，由张薇与客户沟通",
+          "confidence": "中",
+          "confidence_basis": "待客户确认，置信度原文标注为中",
+          "original_quote": "自定义字段筛选延至v2.4，由张薇与客户沟通 ｜ 张薇 ｜ 置信度：中（待客户确认）",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [
+        {
+          "task": "前端报表页面对接接口",
+          "owner": "李航",
+          "owner_note": null,
+          "deadline": "待补充",
+          "original_text": "前端报表页面（已ready）对接接口 ｜ 李航"
+        },
+        {
+          "task": "底层表结构改造（自定义字段）",
+          "owner": "王磊",
+          "owner_note": null,
+          "deadline": "v2.4排期",
+          "original_text": "底层表结构改造（自定义字段）｜ 王磊 ｜ v2.4排期，评估3-4天"
+        }
+      ],
+      "risks": [
+        {
+          "description": "自定义字段需改动底层表结构，王磊评估需3-4天，时间窗口紧张",
+          "tag": "风险",
+          "has_disagreement": false,
+          "original_text": "自定义字段需改动底层表结构，王磊评估需3-4天，时间窗口紧张"
+        }
+      ]
+    },
+    {
+      "topic_id": "T2",
+      "topic_name": "登录页验证码问题",
+      "importance": "待关注",
+      "time_range": null,
+      "discussion_summary": "测试反馈偶尔刷不出，第三方服务偶发超时；王磊已加重试机制但未完全解决。",
+      "decisions": [
+        {
+          "content": "增加重试次数（现有基础上+1），暂不换服务商",
+          "confidence": "高",
+          "confidence_basis": "原文有明确决策词'先这样吧'，责任人明确",
+          "original_quote": "增加重试次数（现有基础上+1），暂不换服务商 ｜ 张薇 ｜ 置信度：高",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [
+        {
+          "task": "调整重试机制",
+          "owner": "王磊",
+          "owner_note": null,
+          "deadline": "尽快",
+          "original_text": "调整重试机制 ｜ 王磊 ｜ 尽快"
+        }
+      ],
+      "risks": [
+        {
+          "description": "换服务商来不及，重试非百分百解决，可能复现",
+          "tag": "风险",
+          "has_disagreement": false,
+          "original_text": "换服务商来不及，重试非百分百解决，可能复现"
+        }
+      ]
+    },
+    {
+      "topic_id": "T3",
+      "topic_name": "组件库升级",
+      "importance": "非核心",
+      "time_range": null,
+      "discussion_summary": "组件库版本老旧，API变更，后续维护成本递增。",
+      "decisions": [
+        {
+          "content": "若评估一天能完成，v2.3同步升级",
+          "confidence": "高",
+          "confidence_basis": "原文有明确决策词'行'，责任人明确",
+          "original_quote": "若评估一天能完成，v2.3同步升级 ｜ 张薇 ｜ 置信度：高（待李航确认后最终定）",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [
+        {
+          "task": "评估升级工作量及风险",
+          "owner": "李航",
+          "owner_note": null,
+          "deadline": "会后",
+          "original_text": "评估升级工作量及风险 ｜ 李航 ｜ 会后"
+        }
+      ],
+      "risks": []
+    },
+    {
+      "topic_id": "T4",
+      "topic_name": "UI按钮样式",
+      "importance": "非核心",
+      "time_range": null,
+      "discussion_summary": "按钮改为圆角，陈晨认为颜色偏深与整体风格不搭。",
+      "decisions": [
+        {
+          "content": "颜色调整暂不处理，先跑通功能",
+          "confidence": "高",
+          "confidence_basis": "原文有明确决策词'回头再说'",
+          "original_quote": "颜色回头再说吧，先把功能跑通",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [],
+      "risks": []
+    }
+  ],
+  "timeline": [
+    {
+      "time": null,
+      "speaker": "张薇",
+      "content": "会议开始，讨论v2.3版本功能排期",
+      "event_type": "话题转换",
+      "topic_id": "T1"
+    },
+    {
+      "time": null,
+      "speaker": "李航",
+      "content": "提议先做固定字段版本，v2.3上线",
+      "event_type": "决策节点",
+      "topic_id": "T1"
+    },
+    {
+      "time": null,
+      "speaker": "张薇",
+      "content": "同意并决策，自定义字段延至v2.4",
+      "event_type": "决策节点",
+      "topic_id": "T1"
+    },
+    {
+      "time": null,
+      "speaker": "王磊",
+      "content": "评估底层表结构改造需3-4天",
+      "event_type": "风险节点",
+      "topic_id": "T1"
+    },
+    {
+      "time": null,
+      "speaker": "张薇",
+      "content": "提出登录页验证码刷不出来问题",
+      "event_type": "话题转换",
+      "topic_id": "T2"
+    },
+    {
+      "time": null,
+      "speaker": "张薇",
+      "content": "决策增加重试次数，暂不换服务商",
+      "event_type": "决策节点",
+      "topic_id": "T2"
+    },
+    {
+      "time": null,
+      "speaker": "李航",
+      "content": "提出组件库版本过老希望升级",
+      "event_type": "话题转换",
+      "topic_id": "T3"
+    },
+    {
+      "time": null,
+      "speaker": "张薇",
+      "content": "指示若评估一天能完成则v2.3同步升级",
+      "event_type": "决策节点",
+      "topic_id": "T3"
+    },
+    {
+      "time": null,
+      "speaker": "陈晨",
+      "content": "提出按钮颜色与整体风格不搭",
+      "event_type": "话题转换",
+      "topic_id": "T4"
+    },
+    {
+      "time": null,
+      "speaker": "张薇",
+      "content": "指示颜色回头再说，先跑通功能",
+      "event_type": "决策节点",
+      "topic_id": "T4"
+    }
+  ]
+}

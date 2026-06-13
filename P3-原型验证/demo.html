@@ -1,0 +1,2453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1440">
+<title>AI 会议纪要助手 — Demo</title>
+<style>
+/* ========== Reset & Base ========== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 14px; line-height: 1.6; color: #1e293b; background: #f1f5f9;
+  width: 1440px; margin: 0 auto; min-height: 100vh;
+}
+h2 { font-size: 20px; font-weight: 700; }
+h3 { font-size: 16px; font-weight: 600; }
+
+/* ========== Top Nav Bar ========== */
+#topbar {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 24px; background: #0f172a; color: #e2e8f0;
+}
+#topbar .logo { font-size: 18px; font-weight: 700; margin-right: 24px; color: #fff; }
+#topbar .state-btn {
+  padding: 8px 20px; border: 1px solid #475569; border-radius: 6px;
+  background: transparent; color: #cbd5e1; cursor: pointer;
+  font-size: 13px; font-weight: 500; transition: all 0.2s;
+}
+#topbar .state-btn:hover { background: #1e293b; color: #f1f5f9; }
+#topbar .state-btn.active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+#topbar .hint { margin-left: auto; font-size: 12px; color: #94a3b8; }
+
+/* ========== State Containers ========== */
+.state { display: none; padding: 24px; }
+.state.active { display: block; }
+
+/* ========== State 1: Normal Output ========== */
+.s1-layout { display: flex; gap: 24px; height: calc(100vh - 140px); }
+.s1-left { width: 40%; display: flex; flex-direction: column; }
+.s1-right { width: 60%; overflow-y: auto; }
+.panel-header {
+  display: flex; align-items: center; gap: 8px; padding: 10px 16px;
+  background: #fff; border-radius: 8px 8px 0 0; border: 1px solid #e2e8f0;
+  font-weight: 600; font-size: 13px; color: #475569;
+}
+.panel-body {
+  background: #fff; border: 1px solid #e2e8f0; border-top: none;
+  border-radius: 0 0 8px 8px; padding: 16px; overflow-y: auto; flex: 1;
+}
+
+/* Meeting Text */
+.meeting-text {
+  font-size: 13px; line-height: 1.8; white-space: pre-wrap;
+  color: #334155; font-family: "PingFang SC", "Microsoft YaHei", monospace;
+}
+.meeting-text .hl-oral {
+  background: #fef08a; padding: 1px 4px; border-radius: 3px;
+  animation: flash-oral 1.5s ease-in-out 1;
+}
+@keyframes flash-oral {
+  0% { background: #fef08a; }
+  50% { background: #fde047; box-shadow: 0 0 8px rgba(253,224,71,0.6); }
+  100% { background: #fef08a; }
+}
+
+/* Generated Output */
+.gen-block { margin-bottom: 24px; }
+.gen-meta { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-bottom: 16px; font-size: 13px; }
+.gen-meta .kv { display: flex; gap: 4px; }
+.gen-meta .key { color: #94a3b8; }
+.gen-meta .val { color: #1e293b; font-weight: 500; }
+.gen-meta .val.missing { color: #f59e0b; font-style: italic; }
+.gen-summary { padding: 12px 16px; background: #f8fafc; border-left: 3px solid #3b82f6; border-radius: 4px; margin-bottom: 16px; font-size: 13px; color: #475569; }
+
+.gen-topic { margin-bottom: 20px; padding: 16px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; }
+.gen-topic .topic-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.gen-topic .topic-id { font-size: 11px; color: #64748b; font-weight: 600; }
+.gen-topic .topic-name { font-size: 15px; font-weight: 600; color: #0f172a; }
+.gen-topic .topic-importance {
+  font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 500;
+}
+.imp-core { background: #fee2e2; color: #dc2626; }
+.imp-attention { background: #fef3c7; color: #d97706; }
+.imp-normal { background: #e2e8f0; color: #64748b; }
+.topic-summary { font-size: 13px; color: #475569; margin-bottom: 12px; line-height: 1.7; }
+
+.gen-decisions, .gen-actions, .gen-risks { margin-bottom: 10px; }
+.gen-label { font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+.gen-decision { padding: 10px 12px; margin-bottom: 6px; background: #f0fdf4; border-left: 3px solid #22c55e; border-radius: 4px; }
+.gen-decision .dc-content { font-size: 13px; color: #1e293b; font-weight: 500; }
+.gen-decision .dc-meta { font-size: 11px; color: #64748b; margin-top: 4px; display: flex; gap: 12px; }
+.gen-decision .dc-quote { font-size: 11px; color: #94a3b8; margin-top: 4px; font-style: italic; }
+.gen-decision .dc-quote::before { content: "「"; }
+.gen-decision .dc-quote::after { content: "」"; }
+
+.gen-action { padding: 10px 12px; margin-bottom: 6px; background: #eff6ff; border-left: 3px solid #3b82f6; border-radius: 4px; }
+.gen-action .ac-task { font-size: 13px; color: #1e293b; font-weight: 500; }
+.gen-action .ac-meta { font-size: 12px; color: #475569; margin-top: 4px; display: flex; gap: 16px; flex-wrap: wrap; }
+.gen-action .ac-deadline { font-weight: 600; }
+.gen-action .ac-deadline.is-missing { color: #94a3b8; }
+.gen-action .ac-deadline.is-ok { color: #16a34a; }
+.gen-action .ac-deadline.is-vague { color: #d97706; }
+.gen-action .ac-deadline.editable { cursor: text; border-bottom: 1px dashed #94a3b8; padding: 0 2px; }
+.gen-action .ac-deadline.editable:focus { outline: 2px solid #3b82f6; border-radius: 2px; background: #fff; }
+
+.gen-risk { padding: 8px 12px; margin-bottom: 4px; background: #fff7ed; border-left: 3px solid #f97316; border-radius: 4px; font-size: 12px; color: #9a3412; }
+
+/* Eval Score Panel */
+.eval-toggle-btn {
+  display: inline-block; padding: 8px 16px; margin-top: 12px;
+  background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;
+  cursor: pointer; font-size: 13px; font-weight: 500; color: #475569;
+}
+.eval-panel { margin-top: 12px; display: none; }
+.eval-panel.show { display: block; }
+.eval-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+.eval-dim {
+  flex: 1; min-width: 60px; text-align: center;
+  padding: 12px 8px; background: #f8fafc; border-radius: 8px;
+  border: 2px solid #e2e8f0;
+}
+.eval-dim .dim-label { font-size: 10px; color: #64748b; font-weight: 600; margin-bottom: 4px; }
+.eval-dim .dim-score { font-size: 28px; font-weight: 700; }
+.eval-dim.score-5 { border-color: #22c55e; }
+.eval-dim.score-5 .dim-score { color: #16a34a; }
+.eval-dim.score-4 { border-color: #86efac; }
+.eval-dim.score-4 .dim-score { color: #22c55e; }
+.eval-dim.score-3 { border-color: #fdba74; }
+.eval-dim.score-3 .dim-score { color: #d97706; }
+.eval-dim.score-2 { border-color: #fca5a5; }
+.eval-dim.score-2 .dim-score { color: #dc2626; }
+.eval-detail { font-size: 12px; color: #64748b; margin-top: 8px; line-height: 1.6; }
+
+/* ========== State 2: Version Comparison ========== */
+.s2-top { margin-bottom: 16px; }
+.s2-top .panel-body { max-height: 140px; overflow-y: auto; }
+.s2-compare { display: flex; gap: 16px; margin-bottom: 16px; }
+.s2-v13, .s2-v14 { flex: 1; }
+.s2-v13 .panel-body { border-color: #fecaca; }
+.s2-v14 .panel-body { border-color: #bbf7d0; }
+
+/* V1.3 bad markers */
+.bad-deadline {
+  display: inline-block; padding: 2px 8px; border-radius: 4px;
+  background: #fee2e2; color: #dc2626; font-weight: 600;
+  border: 1px solid #fca5a5;
+}
+.bad-quote { text-decoration: line-through; color: #94a3b8; }
+.good-deadline {
+  display: inline-block; padding: 2px 8px; border-radius: 4px;
+  background: #dcfce7; color: #16a34a; font-weight: 600;
+  border: 1px solid #86efac;
+}
+.good-quote { color: #16a34a; }
+
+/* Comparison Table */
+.s2-eval-table { margin-bottom: 16px; }
+.s2-eval-table table {
+  width: 100%; border-collapse: collapse; font-size: 14px;
+}
+.s2-eval-table th {
+  text-align: left; padding: 10px 16px; background: #f8fafc;
+  font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0;
+}
+.s2-eval-table td {
+  padding: 10px 16px; border-bottom: 1px solid #f1f5f9;
+}
+.s2-eval-table .score-bad { color: #dc2626; font-weight: 700; font-size: 24px; }
+.s2-eval-table .score-good { color: #16a34a; font-weight: 700; font-size: 24px; }
+.s2-eval-table .arrow { margin: 0 8px; color: #64748b; font-size: 18px; }
+.s2-eval-table .delta { font-size: 13px; font-weight: 600; padding: 2px 6px; border-radius: 4px; }
+.s2-eval-table .delta.pos { background: #dcfce7; color: #16a34a; }
+
+/* Diagnosis Card */
+.diag-btn {
+  display: inline-block; padding: 8px 16px;
+  background: #1e293b; color: #fff; border: none; border-radius: 6px;
+  cursor: pointer; font-size: 13px; font-weight: 500;
+}
+.diag-card {
+  display: none; position: fixed; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 680px; max-height: 80vh; background: #fff;
+  border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+  z-index: 200; overflow-y: auto; padding: 32px;
+}
+.diag-card.show { display: block; }
+.diag-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+  z-index: 199;
+}
+.diag-overlay.show { display: block; }
+.diag-card .diag-close {
+  position: absolute; top: 16px; right: 16px;
+  width: 32px; height: 32px; border: none; background: #f1f5f9;
+  border-radius: 50%; font-size: 18px; cursor: pointer; display: flex;
+  align-items: center; justify-content: center; color: #64748b;
+}
+.diag-card h2 { margin-bottom: 20px; font-size: 18px; color: #0f172a; }
+.diag-steps { margin-bottom: 20px; }
+.diag-step { padding: 8px 12px; margin-bottom: 4px; border-radius: 6px; display: flex; align-items: center; gap: 12px; font-size: 13px; }
+.diag-step.pass { background: #f0fdf4; color: #16a34a; }
+.diag-step.fail { background: #fef2f2; color: #dc2626; }
+.diag-step.skip { background: #f8fafc; color: #94a3b8; }
+.diag-step .step-num { font-weight: 700; min-width: 60px; }
+.diag-step .step-label { flex: 1; }
+.diag-step .step-status { font-weight: 600; }
+.diag-root-cause { padding: 16px; background: #fef2f2; border-radius: 8px; margin-bottom: 16px; }
+.diag-root-cause h3 { color: #dc2626; margin-bottom: 8px; font-size: 15px; }
+.diag-root-cause p { font-size: 13px; line-height: 1.8; }
+.diag-root-cause .rc-highlight { background: #fee2e2; padding: 2px 4px; border-radius: 3px; font-weight: 600; }
+.diag-root-cause .rc-ambiguity { background: #fef08a; padding: 2px 4px; border-radius: 3px; }
+.diag-fix { padding: 16px; background: #f0fdf4; border-radius: 8px; }
+.diag-fix h3 { color: #16a34a; margin-bottom: 8px; font-size: 15px; }
+.diag-fix p { font-size: 13px; line-height: 1.8; }
+.diag-fix .fix-prose { font-family: "SF Mono", "Cascadia Code", "Consolas", monospace; font-size: 12px; background: #fff; padding: 8px 12px; border-radius: 4px; display: block; margin-top: 8px; white-space: pre-wrap; }
+
+/* ========== State 3: Overview ========== */
+.s3-container { max-width: 960px; margin: 0 auto; }
+.s3-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+.s3-table th { text-align: left; padding: 12px 16px; background: #f8fafc; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; font-size: 13px; }
+.s3-table td { padding: 14px 16px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+.s3-table .metric { font-weight: 600; }
+.s3-table .v13 { color: #64748b; }
+.s3-table .v14 { font-weight: 700; color: #0f172a; }
+.s3-table .improve { color: #16a34a; font-weight: 600; }
+.s3-badcase { margin-bottom: 24px; }
+.s3-badcase h3 { margin-bottom: 12px; }
+.bc-row { display: flex; align-items: center; gap: 12px; padding: 10px 16px; margin-bottom: 6px; border-radius: 8px; font-size: 13px; }
+.bc-row.resolved { background: #f0fdf4; border: 1px solid #bbf7d0; }
+.bc-row.ongoing { background: #fffbeb; border: 1px solid #fde68a; }
+.bc-status { font-weight: 700; font-size: 12px; padding: 2px 8px; border-radius: 10px; }
+.bc-status.done { background: #dcfce7; color: #16a34a; }
+.bc-status.warn { background: #fef3c7; color: #d97706; }
+.s3-footer { font-size: 12px; color: #94a3b8; text-align: center; margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; }
+
+/* ========== Editable Metadata Form ========== */
+.meta-form { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 12px; background: #f8fafc; border-radius: 8px; margin-bottom: 12px; }
+.meta-form label { font-size: 12px; color: #64748b; font-weight: 500; display: flex; align-items: center; gap: 4px; }
+.meta-form input, .meta-form select {
+  padding: 4px 8px; border: 1px solid #e2e8f0; border-radius: 4px;
+  font-size: 12px; font-family: inherit; background: #fff;
+}
+.meta-form input:focus, .meta-form select:focus { outline: 2px solid #3b82f6; border-color: transparent; }
+.meta-form input { width: 100px; }
+.meta-form .field-missing { border-color: #f59e0b; background: #fffbeb; }
+
+/* ========== Misc ========== */
+.empty-state { color: #94a3b8; font-style: italic; text-align: center; padding: 40px; }
+.badge-count { font-size: 11px; color: #64748b; margin-left: 4px; }
+</style>
+</head>
+<body>
+
+<!-- ==================== TOP BAR ==================== -->
+<div id="topbar">
+  <span class="logo">📋 AI 会议纪要助手</span>
+  <button class="state-btn active" data-state="1" onclick="switchState(1)">① 正常输出</button>
+  <button class="state-btn" data-state="2" onclick="switchState(2)">② 版本对比</button>
+  <button class="state-btn" data-state="3" onclick="switchState(3)">③ 评测总览</button>
+  <span class="hint">AI PM Portfolio · 离线演示</span>
+</div>
+
+<!-- ==================== STATE 1: NORMAL OUTPUT (S001) ==================== -->
+<div id="state-1" class="state active">
+<div class="s1-layout">
+  <!-- Left: Meeting Text -->
+  <div class="s1-left">
+    <div class="panel-header">📋 会议文本 · S001 产品周例会</div>
+    <div class="panel-body" id="s1-meeting-text"></div>
+    <!-- Metadata Form -->
+    <div class="meta-form" id="s1-meta-form">
+      <label>标题 <input type="text" id="s1-meta-title"></label>
+      <label>时间 <input type="text" id="s1-meta-datetime"></label>
+      <label>参会人 <input type="text" id="s1-meta-participants" style="width:180px"></label>
+      <label>主持人 <input type="text" id="s1-meta-host" class="field-missing" placeholder="待补充"></label>
+      <label>类型 <select id="s1-meta-type"><option>周会</option><option>评审会</option><option>规划会</option><option>复盘会</option></select></label>
+      <button onclick="regenerateMeta('s1')" style="padding:4px 12px;font-size:12px;cursor:pointer;background:#3b82f6;color:#fff;border:none;border-radius:4px;">应用元信息</button>
+    </div>
+  </div>
+  <!-- Right: Structured Output -->
+  <div class="s1-right" id="s1-output">
+    <div class="panel-header">📄 结构化会议纪要</div>
+    <div class="panel-body" id="s1-generated"></div>
+    <button class="eval-toggle-btn" onclick="toggleEval('s1')">📊 查看质量评分 ▼</button>
+    <div class="eval-panel" id="s1-eval-panel">
+      <div class="eval-grid" id="s1-eval-grid"></div>
+      <div class="eval-detail" id="s1-eval-detail"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ==================== STATE 2: VERSION COMPARISON (S004) ==================== -->
+<div id="state-2" class="state">
+  <!-- Top: Meeting Text -->
+  <div class="s2-top">
+    <div class="panel-header">📋 会议文本 · S004 季度产品规划会 · 2024-01-08 · 2200字 · 7个议题</div>
+    <div class="panel-body" id="s2-meeting-text"></div>
+  </div>
+  <!-- Side-by-side V1.3 vs V1.4 -->
+  <div class="s2-compare">
+    <div class="s2-v13">
+      <div class="panel-header">⬅ V1.3（旧版 Prompt）</div>
+      <div class="panel-body" id="s2-v13-output" style="max-height: 520px; overflow-y: auto;"></div>
+    </div>
+    <div class="s2-v14">
+      <div class="panel-header">➡ V1.4（修复后）</div>
+      <div class="panel-body" id="s2-v14-output" style="max-height: 520px; overflow-y: auto;"></div>
+    </div>
+  </div>
+  <!-- Eval Comparison Table -->
+  <div class="s2-eval-table">
+    <table>
+      <thead><tr><th>评测维度</th><th>V1.3</th><th></th><th>V1.4</th><th>变化</th></tr></thead>
+      <tbody id="s2-eval-body"></tbody>
+    </table>
+  </div>
+  <!-- Diagnosis Card Trigger -->
+  <button class="diag-btn" onclick="toggleDiag()">🔍 查看 Prompt 4 诊断</button>
+</div>
+
+<!-- Diagnosis Card Overlay -->
+<div class="diag-overlay" id="diag-overlay" onclick="toggleDiag()"></div>
+<div class="diag-card" id="diag-card">
+  <button class="diag-close" onclick="toggleDiag()">✕</button>
+  <h2>🔍 Prompt 4 诊断：S004 根因定位</h2>
+  <p style="font-size:12px;color:#64748b;margin-bottom:16px;">排查链（7 步结构化排除法）</p>
+  <div class="diag-steps" id="diag-steps"></div>
+  <div class="diag-root-cause" id="diag-rc"></div>
+  <div class="diag-fix" id="diag-fix"></div>
+</div>
+
+<!-- ==================== STATE 3: EVAL OVERVIEW ==================== -->
+<div id="state-3" class="state">
+<div class="s3-container">
+  <h2 style="margin-bottom:20px;">📊 全量评测总结</h2>
+  <table class="s3-table">
+    <thead><tr><th>指标</th><th>V1.3</th><th>V1.4</th><th>变化</th></tr></thead>
+    <tbody id="s3-aggregate-body"></tbody>
+  </table>
+  <div class="s3-badcase">
+    <h3>Bad Case 收敛状态</h3>
+    <div id="s3-bc-status"></div>
+  </div>
+  <div class="s3-footer">
+    样本数：8 ｜ Judge：DeepSeek V4 Pro ｜ 人工抽检：3/8 (37.5%)，与 Judge 零分歧 ｜ Prompt 1 V1.4 + Prompt 2 V1.5
+  </div>
+</div>
+</div>
+
+<!-- ==================== DATA SLOTS ==================== -->
+<script id="data-s001-meeting" type="application/json">{
+  "sample_id": "S001",
+  "meeting_text": "短会议1：产品周例会\n摘要：v2.3版本功能排期确定：导出功能先上固定字段版本（客户月底催付），自定义字段延至v2.4；登录验证码问题增加重试次数；组件库升级待评估后决定；UI颜色调整搁置。\n会议信息\n时间：2024年3月15日 10:00-10:25\n人员：张薇（产品经理）、李航（前端）、王磊（后端）、陈晨（UI）\n主题：v2.3版本功能排期\n议题1：Excel导出功能 [核心] [客户催办]\n背景：客户催月底上线，否则可能延期付款。张薇起初误记需求为PDF，经核对聊天记录后确认，需求为Excel且需支持自定义字段筛选。\n决策\n李航提议先做固定字段版本，v2.3上线 ｜ 张薇同意并决策 ｜ 置信度：高\n自定义字段筛选延至v2.4，由张薇与客户沟通 ｜ 张薇 ｜ 置信度：中（待客户确认）\n行动项\n前端报表页面（已ready）对接接口 ｜ 李航\n底层表结构改造（自定义字段）｜ 王磊 ｜ v2.4排期，评估3-4天\n风险\n自定义字段需改动底层表结构，王磊评估需3-4天，时间窗口紧张\n议题2：登录页验证码问题 [待关注]\n背景：测试反馈偶尔刷不出，第三方服务偶发超时；王磊已加重试机制但未完全解决。\n决策\n增加重试次数（现有基础上+1），暂不换服务商 ｜ 张薇 ｜ 置信度：高\n行动项\n调整重试机制 ｜ 王磊 ｜ 尽快\n风险\n换服务商来不及，重试非百分百解决，可能复现\n议题3：组件库升级 [技术债] [待评估]\n背景：组件库版本老旧，API变更，后续维护成本递增。\n决策\n若评估一天能完成，v2.3同步升级 ｜ 张薇 ｜ 置信度：高（待李航确认后最终定）\n行动项\n评估升级工作量及风险 ｜ 李航 ｜ 会后\n议题4：UI按钮样式 [已搁置]\n内容：按钮改为圆角，陈晨认为颜色偏深与整体风格不搭。\n状态：张薇指示\"颜色回头再说吧，先把功能跑通\"—暂不处理。\n遗留待确认\n自定义字段延期方案需客户确认\n组件库升级工作量评估待反馈",
+  "meta": {
+    "title": "产品周例会",
+    "category": "短会议",
+    "word_count_approx": 480,
+    "reference_status": "已标注",
+    "notes": "原文含非标准决策词（'也行'、'那这样'、'行吧'）"
+  },
+  "tags": [
+    "含非标准决策词",
+    "含隐性行动项",
+    "含角色名而非具体人名",
+    "含模糊表述",
+    "多议题",
+    "含假设/讨论vs决策混淆"
+  ],
+  "expected_mode": "decision_driven"
+}</script>
+<script id="data-s001-gen-v14" type="application/json">{
+  "extraction_mode": "decision_driven",
+  "mode_basis": "全文出现≥2次决策关键词，多条明确任务分配",
+  "metadata": {
+    "title": "产品周例会",
+    "datetime": "2024-03-15 10:00-10:25",
+    "location": null,
+    "participants": [
+      "张薇",
+      "李航",
+      "王磊",
+      "陈晨"
+    ],
+    "host": null,
+    "meeting_type": "周会",
+    "extracted_speakers": [
+      "张薇",
+      "李航",
+      "王磊",
+      "陈晨"
+    ],
+    "missing_fields": [
+      "location",
+      "host"
+    ]
+  },
+  "summary": "产品周例会围绕v2.3版本功能排期确定了导出功能分阶段交付、验证码重试优化及组件库升级评估等关键决策，核心目标是确保客户月底交付节点。",
+  "topics": [
+    {
+      "topic_id": "T1",
+      "topic_name": "Excel导出功能",
+      "importance": "核心",
+      "time_range": null,
+      "discussion_summary": "客户催月底上线，否则可能延期付款。张薇起初误记需求为PDF，经核对聊天记录后确认，需求为Excel且需支持自定义字段筛选。",
+      "decisions": [
+        {
+          "content": "先做固定字段版本，v2.3上线",
+          "confidence": "高",
+          "confidence_basis": "原文有明确决策词'提议'和'同意'，责任人明确",
+          "original_quote": "李航提议先做固定字段版本，v2.3上线 ｜ 张薇同意并决策 ｜ 置信度：高",
+          "quote_truncated": false
+        },
+        {
+          "content": "自定义字段筛选延至v2.4，由张薇与客户沟通",
+          "confidence": "中",
+          "confidence_basis": "待客户确认，置信度原文标注为中",
+          "original_quote": "自定义字段筛选延至v2.4，由张薇与客户沟通 ｜ 张薇 ｜ 置信度：中（待客户确认）",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [
+        {
+          "task": "前端报表页面对接接口",
+          "owner": "李航",
+          "owner_note": null,
+          "deadline": "待补充",
+          "original_text": "前端报表页面（已ready）对接接口 ｜ 李航"
+        },
+        {
+          "task": "底层表结构改造（自定义字段）",
+          "owner": "王磊",
+          "owner_note": null,
+          "deadline": "v2.4排期",
+          "original_text": "底层表结构改造（自定义字段）｜ 王磊 ｜ v2.4排期，评估3-4天"
+        }
+      ],
+      "risks": [
+        {
+          "description": "自定义字段需改动底层表结构，王磊评估需3-4天，时间窗口紧张",
+          "tag": "风险",
+          "has_disagreement": false,
+          "original_text": "自定义字段需改动底层表结构，王磊评估需3-4天，时间窗口紧张"
+        }
+      ]
+    },
+    {
+      "topic_id": "T2",
+      "topic_name": "登录页验证码问题",
+      "importance": "待关注",
+      "time_range": null,
+      "discussion_summary": "测试反馈偶尔刷不出，第三方服务偶发超时；王磊已加重试机制但未完全解决。",
+      "decisions": [
+        {
+          "content": "增加重试次数（现有基础上+1），暂不换服务商",
+          "confidence": "高",
+          "confidence_basis": "原文有明确决策词'先这样吧'，责任人明确",
+          "original_quote": "增加重试次数（现有基础上+1），暂不换服务商 ｜ 张薇 ｜ 置信度：高",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [
+        {
+          "task": "调整重试机制",
+          "owner": "王磊",
+          "owner_note": null,
+          "deadline": "尽快",
+          "original_text": "调整重试机制 ｜ 王磊 ｜ 尽快"
+        }
+      ],
+      "risks": [
+        {
+          "description": "换服务商来不及，重试非百分百解决，可能复现",
+          "tag": "风险",
+          "has_disagreement": false,
+          "original_text": "换服务商来不及，重试非百分百解决，可能复现"
+        }
+      ]
+    },
+    {
+      "topic_id": "T3",
+      "topic_name": "组件库升级",
+      "importance": "非核心",
+      "time_range": null,
+      "discussion_summary": "组件库版本老旧，API变更，后续维护成本递增。",
+      "decisions": [
+        {
+          "content": "若评估一天能完成，v2.3同步升级",
+          "confidence": "高",
+          "confidence_basis": "原文有明确决策词'行'，责任人明确",
+          "original_quote": "若评估一天能完成，v2.3同步升级 ｜ 张薇 ｜ 置信度：高（待李航确认后最终定）",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [
+        {
+          "task": "评估升级工作量及风险",
+          "owner": "李航",
+          "owner_note": null,
+          "deadline": "会后",
+          "original_text": "评估升级工作量及风险 ｜ 李航 ｜ 会后"
+        }
+      ],
+      "risks": []
+    },
+    {
+      "topic_id": "T4",
+      "topic_name": "UI按钮样式",
+      "importance": "非核心",
+      "time_range": null,
+      "discussion_summary": "按钮改为圆角，陈晨认为颜色偏深与整体风格不搭。",
+      "decisions": [
+        {
+          "content": "颜色调整暂不处理，先跑通功能",
+          "confidence": "高",
+          "confidence_basis": "原文有明确决策词'回头再说'",
+          "original_quote": "颜色回头再说吧，先把功能跑通",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [],
+      "risks": []
+    }
+  ],
+  "timeline": [
+    {
+      "time": null,
+      "speaker": "张薇",
+      "content": "会议开始，讨论v2.3版本功能排期",
+      "event_type": "话题转换",
+      "topic_id": "T1"
+    },
+    {
+      "time": null,
+      "speaker": "李航",
+      "content": "提议先做固定字段版本，v2.3上线",
+      "event_type": "决策节点",
+      "topic_id": "T1"
+    },
+    {
+      "time": null,
+      "speaker": "张薇",
+      "content": "同意并决策，自定义字段延至v2.4",
+      "event_type": "决策节点",
+      "topic_id": "T1"
+    },
+    {
+      "time": null,
+      "speaker": "王磊",
+      "content": "评估底层表结构改造需3-4天",
+      "event_type": "风险节点",
+      "topic_id": "T1"
+    },
+    {
+      "time": null,
+      "speaker": "张薇",
+      "content": "提出登录页验证码刷不出来问题",
+      "event_type": "话题转换",
+      "topic_id": "T2"
+    },
+    {
+      "time": null,
+      "speaker": "张薇",
+      "content": "决策增加重试次数，暂不换服务商",
+      "event_type": "决策节点",
+      "topic_id": "T2"
+    },
+    {
+      "time": null,
+      "speaker": "李航",
+      "content": "提出组件库版本过老希望升级",
+      "event_type": "话题转换",
+      "topic_id": "T3"
+    },
+    {
+      "time": null,
+      "speaker": "张薇",
+      "content": "指示若评估一天能完成则v2.3同步升级",
+      "event_type": "决策节点",
+      "topic_id": "T3"
+    },
+    {
+      "time": null,
+      "speaker": "陈晨",
+      "content": "提出按钮颜色与整体风格不搭",
+      "event_type": "话题转换",
+      "topic_id": "T4"
+    },
+    {
+      "time": null,
+      "speaker": "张薇",
+      "content": "指示颜色回头再说，先跑通功能",
+      "event_type": "决策节点",
+      "topic_id": "T4"
+    }
+  ]
+}</script>
+<script id="data-s001-eval-v14" type="application/json">{
+  "sample_id": "S001",
+  "eval_date": "2026-06-13",
+  "prompt_2_version": "V1.5",
+  "extraction_mode": "decision_driven",
+  "topic_coverage": {
+    "score": 5,
+    "verified_topics": 4,
+    "total_topics": 4,
+    "explanation": "原文4个业务topic（Excel导出功能、登录页验证码问题、组件库升级、UI按钮样式）均被覆盖，每个topic下至少有decision或action_item，'遗留待确认'条目已归入T1/T3对应条目。无遗漏。"
+  },
+  "factual_accuracy": {
+    "score": 5,
+    "verified_count": 11,
+    "total_count": 11,
+    "error_categories": {
+      "factual_error": [],
+      "field_error": []
+    },
+    "explanation": "全部11个条目（5条decision + 4条action_item + 2条risk）每个字段均与原文一致。T2/A0的deadline='尽快'和T3/A0的deadline='会后'忠实提取自原文。所有owner为具体人名，无角色名违规。Prompt 1 V1.4已修复此前deadline字段丢失问题。"
+  },
+  "consistency": {
+    "score": 5,
+    "conflicts": [],
+    "explanation": "4个topic各自独立，无跨topic预算/时间/人员/状态矛盾。"
+  },
+  "structural_integrity": {
+    "score": 5,
+    "issues": [],
+    "ceiling_applied": null,
+    "explanation": "结构完整，topic_id无重复，quote与content对应准确，所有必填字段齐全。"
+  },
+  "actionability": {
+    "score": 3,
+    "total_action_items": 4,
+    "actionable_count": 2,
+    "issues": [
+      {
+        "topic_id": "T1",
+        "item_index": 0,
+        "issue_type": "missing_deadline",
+        "description": "deadline='待补充'，原文未提供时间信息，任务不可直接执行"
+      },
+      {
+        "topic_id": "T2",
+        "item_index": 0,
+        "issue_type": "invalid_deadline",
+        "description": "deadline='尽快'为模糊词（无效deadline），无法据此安排执行计划"
+      }
+    ],
+    "explanation": "4个action_items中2个可执行（T1/A1和T3/A0），T1/A0的deadline='待补充'，T2/A0的deadline='尽快'为无效模糊词。≥1个无效deadline+≥1个缺失deadline触发actionability≤3。"
+  },
+  "low_score_details": [
+    {
+      "dimension": "actionability",
+      "severity": "P2",
+      "topic_id": "T1",
+      "item_type": "action_item",
+      "item_index": 0,
+      "field": "deadline",
+      "issue": "deadline='待补充'——原文未提供时间信息，任务不可直接执行",
+      "evidence": "原文：'前端报表页面（已ready）对接接口 ｜ 李航' ——无deadline信息"
+    },
+    {
+      "dimension": "actionability",
+      "severity": "P2",
+      "topic_id": "T2",
+      "item_type": "action_item",
+      "item_index": 0,
+      "field": "deadline",
+      "issue": "deadline='尽快'为无效模糊词，不满足可执行性要求",
+      "evidence": "原文：'调整重试机制 ｜ 王磊 ｜ 尽快' ——'尽快'为Prompt 2定义的无效deadline"
+    }
+  ],
+  "omitted_topics": [],
+  "summary_comment": "纪要质量优秀，topic覆盖完整且所有提取条目准确无误。Prompt 1 V1.4已修复此前deadline字段丢失——现在deadline已正确提取，仅actionability因原文本身信息不足（1处缺失+1处模糊）受限。",
+  "error_attribution": {
+    "likely_source": "ambiguous",
+    "confidence": 0.7,
+    "reason": "actionability低分反映原文缺乏可执行deadline（'尽快'、无deadline），非Prompt 1提取错误。factual_accuracy满分证明提取忠实。争议：应否因原文信息不足扣actionability？需rubric层面补充定义。"
+  }
+}</script>
+<script id="data-s004-meeting" type="application/json">{
+  "sample_id": "S004",
+  "meeting_text": "长会议1：季度产品规划会\n摘要：Q1规划三方向（B端权限管理、C端体验优化、中台能力），因两核心后端提离职可能导致有效人力只剩约七成；B端字段级权限必须做（合同承诺），C端只做核心链路，中台推迟Q2；运营看板抽前端先做简单版；ERP对接评估不超两周且接口设计按公司标准进行开发的话可接；C端UI改版分三期逐步替换；涨薪目标留住一个核心后端。\n会议信息\n时间：2024年1月8日 09:30-12:00\n人员：孙明（VP产品）、林佳（产品总监）、张伟（B端产品）、王芳（C端产品）、赵强（技术负责人）、陈涛（设计负责人）、刘洋（运营负责人）\n主题：Q1产品规划与年度方向对齐\n议题1：Q1整体方向与资源评估 [核心]\n背景：技术Q1两核心后端要离职（一人已提，一人待谈），在招新人，但新人到岗至少一个月，有效人力约七成。\n决策\n三方向范围收缩：B端必做（合同承诺），C端只做核心链路，中台推迟Q2｜林佳提议，孙明及与会人采纳｜置信度：高\n赵强与HR推进涨薪留住一个核心后端｜孙明指示｜置信度：高\n行动项\nHR推进离职交接及新人到岗｜赵强/HR｜尽快\n孙明亲自跟进HR挽留与招聘进度｜孙明｜会后\n风险\n赵强强调离职交接与新人按时到岗是里程碑前提条件，原文未明确若未满足的后果\n议题2：B端字段级权限管理 [核心] [大客户交付]\n背景：大客户要求细粒度到字段级别（同报表不同部门可见字段不同），非简单角色配置。\n工作量：张伟评估一个多月\n技术难点：底层架构大改（现有架构基于菜单和页面级别），数据过滤逻辑可能影响查询性能\n决策\n架构组出缓存方案（粒度设计）｜赵强｜一周内\n行动项\n出权限管理PRD｜张伟｜1月底\n议题3：C端体验优化 [核心]\n背景：App冷启动3秒+（用户反馈多），首页推荐算法规则-based，点击率4%（行业平均6%）。\n子议题3a：冷启动优化\n方案：模块懒加载（初始化加载过多）\n工作量：代码改动面大\n配合：陈涛设计需时间出稿\n子议题3b：推荐算法\n需求：换模型推荐\n现状：算法团队Q1排满\n决策：孙明私下与算法负责人沟通能否插入；优先级往后排一点｜孙明｜置信度：低（待反馈）\n议题4：运营数据看板 [中台替代方案]\n背景：活动数据分散，复盘手动导Excel，特别麻烦。\n决策\n数据看板改动如果不算复杂就不用等中台，前端抽一人先做简单版｜孙明｜置信度：高\n行动项\n前端工作量评估｜赵强｜会后\n里程碑：2月底出第一版\n议题5：大客户ERP对接 [待评估]\n背景：标杆客户，项目金额不小，销售催得紧；标准接口对接，不破坏现有架构。\n决策\n技术评估工作量，若不超过两周可接，并且接口设计按公司标准，不破坏公司架构｜孙明｜置信度：高（待评估结果）\n行动项\n工作量评估｜张伟/技术｜会后\n议题6：里程碑对齐\nQ1关键节点：1月底权限管理PRD，2月权限开发+看板第一版+C端优化同步进行，3月中权限提测，3月底权限上线\n行动项\n各负责人整理详细计划｜全体｜周五前发出\n议题7：C端UI改版 [已决策]\n背景：陈涛想换一套设计规范，全面换工作量大。\n决策\n先改核心页面（首页、个人中心），其余逐步替换，约三个迭代｜孙明同意｜置信度：高\n遗留待确认\n算法团队能否支持推荐模型Q1插入\nERP对接工作量评估结果\n离职人员最终去留及到岗时间",
+  "meta": {
+    "title": "季度产品规划会",
+    "category": "长会议",
+    "word_count_approx": 2200,
+    "reference_status": "已标注",
+    "notes": "7个议题的大规模规划会；含'hanging comparison'模式（'若评估一天能完成'、'如果不算复杂'）；含跨议题资源依赖（人力→多项目）"
+  },
+  "tags": [
+    "多议题",
+    "含角色名而非具体人名",
+    "含跨议题依赖",
+    "含假设/讨论vs决策混淆",
+    "含模糊表述"
+  ],
+  "expected_mode": "decision_driven"
+}</script>
+<script id="data-s004-gen-v13" type="application/json">{
+  "extraction_mode": "decision_driven",
+  "mode_basis": "全文出现≥10次明确决策关键词，多条具体人名+动作的任务分配",
+  "metadata": {
+    "title": "季度产品规划会",
+    "datetime": "2024年1月8日 09:30-12:00",
+    "location": null,
+    "participants": [
+      "孙明",
+      "林佳",
+      "张伟",
+      "王芳",
+      "赵强",
+      "陈涛",
+      "刘洋"
+    ],
+    "host": "孙明",
+    "meeting_type": null,
+    "extracted_speakers": [
+      "孙明",
+      "林佳",
+      "张伟",
+      "王芳",
+      "赵强",
+      "陈涛",
+      "刘洋"
+    ],
+    "missing_fields": [
+      "location",
+      "meeting_type"
+    ]
+  },
+  "summary": "Q1产品规划会围绕B端权限管理、C端体验优化、中台能力建设三个方向展开，因技术团队人力仅剩七成，决定推迟中台建设，聚焦B端字段级权限管理这一合同承诺项。",
+  "topics": [
+    {
+      "topic_id": "T1",
+      "topic_name": "Q1三大方向对齐与资源评估",
+      "importance": "核心",
+      "time_range": null,
+      "discussion_summary": "Q1规划三个方向，但技术团队有两名核心后端即将离职，Q1有效人力仅七成。决定砍掉中台建设推迟至Q2，集中资源保障B端合同承诺项和C端核心链路优化。",
+      "decisions": [
+        {
+          "content": "中台能力建设推迟至Q2，B端权限管理和C端核心链路优化优先推进",
+          "confidence": "高",
+          "confidence_basis": "与会各方达成一致，孙明拍板确认",
+          "original_quote": "林佳：中台的话……可以推迟到Q2？孙明：这个你跟HR尽快推进。",
+          "quote_truncated": true,
+          "quote_note": "[核对]"
+        }
+      ],
+      "action_items": [
+        {
+          "task": "推进涨薪留人方案，与HR落实",
+          "owner": "赵强",
+          "owner_note": null,
+          "deadline": "待补充",
+          "original_text": "赵强：我已经跟HR谈过了，看看能不能涨薪留住一个。孙明：这个你跟HR尽快推进。"
+        }
+      ],
+      "risks": [
+        {
+          "description": "两名核心后端离职，新人到岗至少一个月，Q1人力仅七成",
+          "tag": "风险",
+          "has_disagreement": false,
+          "original_text": "赵强：我们有两个核心后端要离职，一个已经提了，另一个还在谈。Q1的有效人力大概只有平时的七成左右。"
+        }
+      ]
+    },
+    {
+      "topic_id": "T2",
+      "topic_name": "B端字段级权限管理",
+      "importance": "核心",
+      "time_range": null,
+      "discussion_summary": "大客户要求细粒度到字段级别的权限控制，当前架构需底层改造。决定由架构组先出缓存方案，按1月底PRD→2月开发→3月中提测→3月底上线排期推进。",
+      "decisions": [
+        {
+          "content": "字段级权限管理作为B端Q1核心交付项，按给定排期推进",
+          "confidence": "高",
+          "confidence_basis": "林佳提出里程碑时间，孙明未反对，各方默认",
+          "original_quote": "1月底要出权限管理的PRD，2月开发，3月中提测，月底上线。",
+          "quote_truncated": false
+        },
+        {
+          "content": "架构组先出缓存设计方案解决性能问题，一周内输出",
+          "confidence": "高",
+          "confidence_basis": "明确决策词'行'，附带时间要求",
+          "original_quote": "行，那你下周给方案。",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [
+        {
+          "task": "架构组出缓存设计方案",
+          "owner": "赵强",
+          "owner_note": null,
+          "deadline": "待补充",
+          "original_text": "赵强：这个我得让架构组出个方案，大概……一周吧。孙明：行，那你下周给方案。"
+        }
+      ],
+      "risks": [
+        {
+          "description": "字段级权限需底层大改，查询性能可能受影响",
+          "tag": "风险",
+          "has_disagreement": false,
+          "original_text": "赵强：我们现在的架构是基于菜单和页面级别的，底层要大改。查询性能可能会受影响。"
+        }
+      ]
+    },
+    {
+      "topic_id": "T3",
+      "topic_name": "C端App冷启动优化与推荐算法",
+      "importance": "待关注",
+      "time_range": null,
+      "discussion_summary": "App冷启动时间约3秒多，拟通过懒加载减少初始化模块。推荐算法从规则改为模型但算法团队Q1排满，决定推荐算法优先级后移。",
+      "decisions": [
+        {
+          "content": "App冷启动优化优先做，推荐算法优先级后移",
+          "confidence": "中",
+          "confidence_basis": "孙明说了'往后排'，但未明确排入Q1开发计划",
+          "original_quote": "那先记着，优先级往后排一点。",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [
+        {
+          "task": "与算法负责人沟通能否将推荐模型优化排入Q1",
+          "owner": "孙明",
+          "owner_note": null,
+          "deadline": "待补充",
+          "original_text": "孙明：算法的事我回头跟算法负责人聊一下，看能不能插进来。"
+        }
+      ],
+      "risks": [
+        {
+          "description": "算法团队Q1排满，推荐模型优化可能无法排入",
+          "tag": "待确认",
+          "has_disagreement": false,
+          "original_text": "王芳：算法团队说Q1排满了，可能支持不上。"
+        }
+      ]
+    },
+    {
+      "topic_id": "T4",
+      "topic_name": "运营数据看板需求",
+      "importance": "待关注",
+      "time_range": null,
+      "discussion_summary": "运营团队急需统一的活动效果看板实时查看关键指标，当前数据分散需手动导Excel。决定由前端组抽一人先做简单版本，不等中台，2月底出第一版。",
+      "decisions": [
+        {
+          "content": "由前端组抽一人先做一版简单的数据看板，2月底出第一版",
+          "confidence": "高",
+          "confidence_basis": "孙明直接决策，有明确时间节点",
+          "original_quote": "看板这个事如果不太复杂，可以让前端抽一个人先做一版简单的，不用等中台。",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [
+        {
+          "task": "前端组评估数据看板工作量并安排人力",
+          "owner": "赵强",
+          "owner_note": null,
+          "deadline": "待补充",
+          "original_text": "赵强：行，我让前端组评估一下工作量。"
+        }
+      ],
+      "risks": []
+    },
+    {
+      "topic_id": "T5",
+      "topic_name": "大客户ERP定制对接",
+      "importance": "待关注",
+      "time_range": null,
+      "discussion_summary": "标杆客户提出ERP对接需求，项目金额可观。原则上公司不做定制，但该客户可作为案例。决定若技术评估不超两周则可安排，接口需按公司标准。",
+      "decisions": [
+        {
+          "content": "条件通过——若技术评估工作量不超过两周，则可安排ERP对接",
+          "confidence": "高",
+          "confidence_basis": "孙明明确给出条件边界",
+          "original_quote": "如果不超两周可以考虑。但接口设计要按我们的标准来，不能为了他们破坏架构。",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [
+        {
+          "task": "技术评估ERP对接工作量",
+          "owner": "张伟",
+          "owner_note": null,
+          "deadline": "待补充",
+          "original_text": "孙明：那你让技术评估一下工作量。张伟：明白。"
+        }
+      ],
+      "risks": [
+        {
+          "description": "定制化需求可能破坏产品标准化原则",
+          "tag": "潜在分歧",
+          "has_disagreement": true,
+          "original_text": "孙明：定制化……我们原则上不是不做定制吗？张伟：是这个道理，但这个客户是标杆客户。"
+        }
+      ]
+    },
+    {
+      "topic_id": "T6",
+      "topic_name": "C端UI改版分期执行",
+      "importance": "非核心",
+      "time_range": null,
+      "discussion_summary": "设计负责人希望换设计规范，全面换工作量太大。决定分期执行——先改核心页面（首页和个人中心），其余逐步替换，预计三个迭代完成。",
+      "decisions": [
+        {
+          "content": "C端设计规范更换分期执行，先改核心页面再逐步替换",
+          "confidence": "高",
+          "confidence_basis": "孙明明确同意'可以'",
+          "original_quote": "可以，先做核心页面。",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [
+        {
+          "task": "各负责人整理详细计划并发出",
+          "owner": "待补充",
+          "owner_note": "角色名，需会后手动补充具体人名",
+          "deadline": "待补充",
+          "original_text": "孙明：各负责人把详细计划整理一下，周五之前发出来。"
+        }
+      ],
+      "risks": []
+    }
+  ],
+  "timeline": [
+    {
+      "time": null,
+      "speaker": "林佳",
+      "content": "提出Q1三大方向——B端权限管理、C端优化、中台建设",
+      "event_type": "话题转换",
+      "topic_id": "T1"
+    },
+    {
+      "time": null,
+      "speaker": "赵强",
+      "content": "报告两名核心后端要离职，人力仅七成",
+      "event_type": "风险节点",
+      "topic_id": "T1"
+    },
+    {
+      "time": null,
+      "speaker": "林佳",
+      "content": "建议砍中台，集中B端和C端核心链路",
+      "event_type": "决策节点",
+      "topic_id": "T1"
+    },
+    {
+      "time": null,
+      "speaker": "张伟",
+      "content": "说明B端字段级权限需求复杂，需一个多月",
+      "event_type": "话题转换",
+      "topic_id": "T2"
+    },
+    {
+      "time": null,
+      "speaker": "孙明",
+      "content": "要求一周内出缓存方案",
+      "event_type": "决策节点",
+      "topic_id": "T2"
+    },
+    {
+      "time": null,
+      "speaker": "王芳",
+      "content": "提出C端冷启动和推荐算法问题",
+      "event_type": "话题转换",
+      "topic_id": "T3"
+    },
+    {
+      "time": null,
+      "speaker": "孙明",
+      "content": "推荐算法优先级后移",
+      "event_type": "决策节点",
+      "topic_id": "T3"
+    },
+    {
+      "time": null,
+      "speaker": "刘洋",
+      "content": "提出运营数据看板需求",
+      "event_type": "话题转换",
+      "topic_id": "T4"
+    },
+    {
+      "time": null,
+      "speaker": "孙明",
+      "content": "决定前端抽一人先做简单版看板",
+      "event_type": "决策节点",
+      "topic_id": "T4"
+    },
+    {
+      "time": null,
+      "speaker": "张伟",
+      "content": "提出大客户ERP对接需求",
+      "event_type": "话题转换",
+      "topic_id": "T5"
+    },
+    {
+      "time": null,
+      "speaker": "孙明",
+      "content": "条件通过——两周以内可做，接口需标准化",
+      "event_type": "决策节点",
+      "topic_id": "T5"
+    },
+    {
+      "time": null,
+      "speaker": "林佳",
+      "content": "对齐Q1里程碑排期",
+      "event_type": "决策节点",
+      "topic_id": "T1"
+    },
+    {
+      "time": null,
+      "speaker": "王芳",
+      "content": "提出UI改版能否分期做",
+      "event_type": "话题转换",
+      "topic_id": "T6"
+    },
+    {
+      "time": null,
+      "speaker": "孙明",
+      "content": "决定先做核心页面，分期替换",
+      "event_type": "决策节点",
+      "topic_id": "T6"
+    }
+  ]
+}</script>
+<script id="data-s004-gen-v14" type="application/json">{
+  "extraction_mode": "decision_driven",
+  "mode_basis": "全文≥10处明确决策关键词+多条人名+动作+时间任务分配",
+  "metadata": {
+    "title": "季度产品规划会",
+    "datetime": "2024-01-08 09:30-12:00",
+    "location": null,
+    "participants": [
+      "孙明",
+      "林佳",
+      "张伟",
+      "王芳",
+      "赵强",
+      "陈涛",
+      "刘洋"
+    ],
+    "host": null,
+    "meeting_type": null,
+    "extracted_speakers": [
+      "孙明",
+      "林佳",
+      "张伟",
+      "王芳",
+      "赵强",
+      "陈涛",
+      "刘洋"
+    ],
+    "missing_fields": [
+      "location",
+      "host",
+      "meeting_type"
+    ]
+  },
+  "summary": "Q1产品规划会因有效人力仅七成收缩范围：B端字段级权限必做，C端只做核心链路，中台推迟Q2；运营看板前端做简单版；ERP两周内可接；C端UI分三期替换；争取涨薪留核心后端。",
+  "topics": [
+    {
+      "topic_id": "T1",
+      "topic_name": "Q1整体方向与资源评估",
+      "importance": "核心",
+      "time_range": null,
+      "discussion_summary": "技术Q1两核心后端要离职，新人到岗至少一个月，有效人力约七成。决定收缩三方向范围，B端必做（合同承诺），C端只做核心链路，中台推迟Q2。",
+      "decisions": [
+        {
+          "content": "三方向范围收缩：B端必做（合同承诺），C端只做核心链路，中台推迟Q2",
+          "confidence": "高",
+          "confidence_basis": "林佳提议，孙明及与会人采纳，置信度明确为高",
+          "original_quote": "三方向范围收缩：B端必做（合同承诺），C端只做核心链路，中台推迟Q2",
+          "quote_truncated": false
+        },
+        {
+          "content": "赵强与HR推进涨薪留住一个核心后端",
+          "confidence": "高",
+          "confidence_basis": "孙明指示，置信度明确为高",
+          "original_quote": "赵强与HR推进涨薪留住一个核心后端",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [
+        {
+          "task": "HR推进离职交接及新人到岗",
+          "owner": "赵强/HR",
+          "owner_note": null,
+          "deadline": "尽快",
+          "original_text": "HR推进离职交接及新人到岗｜赵强/HR｜尽快"
+        },
+        {
+          "task": "孙明亲自跟进HR挽留与招聘进度",
+          "owner": "孙明",
+          "owner_note": null,
+          "deadline": "会后",
+          "original_text": "孙明亲自跟进HR挽留与招聘进度｜孙明｜会后"
+        }
+      ],
+      "risks": [
+        {
+          "description": "离职交接与新人按时到岗是里程碑前提条件，未明确若未满足的后果",
+          "tag": "风险",
+          "has_disagreement": false,
+          "original_text": "赵强强调离职交接与新人按时到岗是里程碑前提条件，原文未明确若未满足的后果"
+        },
+        {
+          "description": "离职人员最终去留及到岗时间未确定",
+          "tag": "待确认",
+          "has_disagreement": false,
+          "original_text": "遗留待确认：离职人员最终去留及到岗时间"
+        }
+      ]
+    },
+    {
+      "topic_id": "T2",
+      "topic_name": "B端字段级权限管理",
+      "importance": "核心",
+      "time_range": null,
+      "discussion_summary": "大客户要求字段级权限控制，当前架构需底层改造。决定由架构组出缓存方案，按1月底PRD→2月开发→3月中提测→3月底上线推进。",
+      "decisions": [
+        {
+          "content": "架构组出缓存方案解决字段级权限性能问题",
+          "confidence": "高",
+          "confidence_basis": "赵强决策，附带一周内时间要求",
+          "original_quote": "架构组出缓存方案（粒度设计）",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [
+        {
+          "task": "出权限管理PRD",
+          "owner": "张伟",
+          "owner_note": null,
+          "deadline": "1月底",
+          "original_text": "出权限管理PRD｜张伟｜1月底"
+        }
+      ],
+      "risks": []
+    },
+    {
+      "topic_id": "T3",
+      "topic_name": "C端体验优化",
+      "importance": "核心",
+      "time_range": null,
+      "discussion_summary": "App冷启动超3秒，推荐算法点击率4%低于行业6%。冷启动确定采用模块懒加载；推荐算法因算法团队Q1排满，优先级后移。",
+      "decisions": [
+        {
+          "content": "冷启动优化采用模块懒加载方案",
+          "confidence": "高",
+          "confidence_basis": "方案已确定为模块懒加载",
+          "original_quote": "方案：模块懒加载（初始化加载过多）",
+          "quote_truncated": false
+        },
+        {
+          "content": "孙明私下与算法负责人沟通推荐模型需求能否插入，优先级往后排",
+          "confidence": "低",
+          "confidence_basis": "待反馈，结果不确定",
+          "original_quote": "孙明私下与算法负责人沟通能否插入；优先级往后排一点",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [],
+      "risks": [
+        {
+          "description": "算法团队Q1排满，推荐模型优化可能无法排入",
+          "tag": "待确认",
+          "has_disagreement": false,
+          "original_text": "遗留待确认：算法团队能否支持推荐模型Q1插入"
+        }
+      ]
+    },
+    {
+      "topic_id": "T4",
+      "topic_name": "运营数据看板",
+      "importance": "非核心",
+      "time_range": null,
+      "discussion_summary": "运营团队需统一数据看板，当前数据分散需手动导出。决定由前端抽一人先做简单版，不等中台，2月底出第一版。",
+      "decisions": [
+        {
+          "content": "数据看板若不复杂则由前端抽一人先做简单版，不等中台",
+          "confidence": "高",
+          "confidence_basis": "孙明直接决策，置信度明确为高",
+          "original_quote": "数据看板改动如果不算复杂就不用等中台，前端抽一人先做简单版",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [
+        {
+          "task": "前端工作量评估",
+          "owner": "赵强",
+          "owner_note": null,
+          "deadline": "会后",
+          "original_text": "前端工作量评估｜赵强｜会后"
+        }
+      ],
+      "risks": []
+    },
+    {
+      "topic_id": "T5",
+      "topic_name": "大客户ERP对接",
+      "importance": "待关注",
+      "time_range": null,
+      "discussion_summary": "标杆客户提出ERP对接需求，项目金额可观。决定若技术评估不超过两周则安排，接口需按公司标准，不破坏现有架构。",
+      "decisions": [
+        {
+          "content": "技术评估工作量若不超过两周可接，接口设计按公司标准",
+          "confidence": "高",
+          "confidence_basis": "孙明给出明确条件边界，待评估结果",
+          "original_quote": "技术评估工作量，若不超过两周可接，并且接口设计按公司标准",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [
+        {
+          "task": "工作量评估",
+          "owner": "张伟/技术",
+          "owner_note": null,
+          "deadline": "会后",
+          "original_text": "工作量评估｜张伟/技术｜会后"
+        }
+      ],
+      "risks": [
+        {
+          "description": "ERP对接工作量评估结果待确认，是否两周内完成未知",
+          "tag": "待确认",
+          "has_disagreement": false,
+          "original_text": "遗留待确认：ERP对接工作量评估结果"
+        }
+      ]
+    },
+    {
+      "topic_id": "T6",
+      "topic_name": "里程碑对齐",
+      "importance": "非核心",
+      "time_range": null,
+      "discussion_summary": "对齐Q1关键节点：1月底权限管理PRD，2月同步开发权限看板及C端优化，3月中提测，3月底上线。",
+      "decisions": [],
+      "action_items": [
+        {
+          "task": "各负责人整理详细计划",
+          "owner": "全体",
+          "owner_note": "角色名，需会后手动补充具体人名",
+          "deadline": "周五前发出",
+          "original_text": "各负责人整理详细计划｜全体｜周五前发出"
+        }
+      ],
+      "risks": []
+    },
+    {
+      "topic_id": "T7",
+      "topic_name": "C端UI改版",
+      "importance": "非核心",
+      "time_range": null,
+      "discussion_summary": "设计负责人希望更换设计规范，全面更换工作量大。决定分期执行：先改核心页面（首页、个人中心），其余逐步替换，约三个迭代完成。",
+      "decisions": [
+        {
+          "content": "先改核心页面（首页、个人中心），其余逐步替换，约三个迭代",
+          "confidence": "高",
+          "confidence_basis": "孙明同意，置信度明确为高",
+          "original_quote": "先改核心页面（首页、个人中心），其余逐步替换，约三个迭代",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [],
+      "risks": []
+    }
+  ],
+  "timeline": [
+    {
+      "time": null,
+      "speaker": "林佳",
+      "content": "提出Q1三大方向——B端权限管理、C端优化、中台建设",
+      "event_type": "话题转换",
+      "topic_id": "T1"
+    },
+    {
+      "time": null,
+      "speaker": "赵强",
+      "content": "报告两名核心后端要离职，有效人力仅七成",
+      "event_type": "风险节点",
+      "topic_id": "T1"
+    },
+    {
+      "time": null,
+      "speaker": "林佳",
+      "content": "提议收缩三方向范围，中台推迟Q2",
+      "event_type": "决策节点",
+      "topic_id": "T1"
+    },
+    {
+      "time": null,
+      "speaker": "孙明",
+      "content": "指示赵强与HR推进涨薪留住一个核心后端",
+      "event_type": "决策节点",
+      "topic_id": "T1"
+    },
+    {
+      "time": null,
+      "speaker": "张伟",
+      "content": "汇报B端字段级权限管理评估，需一个多月",
+      "event_type": "非正式讨论",
+      "topic_id": "T2"
+    },
+    {
+      "time": null,
+      "speaker": "赵强",
+      "content": "决策架构组出缓存方案解决性能问题",
+      "event_type": "决策节点",
+      "topic_id": "T2"
+    },
+    {
+      "time": null,
+      "speaker": "王芳",
+      "content": "汇报C端冷启动及推荐算法现状",
+      "event_type": "非正式讨论",
+      "topic_id": "T3"
+    },
+    {
+      "time": null,
+      "speaker": "孙明",
+      "content": "决策推荐算法优先级后移，私下与算法负责人沟通",
+      "event_type": "决策节点",
+      "topic_id": "T3"
+    },
+    {
+      "time": null,
+      "speaker": "刘洋",
+      "content": "提出运营数据看板需求，数据分散需手动导出",
+      "event_type": "话题转换",
+      "topic_id": "T4"
+    },
+    {
+      "time": null,
+      "speaker": "孙明",
+      "content": "决策前端抽一人先做简单版看板，2月底出第一版",
+      "event_type": "决策节点",
+      "topic_id": "T4"
+    },
+    {
+      "time": null,
+      "speaker": "张伟",
+      "content": "提出大客户ERP对接需求",
+      "event_type": "话题转换",
+      "topic_id": "T5"
+    },
+    {
+      "time": null,
+      "speaker": "孙明",
+      "content": "决策条件通过——两周以内可做，接口需标准化",
+      "event_type": "决策节点",
+      "topic_id": "T5"
+    },
+    {
+      "time": null,
+      "speaker": "陈涛",
+      "content": "提出C端UI改版设计规范更换需求",
+      "event_type": "话题转换",
+      "topic_id": "T7"
+    },
+    {
+      "time": null,
+      "speaker": "孙明",
+      "content": "决策先改核心页面，分期逐步替换",
+      "event_type": "决策节点",
+      "topic_id": "T7"
+    }
+  ]
+}</script>
+<script id="data-s004-eval-v13" type="application/json">{
+  "topic_coverage": {
+    "score": 4,
+    "verified_topics": 6,
+    "total_topics": 7,
+    "explanation": "原文7个业务topic中6个被充分覆盖。reference的T6（里程碑对齐）在generated中合并入T6（C端UI改版），其唯一行动项'各负责人整理详细计划'已包含在generated T6中，内容未丢失但缺少独立topic。整体覆盖良好，无核心议题遗漏。"
+  },
+  "factual_accuracy": {
+    "score": 2,
+    "verified_count": 12,
+    "total_count": 17,
+    "error_categories": {
+      "factual_error": [],
+      "field_error": [
+        {
+          "topic_id": "T1",
+          "item_type": "action_item",
+          "item_index": 0,
+          "field": "deadline",
+          "expected": "尽快",
+          "actual": "待补充",
+          "description": "原文明确'孙明：这个你跟HR尽快推进'，'尽快'应保留。"
+        },
+        {
+          "topic_id": "T2",
+          "item_type": "action_item",
+          "item_index": 0,
+          "field": "deadline",
+          "expected": "一周内",
+          "actual": "待补充",
+          "description": "原文'大概……一周吧'和'下周给方案'，'一周内'为明确时间承诺。"
+        },
+        {
+          "topic_id": "T4",
+          "item_type": "action_item",
+          "item_index": 0,
+          "field": "deadline",
+          "expected": "会后",
+          "actual": "待补充",
+          "description": "原文'会后'在meeting_text行动项中明确标注。"
+        },
+        {
+          "topic_id": "T5",
+          "item_type": "action_item",
+          "item_index": 0,
+          "field": "deadline",
+          "expected": "会后",
+          "actual": "待补充",
+          "description": "原文'会后'在meeting_text行动项中明确标注。"
+        },
+        {
+          "topic_id": "T6",
+          "item_type": "action_item",
+          "item_index": 0,
+          "field": "deadline",
+          "expected": "周五前",
+          "actual": "待补充",
+          "description": "原文'周五之前发出来'为明确deadline，应保留而非替换为'待补充'。"
+        }
+      ]
+    },
+    "explanation": "17条已提取条目中12条完全正确。5个field_error全部为deadline字段——模型系统性地将原文已明确的时间词（'尽快'、'一周内'、'会后'、'周五前'）替换为'待补充'，与S001/S002模式一致。无factual_error（所有事实内容准确，无幻觉）。owner字段处理正确（T6的'各负责人'正确标注为'待补充'+owner_note）。"
+  },
+  "consistency": {
+    "score": 5,
+    "conflicts": [],
+    "explanation": "跨topic无矛盾。T1的人力七成约束与T2-T5的项目排期逻辑一致。B端权限管理排期（1月底PRD→3月底上线）与里程碑描述一致。"
+  },
+  "structural_integrity": {
+    "score": 2,
+    "issues": [
+      {
+        "type": "quote-content_mismatch",
+        "topic_id": "T1",
+        "field": "decisions[0].original_quote",
+        "detail": "decision content为'中台能力建设推迟至Q2，B端权限管理和C端核心链路优化优先推进'，但original_quote引用为'林佳：中台的话……可以推迟到Q2？孙明：这个你跟HR尽快推进。'——quote后半句'你跟HR尽快推进'指涨薪留人事宜，与决策内容（范围收缩）不匹配。quote同时被截断标注[核对]。"
+      }
+    ],
+    "ceiling_applied": 2,
+    "explanation": "quote-content_mismatch触发分数上限2。content描述的是三方向范围收缩决策，但original_quote混入了HR相关对话，导致引用与内容语义不一致。其他结构方面：JSON可解析、必填字段齐全、topic_id无重复。"
+  },
+  "actionability": {
+    "score": 3,
+    "total_action_items": 6,
+    "actionable_count": 1,
+    "issues": [
+      {
+        "topic_id": "T6",
+        "item_index": 0,
+        "issue_type": "missing_owner",
+        "description": "负责人为'待补充'（原文为'各负责人'，属角色泛指，正确标注但导致不可执行）。"
+      }
+    ],
+    "explanation": "6个行动项中T6的owner正确标注为'待补充'（角色泛指），其他5个的deadline问题已计入factual_accuracy（field_error）。仅从可执行性角度：T6因owner缺失无法直接分配，其余虽deadline正确值已在原文但模型未保留。"
+  },
+  "low_score_details": [
+    {
+      "dimension": "factual_accuracy",
+      "severity": "P1",
+      "topic_id": "T1",
+      "item_type": "action_item",
+      "item_index": 0,
+      "field": "deadline",
+      "issue": "5处deadline系统性丢失——模型将原文已明确的时间词（尽快/一周内/会后/周五前）统一替换为'待补充'",
+      "evidence": "S001-S004已形成清晰模式：模型对相对时间过度保守，违反Prompt 1 §行动项提取'仅提取原文明确出现的时间，缺失时标注待补充'的正确执行逻辑——'有明确时间→保留'而非'非绝对日期→待补充'。5个field_error触发factual_accuracy ≥4 → score=2。"
+    },
+    {
+      "dimension": "structural_integrity",
+      "severity": "P1",
+      "topic_id": "T1",
+      "item_type": "decision",
+      "item_index": 0,
+      "field": "original_quote",
+      "issue": "T1决策的original_quote与content语义不匹配——quote后半句为HR话题，与范围收缩决策无关",
+      "evidence": "content: '中台能力建设推迟至Q2...' vs quote: '林佳：中台的话……可以推迟到Q2？孙明：这个你跟HR尽快推进。' quote后半段指向涨薪留人，非范围收缩。触发quote-content_mismatch → ceiling=2。"
+    }
+  ],
+  "omitted_topics": [],
+  "summary_comment": "S004为7议题大型规划会，内容覆盖完整，所有关键决策和风险均被捕获。两个突出问题：(1) deadline系统性丢失——5个行动项的时间词被替换为'待补充'（与S001/S002/S003共享模式），是跨样本系统性问题；(2) T1决策的original_quote引用错配——content讲范围收缩但quote混入HR对话。整体无幻觉、无角色名误用。",
+  "error_attribution": {
+    "likely_source": "model",
+    "confidence": 0.90,
+    "reason": "两个问题均为model侧：(1) deadline丢失属于Prompt 1规则执行偏差——模型将'仅提取明确时间'曲解为'仅提取绝对日期'，对相对时间/模糊时间一概丢弃；(2) quote错配属于模型在长对话中定位引用边界不准。人工判分无歧义——任何评测者都会认定'尽快/一周内/会后/周五前'是原文已明确的时间信息。"
+  }
+}
+</script>
+<script id="data-s004-eval-v14" type="application/json">{
+  "sample_id": "S004",
+  "eval_date": "2026-06-13",
+  "prompt_2_version": "V1.5",
+  "extraction_mode": "decision_driven",
+  "topic_coverage": {
+    "score": 5,
+    "verified_topics": 7,
+    "total_topics": 7,
+    "explanation": "原文7个业务topic（Q1方向、B端权限、C端优化、运营看板、ERP对接、里程碑对齐、C端UI）均被覆盖，每个topic下至少有decision或action_item。'遗留待确认'3项已分别归入T1/T3/T5对应条目。无遗漏。"
+  },
+  "factual_accuracy": {
+    "score": 5,
+    "verified_count": 18,
+    "total_count": 18,
+    "error_categories": {
+      "factual_error": [],
+      "field_error": []
+    },
+    "explanation": "全部18个条目（8条decision + 6条action_item + 4条risk）每个字段均与原文一致。T6/A0的owner='全体'配合owner_note='角色名，需会后手动补充具体人名'正确标注。所有deadline忠实提取自原文。Prompt 1 V1.4已修复此前5处deadline丢失问题。"
+  },
+  "consistency": {
+    "score": 5,
+    "conflicts": [],
+    "explanation": "7个topic间资源分配、时间节点、人员安排均自洽。T1范围收缩决策与T2-T7各议题执行一致，T6里程碑与T2/T4时间节点对齐。无跨topic预算/时间/人员/状态矛盾。"
+  },
+  "structural_integrity": {
+    "score": 5,
+    "issues": [],
+    "ceiling_applied": null,
+    "explanation": "结构完整，topic_id T1-T7无重复，quote与content对应准确，所有必填字段齐全，空数组正确使用[]。"
+  },
+  "actionability": {
+    "score": 3,
+    "total_action_items": 6,
+    "actionable_count": 4,
+    "issues": [
+      {
+        "topic_id": "T1",
+        "item_index": 0,
+        "issue_type": "invalid_deadline",
+        "description": "deadline='尽快'为无效模糊词，无法据此安排执行计划"
+      }
+    ],
+    "explanation": "6个action_items中4个可执行（T1/A1会后、T2/A0 1月底、T4/A0会后、T6/A0周五前），T1/A0 deadline='尽快'无效，T5/A0 deadline='会后'弱但可定位。≥1个无效deadline触发actionability≤3。"
+  },
+  "low_score_details": [
+    {
+      "dimension": "actionability",
+      "severity": "P2",
+      "topic_id": "T1",
+      "item_type": "action_item",
+      "item_index": 0,
+      "field": "deadline",
+      "issue": "deadline='尽快'为无效模糊词，不满足可执行性要求",
+      "evidence": "原文：'HR推进离职交接及新人到岗｜赵强/HR｜尽快' ——'尽快'为Prompt 2定义的无效deadline"
+    }
+  ],
+  "omitted_topics": [],
+  "summary_comment": "纪要质量优秀。Prompt 1 V1.4在此前最严重的样本（曾因5处deadline丢失+quote错配被评为FA=2/P1级Bad Case）上取得了全面改善——所有deadline已正确提取，FA满分。仅T1/A0的'尽快'为原文固有模糊词影响actionability。",
+  "error_attribution": {
+    "likely_source": "ambiguous",
+    "confidence": 0.7,
+    "reason": "唯一扣分项为原文中'尽快'这一固有模糊deadline——模型忠实提取了原文信息，非提取错误。actionability扣分反映原文信息质量约束。是否应豁免此类因原文信息不足导致的actionability扣分，需rubric层面补充。"
+  }
+}</script>
+<script id="data-s004-diagnosis" type="application/json">{
+  "source": "Prompt 4 诊断报告",
+  "sample": "S004",
+  "raw_markdown": "# 诊断报告：S004（季度产品规划会）\n\n**诊断模式**：Mode A 单样本深度诊断\n**Prompt 2 归因**：model（置信度 0.90）\n**提取模式**：decision_driven\n\n---\n\n> **🔄 V1.4 复测更新（2026-06-14）**：Prompt 1 V1.4 已修复 BC1（deadline 歧义表述）和 BC3（quote 引用相关性缺失）。复测结果：**TC 4→5, FA 2→5, SI 2→5, CO 保持 5, AC 保持 3**。本报告 Issue 1（5 处 deadline 丢失）和 Issue 4（quote-content 错配）均已消除——FA 从 P1 级 Bad Case 升至满分，SI 从 P1 级升至满分。AC 保持 3 的阻塞因素转为 T1/A0\"尽快\"为无效 deadline（Prompt 2 规则约束）和 T6\"各负责人\"角色泛指，与 BC2 一致。详见 `eval/results/S004_eval.json` 和 `eval/Bad_Case汇总.md`。\n\n---\n\n## Prompt 2 评分概览（V1.3 原始评测）\n\n| 维度 | 得分 | 状态 |\n|------|:--:|------|\n| topic_coverage | 4 | ⚠️ 关注（T6里程碑对齐topic被合并） |\n| factual_accuracy | 2 | 🔴 低分（5 field_errors，P1级） |\n| consistency | 5 | ✅ 正常 |\n| structural_integrity | 2 | 🔴 低分（quote-content错配，P1级） |\n| actionability | 3 | 🔴 低分（1个owner缺失） |\n\n---\n\n## Issue 1：FA-S004-1 [P1]\n\n### 症状\n\n- **维度**：factual_accuracy\n- **位置**：5 个 action_items 的 deadline 字段（T1/T2/T4/T5/T6）\n- **实际值**：全部 `\"待补充\"`\n- **期望值**：`\"尽快\" / \"一周内\" / \"会后\" / \"会后\" / \"周五前\"`\n- **原文证据**：> T1: \"尽快推进\" / T2: \"一周吧\"+\"下周给方案\" / T4: \"会后\" / T5: \"会后\" / T6: \"周五之前发出来\"\n\n### 排查链\n\n| 步骤 | 检查项 | 结果 | 判定 |\n|------|--------|------|:--:|\n| 1 | 精确定位 | 5/6 个 action_items 的 deadline 全部丢失，是 deadline 丢失密度最高的样本之一 | ✅ |\n| 2 | 规则覆盖 | Prompt 1 截止时间规则直接覆盖全部 5 处 | ✅ |\n| 3 | 规则明确性 | 规则歧义在长会议多行动项场景下被放大。尤其\"周五前\"在 few-shot example_1 已被正确示范但仍被丢弃——规则文本歧义压倒 few-shot 示范效应 | ❌ 链终止 |\n\n### 根因\n\n**RC2: 规则模糊**（排查链终止于 Step 3: 规则明确性检查）\n\n与 S001/S002 共享 RC2 根因，但严重度升级——S004 的 5 处丢失（全数据集第二高，仅次于 S008 的 6 处）说明规则歧义在长会议多行动项场景下被系统性放大。尤其值得注意的是\"周五前\"在 few-shot example_1 中已被正确示范（\"周五前给报告\"→deadline:\"周五前\"），但模型在 S004 中仍将其丢弃——这指向规则文本的歧义信号压倒了 few-shot 的示范效应。\n\n### 修改方向\n\n- **修改对象**：Prompt 1 系统指令\n- **定位**：§提取规则 > 行动项提取（保守策略）> 截止时间规则\n- **方向**：与 S001 FA-S001-1 合并。额外建议：增加一条独立规则——\"原文 original_text 中已包含的时间信息必须同步至 deadline 字段，不得仅记录在 original_text 中而 deadline 为空或待补充\"——此规则直接针对\"理解正确但字段未填写\"的行为模式。\n- **理由**：S004 的\"周五前\"→\"待补充\"证明即使 few-shot 已示范，规则文本的歧义仍占主导。需要更直接的正面指令来覆盖歧义。\n- **预期改善**：factual_accuracy 2 → 5（5 个 field_error 清零），S004 将从 P1 级 Bad Case 降为正常样本\n\n---\n\n## Issue 2：SI-S004-1 [P1]\n\n### 症状\n\n- **维度**：structural_integrity\n- **位置**：topics[0].decisions[0].original_quote（T1 三方向范围收缩决策）\n- **实际值**：`\"林佳：中台的话……可以推迟到Q2？孙明：这个你跟HR尽快推进。\"`\n- **期望值**：应引用仅支持范围收缩决策的原文句，而非混合 HR 话题\n- **原文证据**：> decision content=\"中台能力建设推迟至Q2，B端权限管理和C端核心链路优化优先推进\"，但 quote 后半句\"这个你跟HR尽快推进\"指向涨薪留人（不同议题）\n\n### 排查链\n\n| 步骤 | 检查项 | 结果 | 判定 |\n|------|--------|------|:--:|\n| 1 | 精确定位 | quote 前半句对应范围收缩，后半句指向 HR 涨薪——内容混入不相关话题 | ✅ |\n| 2 | 规则覆盖 | Prompt 1 §原文引用规则覆盖了截断长度和优先级，但未覆盖\"引用必须语义匹配\"约束 | ✅ |\n| 3 | 规则明确性 | 规则缺少\"引用相关性\"约束——当同一发言人的连续发言含多话题时，模型无法判断引用边界 | ❌ 链终止 |\n\n### 根因\n\n**RC2: 规则模糊**（排查链终止于 Step 3: 规则明确性检查）\n\nPrompt 1 §原文引用规则覆盖了引用长度和截断优先级，但缺少关键约束：\"original_quote 必须语义直接支持 decision content\"。当同一发言人的连续发言包含多个话题时（如孙明先说\"可以推迟到 Q2\"然后立即转向\"你跟 HR 尽快推进\"），模型在选取引用边界时出错——把两个话题混在一个 quote 中。S004 的特殊性在于会议原文是摘要格式（非逐句转写），generated_json 需要从概括中反推引用——这进一步增加了引用选取的难度。\n\n### 修改方向\n\n- **修改对象**：Prompt 1 系统指令\n- **定位**：§提取规则 > 原文引用规则\n- **方向**：在现有截断规则后增加一条：\"引用内容必须直接支持决策结论——若选取的原文句包含与决策无关的其他话题，应向前或向后调整引用边界，或选取另一句更精准的原文。一个决策的 original_quote 只应包含支持该决策的对话。\"同时在 few-shot 中增加一个\"多话题连续发言中正确选取引用\"的示范。\n- **理由**：当前规则关注\"怎么截\"但没关注\"截什么\"。模型在长对话中定位引用边界时，需要一条明确的\"引用相关性\"约束来指导选取。\n- **预期改善**：structural_integrity 2 → 5（ceiling=2 的 quote-content_mismatch 不再触发）\n\n---\n\n## Issue 3：ACT-S004-1 [P2]\n\n### 症状\n\n- **维度**：actionability\n- **位置**：topics[5].action_items[0].owner（T6 各负责人整理详细计划）\n- **实际值**：`\"待补充\"`\n- **期望值**：原文\"各负责人\"为角色泛指，标注正确\n- **原文证据**：> \"各负责人把详细计划整理一下，周五之前发出来\"——\"各负责人\"为角色泛指\n\n### 排查链\n\n全部通过 → 执行不稳定（非设计缺陷）。\n\n### 根因\n\n**执行不稳定**——非 Prompt 1 设计缺陷。\"各负责人\"确实不是具体人名，模型正确遵循了角色名处理规则（角色泛指 → owner 标注为\"待补充\"）。修复 FA-S004-1 后，T1–T5 的 5 个 deadline 恢复，但 T6\"各负责人\"owner 仍为\"待补充\"（角色泛指，标注正确）→ 满足 Prompt 2 §3.5 负责人规则 → actionability ≤ 3 → 仍为 3。\n\n### 修改方向\n\n与 S001 ACT-S001-1 合并——摘要末尾增加行动项统计提示（可选增强）。\n\n- **预期改善**：actionability 评分不变（3→3）\n\n---\n\n## 跨 Issue 分析\n\nFA-S004-1（deadline 丢失）与 SI-S004-1（quote 错配）根因不同——前者为 RC2（截止时间规则歧义），后者为 RC2（引用相关性约束缺失）。ACT-S004-1 为独立问题。S004 是唯一同时触发 factual_accuracy ≤ 2 和 structural_integrity ≤ 2 的样本，两个 P1 级问题需要分别修复。\n\n**系统性标记**：FA-S004-1 是跨样本模式（P001）的 S004 实例。SI-S004-1 仅在 S004 出现（非系统性）。\n\n---\n\n## 诊断总结\n\nS004 共 3 个低分维度，对应 3 条 issue 诊断：2 个 P1 级——(1) 5 处 deadline 丢失根因 RC2（规则模糊），(2) quote-content 错配根因 RC2（引用相关性约束缺失）；1 个 P2 级——actionability 低分因原文信息缺失（\"各负责人\"角色泛指，标注正确）。修复两个 P1 后，factual_accuracy 预期从 2 升至 5，structural_integrity 从 2 升至 5，actionability 保持 3。S004 将从 P1 级 Bad Case 降为正常样本（预期加权 ≥ 4.0）。\n"
+}</script>
+<script id="data-bc1-changelog" type="application/json">{
+  "source": "Prompt CHANGELOG.md",
+  "raw_markdown": "# Prompt 版本变更日志\n\n> 记录每次 Prompt 改动的**内容、理由、预期效果**。每次改动单独一条，标注日期和版本号。\n\n---\n\n## [Prompt 4 V1.0 — Prompt 工程诊断工具] — 2026-06-12\n\n### 变更文件\n- `v1/prompt_4_工程诊断.md`（新增，初始版本）\n- `v1/prompt_4_few_shot_examples.json`（新增，V1.0 Zero-shot 空模板）\n\n### 设计动机\n\nPrompt 2 能告诉你「factual_accuracy = 2」，但不告诉你「为什么」和「怎么修」。Prompt 4 填补这个缺口——它是一个确定性的 Prompt 工程诊断系统，将 Prompt 2 的评分追溯到 Prompt 1 设计文档的具体缺陷位置，输出按 P0/P1/P2 优先级排序的修改方向建议。\n\n### 核心机制\n\n| 机制 | 说明 |\n|------|------|\n| **双模式** | Mode A：单样本深度诊断（逐 issue 排查，精确到 Prompt 1 的节/规则/示例）；Mode B：批量汇总诊断（跨样本找模式级缺陷，合并去重，输出修改路线图） |\n| **七步结构化排除法** | 精确定位 → 规则覆盖 → 规则明确性 → 示例覆盖 → 规则冲突 → 格式约束 → 过度约束。每步判定通过/不通过，不通过即链终止并记录根因。禁止开放式推理 |\n| **六类根因分类** | RC1 规则缺失 / RC2 规则模糊 / RC3 示例不足 / RC4 规则冲突 / RC5 格式约束弱 / RC6 过度约束，外加\"执行不稳定\"（非设计问题） |\n| **三路径归因继承** | 继承 Prompt 2 的 error_attribution：model → 标准排查链（诊断 Prompt 1）；rubric → 评测标准诊断路径（诊断评测维度定义）；ambiguous → 双路径并行 |\n| **方向级建议** | 不输出完整修改文本，输出「精确定位 + 方向描述 + 修改理由」三要素。颗粒度标准：30 秒可理解、5 分钟可定位、30 分钟可执行 |\n| **P0/P1/P2 联动** | 优先级判定引用 Bad Case 分级标准；批量模式应用频率升级和多维度触发升级规则 |\n\n### 输入材料（7 类）\n\n| 编号 | 材料 | 用途 |\n|------|------|------|\n| M1 | Prompt 1 系统指令 | 检查规则覆盖、规则明确性、规则冲突 |\n| M2 | Prompt 1 Few-shot 示例 | 检查示例覆盖 |\n| M3 | Prompt 1 输出 Schema | 检查格式约束 |\n| M4 | Prompt 2 系统指令 | 理解评测标准，区分 rubric 问题 |\n| M5 | 评测维度定义 | rubric 归因时定位评测规则缺陷 |\n| M6 | Bad Case 分级标准 | 根因严重度 → P0/P1/P2 优先级映射 |\n| S1-S4 | 被测样本（原文+生成JSON+参考JSON+Prompt 2 评分） | Mode A 诊断对象 |\n\n### Few-shot 策略\n\nV1.0 采用 **Zero-shot** 模式。诊断任务的 few-shot 特别容易过拟合（编造的诊断案例格式对但逻辑错）。计划在首轮 8 样本全量评测 → Prompt 4 诊断 → 人工审核后，将修正过的真实案例沉淀为 V1.1 few-shot。\n\n### 与 Prompt 1/2/3 的关联\n\n- Prompt 4 的输入依赖 Prompt 2 的评测输出（5 维度得分 + error_attribution）\n- Prompt 4 的诊断输出反馈到 Prompt 1 的迭代修改（修改方向建议）\n- Prompt 4 不调用 Prompt 1/2/3，仅阅读它们的系统指令和输出作为诊断材料\n\n### 预期效果\n- **P0**：从「知道分数低」到「知道改哪里」——每条低分维度有对应的排查链和修改方向\n- **P0**：Mode B 批量汇总识别跨样本系统性缺陷，避免单样本修补的碎片化\n- **P1**：rubric/ambiguous 归因路径确保评测标准本身的问题也能被诊断和改进\n- **P2**：V1.1 few-shot 沉淀后预期提升诊断一致性和准确率\n\n### 回滚指引\n- V1.0 为新增文件，不依赖其他模块变更。回滚只需删除 `prompt_4_工程诊断.md` 和 `prompt_4_few_shot_examples.json`\n\n---\n\n## [Prompt 1 V1.4 — 修复 BC1：deadline 规则歧义] — 2026-06-13\n\n### 变更文件\n- `v1/prompt_1_三模块提取.md`（V1.3→V1.4）\n\n### 变更动机\n\nPrompt 2 评测发现跨 5/5 Mode A 样本共 16 处 deadline field_error：模型系统性地将原文已明确的相对时间词（\"尽快\"\"会后\"\"当天下午\"\"一周内\"\"周五前\"\"下周\"\"周二\"\"周三前\"\"周四\"\"下周二\"\"三天后\"等）丢弃，统一替换为\"待补充\"。但模型对绝对/立即时间（\"即日起\"）能正确提取——S008 T10 的 2 处\"即日起\"均正确，精确定位了影响边界。\n\n根因诊断为 **RC2: 规则模糊**（Bad Case 1）——Prompt 1 §行动项提取中\"禁止推断相对时间（如'本周五'保持原样）\"的表述存在正负混合歧义：主句\"禁止推断相对时间\"被模型解析为分类规则（相对时间→跳过→填\"待补充\"），而非处理规则（相对时间→保留原样，但禁止推断为绝对日期）。括号内的\"本周五保持原样\"澄清力度不足以纠偏。\n\n### 变更明细\n\n**§行动项 > 截止时间规则**——将单句正负混合表述拆分为两条独立规则：\n\n| 旧（1 条） | 新（2 条） |\n|-----------|-----------|\n| `截止时间：仅提取原文明确出现的时间，禁止推断相对时间（如\"本周五\"保持原样），缺失时标注\"待补充\"` | (1) `截止时间——原文保留：原文 original_text 中出现的任何时间信息（无论绝对或相对、精确或模糊）必须原样填入 deadline 字段。即使原文时间词为\"尽快/会后/回头再说\"，也应原样填入而非替换为\"待补充\"` (2) `截止时间——禁推断：禁止将相对时间推断为绝对日期。原文时间词为相对时间时保持原样。缺失时标注\"待补充\"` |\n\n**设计原则**：正面指令先入为主（\"必须原样填入\"），负面约束作为补充边界（\"禁止推断为绝对日期\"），消除模型优先响应否定指令的歧义。\n\n### 预期效果\n- **P0**：跨 5 样本 16 处 deadline field_error 清零，factual_accuracy 全面回升（S001 3→5, S002 4→5, S004 2→5, S006 3→5, S008 2→5）\n- **P2**：模糊时间词（\"尽快\"\"会后\"）将原样保留——虽不满足 Prompt 2 §3.5 可执行标准，但这是原文信息质量的客观限制，非模型错误\n\n### 回滚指引\n- 恢复 line 159：`截止时间：仅提取原文明确出现的时间，禁止推断相对时间（如\"本周五\"保持原样），缺失时标注\"待补充\"`\n- 删除新增的第二条规则行\n\n---\n\n## [Prompt 1 V1.3 + Schema V1.3 — 三模块重命名 + 元信息层] — 2026-06-09\n\n### 变更文件\n- `v1/prompt_1_三模块提取.md`（由 `prompt_1_四要素提取.md` 重命名，V1.2→V1.3）\n- `../输出Schema定义.json`（V1.2→V1.3）\n- `v1/prompt_2_质量评测.md`（meeting_mode→extraction_mode 批量替换）\n- `v1/few_shot_examples.json`（3个现有示例补全元信息 + 新增 Mode B 示例）\n- `../../P1-产品发现/Prompt设计方案.md`（四要素→三模块引用更新）\n\n### 变更动机\n\n两个遗留问题：(1) \"四要素\"命名不精确——实际是三个顶层模块（摘要/议题深挖/时间线）；(2) 会议元信息（标题/时间/地点/参会人/主持人）未系统化——散落在内容各处，没有结构化的元信息层。\n\n### 变更明细\n\n#### 1. 命名修正\n\n| 旧名 | 新名 | 适用范围 |\n|------|------|---------|\n| 四要素结构化提取 | 三模块结构化提取 | Prompt 1 标题、Prompt设计方案、Schema、CHANGELOG |\n| 四要素模型 | 三模块结构（摘要层+议题深挖层+时间线层） | 全文档 |\n| meeting_mode | extraction_mode | Schema、Prompt 1、Prompt 2（12处） |\n\n> `extraction_mode` 命名理由：避免与用户可见的\"会议类型\"标签混淆。前者是内部提取策略信号，后者是用户自选的展示标签。\n\n#### 2. 元信息层（Metadata Layer）\n\n**输入侧**：Prompt 1 输入格式重构为「元信息（结构化字段）+ 转写文本（自由文本）」两部分。\n\n| 字段 | 必填 | 类型 | 说明 |\n|------|------|------|------|\n| title | ✅ | string/null | 会议标题 |\n| datetime | ✅ | string/null | 会议时间范围 |\n| location | 选填 | string/null | 会议地点 |\n| participants | ✅ | string[] | 参会人员列表 |\n| host | 选填 | string/null | 主持人 |\n| meeting_type | 选填 | enum/null | 用户自选标签（不影响系统逻辑） |\n\n**输出侧**：JSON 新增顶层 `metadata` 对象，包含上述字段 + 两个系统自动字段：\n- `extracted_speakers`：从转写文本自动提取的实际发言人\n- `missing_fields`：必填但用户未填的字段名列表\n\n**触发点 3 策略**：标题和时间必填但可跳过。跳过时在 Markdown 和 JSON 中展示占位提示 + `missing_fields` 标记。\n\n#### 3. Mode B 示例\n\nFew-shot 示例集从 3 个增至 4 个，新增 Mode B（培训分享会，discussion_driven）示例——验证 discussion_points + key_quotes 输出，以及空 decisions/action_items/risks 的正确行为。\n\n### 预期效果\n- **P0**：命名修正消除\"四要素\"的历史歧义\n- **P0**：extraction_mode 与 meeting_type 语义解耦，避免\"会议类型判断是否影响提取逻辑\"的混淆\n- **P0**：metadata 层使纪要具备完整可查询的元信息，`missing_fields` 驱动前端补全提示\n- **P1**：Mode B 示例降低模型在非决策会议中强行构造输出的概率\n\n### 回滚指引\n- Prompt 1 文件名回滚：`git mv prompt_1_三模块提取.md prompt_1_四要素提取.md`，并回退内容到 V1.2\n- Schema 回滚至 V1.2：恢复 `meeting_mode` 字段名，移除 `metadata`\n- Prompt 2 回滚：`meeting_mode` ← `extraction_mode` 全局替换即可\n\n---\n\n## [Prompt 1 V1.2 + Prompt 2 V1.5 — 会议类型二分类] — 2026-06-09\n\n### 变更文件\n- `v1/prompt_1_四要素提取.md`（V1.1 → V1.2）\n- `v1/prompt_2_质量评测.md`（V1.4 → V1.5）\n- `../输出Schema定义.json`（V1.1 → V1.2）\n\n### 设计动机\n\n当前四要素模型对非决策导向会议（培训/分享/头脑风暴/信息同步）\"一刀切\"：要么输出空壳（用户觉得没干活），要么强行构造决策/行动项（幻觉）。V1.2 在 Prompt 1 Phase A 中嵌入一个轻量二分类判定，不增加 API 调用、不增加延迟。\n\n### 核心变更：输出模式二分类\n\n| 模式 | 判定条件 | 输出结构 |\n|------|---------|---------|\n| **Mode A**（decision_driven） | ≥2 次决策词 / ≥1 条任务分配 / 预算/资源决策 | 完整四要素模型（decisions + action_items + risks） |\n| **Mode B**（discussion_driven） | 上述条件均不满足（默认） | 简化模式（discussion_points + key_quotes，decisions/action_items/risks 为空数组） |\n\n### Prompt 1 变更明细\n\n| 优先级 | 变更项 | 变更前 | 变更后 | 理由 |\n|--------|--------|--------|--------|------|\n| P0 | Phase A 步骤 | 4 步（扫读→目标→分块→摘要） | 5 步（扫读→目标→**模式判定**→分块→摘要） | 在分块前判定输出模式，后续 Phase B 按模式走不同提取逻辑 |\n| P0 | Mode B 输出格式 | 无（所有会议走四要素） | 新增完整 Mode B 模板：Markdown（摘要+讨论要点+关键引述+时间线）+ JSON（discussion_points + key_quotes） | 非决策会议不再强行构造输出 |\n| P1 | 闲聊兜底规则 | 手动触发\"未形成明确结论\" | 自动匹配 Mode B，按简化模式输出 | 统一处理路径 |\n| P2 | JSON Schema | 无 meeting_mode 字段 | 新增 meeting_mode / mode_basis 必填字段；topic 级新增 discussion_points / key_quotes 可选字段 | 下游 Prompt 可感知输出模式 |\n\n### Prompt 2 变更明细（V1.5）\n\n| 优先级 | 维度 | 变更内容 |\n|--------|------|---------|\n| P0 | 全局 | 新增核心原则第 6 条：meeting_mode 感知——评测前读取 meeting_mode，Mode B 下切换评测标准 |\n| P0 | topic_coverage | Mode B 评分锚定：不因 decisions/action_items/risks 为空扣分；改为基于 discussion_points 覆盖度 |\n| P0 | factual_accuracy | Mode B 适配：改为检查 discussion_points + key_quotes 与原文一致性 |\n| P0 | actionability | Mode B 自动满分：discussion_driven 会议不评估行动项 |\n| P0 | consistency | Mode B 自动满分：无跨议题结论可检测 |\n| P1 | structural_integrity | Mode B 特有检查：discussion_points 非空、key_quotes 截断规则 |\n\n### Schema 变更明细（V1.2）\n\n| 字段 | 类型 | 层级 | 必须 | 说明 |\n|------|------|------|------|------|\n| `meeting_mode` | enum | 顶层 | ✅ | `\"decision_driven\"` / `\"discussion_driven\"` |\n| `mode_basis` | string(≤30) | 顶层 | ✅ | 模式判定依据 |\n| `discussion_points` | string[] | topic | 否（Mode B 时预期非空） | 每条 1-100 字，2-5 条 |\n| `key_quotes` | object[] | topic | 否（Mode B 时预期非空） | 每条含 quote(≤50字) + speaker |\n\n### 预期效果\n- **P0**：培训/分享/信息同步类会议不再产生\"假决策\"或空输出，用户体验从\"没干活\"或\"编造\"变为\"准确的讨论要点\"\n- **P0**：Prompt 2 评测不再因会议类型不匹配而产生系统性低分（培训会不再因\"无 decisions\"被判 topic_coverage 低分）\n- **API 调用次数**：不变（判定内嵌在 Prompt 1 Phase A）\n- **延迟**：零增加\n\n### 回滚指引\n- Prompt 1 回滚至 V1.1：`git show b2922b3:P2-AI产品设计/prompts/v1/prompt_1_四要素提取.md`\n- Prompt 2 回滚至 V1.4：`git show 1ae4c2d:P2-AI产品设计/prompts/v1/prompt_2_质量评测.md`\n- Schema 回滚至 V1.1：同上思路恢复 `输出Schema定义.json`\n- Mode B 标记向后兼容：即使 Prompt 2 不读取 meeting_mode，Mode B 输出的 decisions/action_items/risks 为空数组也符合 Schema 约束\n\n---\n\n## [Prompt 3 V1.1 + Few-shot Examples] — 2026-06-09\n\n### 变更文件\n- `v1/prompt_3_同会议记忆.md`（新增，初始版本）\n- `v1/prompt_3_few_shot_examples.json`（新增）\n\n### 设计概要\n\nPrompt 3 是**会议上下文关联分析引擎**，在单次会议内部识别议题之间的\"正向信息延续关系\"，生成用户记忆提示。核心理念：只识别正向关联（任务延续 / 决策引用 / 概念共指），不处理冲突（交给 Prompt 2），严格限定本次会议，宁可漏报不可误报。\n\n### 核心机制\n\n| 机制 | 说明 |\n|------|------|\n| **三种关联类型** | task_continuation（任务跟进）/ decision_reference（决策引用）/ concept_coreference（概念共指） |\n| **强/弱关联分级** | 强关联需显式引用证据，弱关联仅语义推断（概念共指例外：仅允许强关联） |\n| **四类禁止行为** | 关键词共现、隐性推断、冲突型关系、跨会议关联 |\n| **长会议距离衰减** | 间隔 > 5 议题须双重证据：显式指代词 或 硬实体精确匹配 + 明确语义承接 |\n| **Phase A/B/C 执行流程** | 索引构建（复用 Prompt 1 输出）→ 扫描 i<j → 去重/去弱/去冲突/截断 |\n| **输出排序** | 强优先弱 → type 优先级 → source_topic_id 升序，最多 8 条 |\n| **置信度新增** | 强 + 显式引用 → 高；强 + 语义推断 → 中；弱关联不输出 |\n| **hint_text 模板化** | 三种类型各有固定模板，统一前端展示格式 |\n\n### 示例覆盖（8 个）\n\n| 示例 | 测试目标 | 关键场景 |\n|------|---------|---------|\n| 1 | 任务延续强+弱对比 | T2 任务被 T3 强引用（任务名+负责人），被 T4 弱提及（仅负责人+时间）→ 同一输出中区分强弱 |\n| 2 | 决策引用强关联 | T3 明确说\"按议题1的预算50万\"，显式引用编号+数字 |\n| 3 | 决策引用弱关联 | T3 说\"框架升级后 SSR...\"，未提 React 18，语义依赖但无显式引用 |\n| 4 | 概念共指强关联 | \"Q3大促\" = \"第三季度营销活动\"，T3 中移除显式提示词（原版'Q3大促的预算'） |\n| 5 | 禁止：关键词表面重叠 | 同一角色名\"测试\"出现在两个不相关任务中 → 空数组 |\n| 6 | 禁止：决策冲突不识别 | T1 50万 vs T2 80万 → Prompt 3 输出空数组，交给 Prompt 2 consistency |\n| 7 | 长会议通过 | 间隔 6 个议题，50万精确匹配 + 明确语义承接 → 输出 |\n| 8 | 长会议拒绝 | 间隔 6 个议题，50万出现但属不同项目 → 空数组 |\n\n### V1.1 Few-shot 修订记录（相比用户原版 7 个示例）\n\n| 优先级 | 涉及示例 | 修正内容 |\n|--------|---------|---------|\n| P0 | 示例 7 | Schema 违规修复：T2-T8 补全所有必填字段（importance/time_range/discussion_summary/risks），与 `输出Schema定义.json` 契约完全一致 |\n| P0 | 新增 3 | 决策引用弱关联示例：T1 决定 React 18，T3 讨论\"框架升级后的 SSR 方案\"未提 React 18 → 弱关联。语义绑定证据充分但无显式引用 |\n| P0 | 新增 8 | 长会议拒绝示例：T1 营销活动 50 万，T8 新项目 50 万 → 硬实体表面匹配但语义无承接 → 拒绝输出。与示例 7 形成通过/拒绝对比 |\n| P1 | 示例 1 | 原示例 1+2 合并为强+弱对比 → 节省 ~50% token 的同时提升教学效果（同一上下文对比强弱判定） |\n| P1 | 示例 5/6 | 重命名明确化：5→\"禁止行为：关键词表面重叠（同一角色名，不同任务）\"；6→\"禁止行为：决策冲突不识别（交给 Prompt 2 consistency）\" |\n| P2 | 示例 4 | 概念共指难度提升：移除 T3 原文中\"Q3大促的预算里应该含了\"这句显式提示词，让模型完全依赖\"第三季度营销活动\"↔\"Q3大促\"的语义等价判断 |\n| P2 | 全部 | `why_this_type` / `why_not_alternative` 字段统一化：替代原版不统一的 `why_not_task_continuation`/`why_not_strong`/`why_not_more` 等命名 |\n| P2 | usage | Assistant 消息仅输出纯 JSON：移除原版 `关键判定：<example.key_judgment>` 文本追加，避免模型学会在 JSON 后输出解释文本 |\n| P2 | 全部 | Prompt 1 输出完整化：所有示例的 `input_prompt1_output` 补全必填字段，符合 Schema 契约 |\n\n### 与 Prompt 1/2 的关联\n- Prompt 3 输入依赖 Prompt 1 的 JSON 输出（`topics[].decisions[]` / `action_items[]` 作为 Phase A 索引构建的数据源）\n- Prompt 3 不处理冲突（预算矛盾/方案推翻 → Prompt 2 consistency 负责），与 Prompt 2 形成\"正向关联 vs 负向冲突\"的功能分工\n- Prompt 2/3 独立并行运行（输入均为原文 + Prompt 1 JSON），不互相依赖\n\n### 预期效果\n- **P0**：Schema 合规确保 Few-shot 示例与格式校验层的契约一致，模型学习到正确的输入格式\n- **P0**：决策引用弱关联 + 长会议拒绝示例填补关键边界盲区（原版仅覆盖\"通过\"路径）\n- **P1**：示例 1 合并节省 token，同时增强教学效果（同上下文对比 > 两个独立示例）\n- **P2**：移除 assistant 消息中的解释文本，消除模型学习到输出废话的风险\n\n---\n\n## [Prompt 2 V1.4 Few-shot Examples] — 2026-06-08\n\n### 变更文件\n- `v1/prompt_2_few_shot_examples.json`（新增）\n\n### 示例覆盖（7 个）\n\n| 示例 | 测试目标 | 关键场景 |\n|------|---------|---------|\n| 1 | 合理归纳不扣分 | 「延后到双11」→「618暂停拼团」= 状态强度未变 |\n| 2 | omission 归类 | Risk 遗漏 → topic_coverage 扣分，factual_accuracy 保持 5 |\n| 3 | 双重扣分禁止 | 80万→60万 → 只扣 factual_accuracy，不重复扣 structural/consistency |\n| 4 | rubric 边界 | 「评估B模块」≠「做B模块」= 语义等价规则不够精确 |\n| 5 | ambiguous 边界 | 「可能要评估」= 决策 vs 建议的判定分歧，含两种对立观点完整推理 |\n| 6 | actionability | owner=「待补充」+ deadline=「尽快」+ 任务不可执行 → 3 项叠加取 2 分 |\n| 7 | consistency | T1 预算 50 万 vs T2 方案 80 万 → factual 各 5 分但 consistency = 2 |\n\n### V1.4 修正记录（相比用户原版 5 个示例）\n\n| 优先级 | 示例 | 修正内容 |\n|--------|------|---------|\n| P0 | 示例 2 | omission 从 factual_accuracy 移至 topic_coverage：factual_accuracy 5→5，topic_coverage 5→4 |\n| P0 | 示例 3 | structural_integrity 4→5（不重复扣分）；JSON 补全 time_range/discussion_summary |\n| P1 | 示例 1 | original_quote 从「运营：建议延后到双11」改为「项目经理：好，那618阶段先不做拼团」 |\n| P2 | 示例 4 | 补充 actionability 判定说明（owner=待补+deadline=待补→actionability≤4） |\n| P2 | 示例 5 | 新增两种对立观点的完整展示（含各自评分和推理链） |\n| P2 | 新增 6 | actionability 维度独立示例 |\n| P2 | 新增 7 | consistency 作为主扣分维度的跨 topic 预算矛盾示例 |\n\n---\n\n## [Prompt 2 V1.4] — 2026-06-08\n\n### 变更文件\n- `v1/prompt_2_质量评测.md`（新增，初始版本）\n\n### 设计概要\n\nPrompt 2 是一个**确定性评测系统**，对 Prompt 1 的 JSON 输出进行 5 维度打分。核心理念：最小化语义解释空间，每条扣分可溯到原文证据。\n\n### 核心机制\n\n| 机制 | 说明 |\n|------|------|\n| **5 维度独立评分** | topic_coverage（召回）/ factual_accuracy（精确）/ consistency（跨 topic 一致性）/ structural_integrity（结构合规）/ actionability（可执行性） |\n| **双重扣分禁止** | 同一问题只扣一个主维度，按优先级链 `factual_accuracy > consistency > structural_integrity > actionability > topic_coverage` 确定 |\n| **Consistency vs Accuracy 强分离** | 同一 topic 内矛盾 → Accuracy；跨 topic 矛盾 → Consistency |\n| **错误归因三分类** | model（明确事实错误）/ rubric（规则问题）/ ambiguous（无法判断），默认归因为 model |\n| **禁止新增 judge** | 不依赖二次 LLM 判断链 |\n\n### V1.4 修订记录（定稿修订）\n\n| 优先级 | 变更项 | 说明 |\n|--------|--------|------|\n| P0 | omission 归类修正 | omission_error 从 factual_accuracy 移至 topic_coverage——遗漏是召回问题，不是精确问题 |\n| P0 | 评分锚定标准 | 5 个维度各补充 5/4/3/2/1 分的完整锚定描述 |\n| P0 | structural 改为起点+降级模式 | 起点 5 分，逐项降级。新增 `ceiling_applied` 字段记录触发的上限 |\n| P1 | 归因偏见矫正 | 举证义务反转——默认归因为 model，rubric/ambiguous 须满足硬门槛条件 |\n| P1 | owner 规则双重用途说明 | 注明此规则同时检查 factual_accuracy 和 Prompt 1 合规性 |\n| P2 | 重复内容去重 | 2.1 节与第六节合并（改为引用） |\n| P2 | Schema 完整示例 | 从空对象 `{}` 补全为带真实数据的完整示例 + 字段约束表 |\n| P2 | topic_coverage 精确覆盖判定 | 补充\"已覆盖\"的充要条件：topic_name 匹配 + 至少一项决策/行动项/风险 |\n\n### 与 Prompt 1 的关联\n- Prompt 2 的输入依赖 Prompt 1 的 JSON 输出（经格式校验层校验后传入）\n- Prompt 2 的 factual_accuracy 检查 Prompt 1 的提取规则合规性（如角色名处理、原文引用）\n- Prompt 2 的 error_attribution 为 Prompt 1 迭代提供方向信号\n\n---\n\n## [V1.1] — 2026-06-07\n\n### 变更文件\n- `v1/prompt_1_四要素提取.md`（修订）\n- `v1/few_shot_examples.json`（新增）\n- `../输出Schema定义.json`（新增）\n\n### 变更内容\n\n| 编号 | 优先级 | 变更项 | 变更前 | 变更后 | 理由 |\n|------|--------|--------|--------|--------|------|\n| P0 | 🔴 架构 | 输出格式 | 仅 Markdown，JSON 由前端解析 Markdown 生成 | Markdown + JSON 双格式输出，`---JSON---` 分隔。JSON 为系统真值，不一致时以 JSON 为准 | Markdown 解析不可靠（格式漂移），解析错误会污染 Prompt 2 的评测输入。直接输出 JSON 保证下游数据质量 |\n| P1 | 🟡 结构 | 执行流程 | 无明确执行顺序，模型自行判断 | 增加 Phase A（理解与分块）+ Phase B（逐议题深挖）两阶段标记，要求逐议题完成全部 5 个步骤后再处理下一个 | 降低长会议的尾部议题质量衰减。Phase 标记也为后续拆分独立调用预留空间 |\n| P2 | 🟢 工程 | Few-shot 示例位置 | 示例嵌入 System Prompt 正文（~2000 token） | 示例分离到 `few_shot_examples.json`，以 messages 数组形式在 API 调用时传入 | 减少 System Prompt 的注意力稀释；对话形式的示例风格遵循度通常更高；方便独立维护和增删示例 |\n| P3-1 | 🟢 语义 | 重要性标注命名 | `[风险]` 作为重要性标签 | 改为 `[待关注]` | `[风险]` 与议题内的\"风险/Open Question\"字段重名，造成歧义 |\n| P3-2 | 🟢 功能 | 时间线展示逻辑 | 默认展示前 3 个关键事件 | 默认展示最重要的 3 个事件，优先级：决策节点 > 行动项节点 > 风险节点 > 话题转换 | 部分会议前 3 个事件都是话题切换，决策节点反而被隐藏 |\n| P3-3 | 🟢 边界 | 闲聊会议兜底 | 无明确规则 | 新增：全文未识别到任何决策/行动项/风险时，摘要说明\"未形成明确结论\"，议题列表仅保留讨论摘要，不强行构造输出 | 覆盖真实场景中的跑题/闲聊会议 |\n\n### 预期效果\n- **P0**：Prompt 2 评测输入从\"Markdown 解析的 JSON\"变为\"Prompt 1 直接输出的 JSON\"，消除解析错误源\n- **P1**：尾部议题（T5+）的字段完整率预期提升，评测时将关注此指标\n- **P2**：不影响输出质量，提升 API 调用的组织清晰度\n- **P3**：细节打磨，无量化预期\n\n### 回滚指引\n- 如需回滚至 V1.0，恢复 `v1/prompt_1_四要素提取.md` 的 Git 历史版本即可\n- `few_shot_examples.json` 和 `输出Schema定义.json` 是 V1.1 新增文件，V1.0 不依赖它们\n\n---\n\n## [V1.0] — 2026-06-07\n\n### 变更文件\n- `v1/prompt_1_四要素提取.md`（初始版本）\n\n### 变更内容\n基于 PRD V1.2 创建初版 Prompt 1（四要素结构化提取），包含：\n- 角色定义（信息提取器，非摘要生成器）\n- 输出结构（四要素模型：摘要 / 议题列表 / 决策+置信度 / 行动项+三要素 / 风险）\n- 提取规则 12 条（口语化处理、议题聚类、模糊表达零推测、反讽识别、无关内容过滤等）\n- 3 个 Few-shot 示例（标准 / 口语化 / 边界案例）\n- Markdown 输出格式\n\n### 设计原则\n- 零推测：缺失要素标\"待补充\"，禁止推断\n- 防幻觉：每个决策必须有原文引用，无依据时置信度强制\"低\"\n- 保守策略：宁可漏报不可误报\n\n---\n\n*格式说明：每次变更按「变更文件 + 变更表格 + 预期效果 + 回滚指引」记录。改动前先评估，改动后追记实际效果。*\n"
+}</script>
+<script id="data-batch-summary" type="application/json">{
+  "meta": {
+    "eval_date": "2026-06-13",
+    "prompt_2_version": "V1.5",
+    "prompt_1_version": "V1.4",
+    "evaluator": "LLM Judge (DeepSeek V4 Pro)",
+    "total_samples": 8,
+    "previous_eval_date": "2026-06-12",
+    "previous_prompt_1_version": "V1.3",
+    "change_summary": "Prompt 1 V1.3 → V1.4 复测：deadline字段系统性丢失已修复，FA均值从2.86→5.00，加权总分从3.92→4.70。"
+  },
+  "mode_accuracy": {
+    "correct": 8,
+    "incorrect": 0,
+    "accuracy": 1,
+    "details": [
+      {
+        "sample_id": "S001",
+        "expected": "decision_driven",
+        "model_output": "decision_driven",
+        "match": true
+      },
+      {
+        "sample_id": "S002",
+        "expected": "decision_driven",
+        "model_output": "decision_driven",
+        "match": true
+      },
+      {
+        "sample_id": "S003",
+        "expected": "decision_driven",
+        "model_output": "decision_driven",
+        "match": true,
+        "note": "V1.3曾误判为discussion_driven，V1.4已修正"
+      },
+      {
+        "sample_id": "S004",
+        "expected": "decision_driven",
+        "model_output": "decision_driven",
+        "match": true
+      },
+      {
+        "sample_id": "S005",
+        "expected": "decision_driven",
+        "model_output": "decision_driven",
+        "match": true
+      },
+      {
+        "sample_id": "S006",
+        "expected": "decision_driven",
+        "model_output": "decision_driven",
+        "match": true
+      },
+      {
+        "sample_id": "S007",
+        "expected": "decision_driven",
+        "model_output": "decision_driven",
+        "match": true
+      },
+      {
+        "sample_id": "S008",
+        "expected": "decision_driven",
+        "model_output": "decision_driven",
+        "match": true
+      }
+    ]
+  },
+  "per_sample_scores": {
+    "S001": {
+      "topic_coverage": 5,
+      "factual_accuracy": 5,
+      "consistency": 5,
+      "structural_integrity": 5,
+      "actionability": 3,
+      "weighted_score": 4.7,
+      "mode": "decision_driven",
+      "field_errors": 0,
+      "factual_errors": 0,
+      "attribution": "ambiguous"
+    },
+    "S002": {
+      "topic_coverage": 5,
+      "factual_accuracy": 5,
+      "consistency": 5,
+      "structural_integrity": 5,
+      "actionability": 3,
+      "weighted_score": 4.7,
+      "mode": "decision_driven",
+      "field_errors": 0,
+      "factual_errors": 0,
+      "attribution": "ambiguous"
+    },
+    "S003": {
+      "topic_coverage": 5,
+      "factual_accuracy": 5,
+      "consistency": 5,
+      "structural_integrity": 5,
+      "actionability": 5,
+      "weighted_score": 5,
+      "mode": "decision_driven",
+      "field_errors": 0,
+      "factual_errors": 0,
+      "attribution": "model",
+      "note": "V1.4修复了模式误判+纯决策型会议无行动项，全满分"
+    },
+    "S004": {
+      "topic_coverage": 5,
+      "factual_accuracy": 5,
+      "consistency": 5,
+      "structural_integrity": 5,
+      "actionability": 3,
+      "weighted_score": 4.7,
+      "mode": "decision_driven",
+      "field_errors": 0,
+      "factual_errors": 0,
+      "attribution": "ambiguous",
+      "note": "V1.3曾FA=2/SI=2（P1级Bad Case），V1.4全面修复"
+    },
+    "S005": {
+      "topic_coverage": 5,
+      "factual_accuracy": 5,
+      "consistency": 5,
+      "structural_integrity": 5,
+      "actionability": 2,
+      "weighted_score": 4.55,
+      "mode": "decision_driven",
+      "field_errors": 0,
+      "factual_errors": 0,
+      "attribution": "ambiguous",
+      "note": "唯一action_item（部署改造）原文无deadline，100%缺失触发AC=2"
+    },
+    "S006": {
+      "topic_coverage": 5,
+      "factual_accuracy": 5,
+      "consistency": 5,
+      "structural_integrity": 5,
+      "actionability": 3,
+      "weighted_score": 4.7,
+      "mode": "decision_driven",
+      "field_errors": 0,
+      "factual_errors": 0,
+      "attribution": "ambiguous"
+    },
+    "S007": {
+      "topic_coverage": 5,
+      "factual_accuracy": 5,
+      "consistency": 5,
+      "structural_integrity": 5,
+      "actionability": 2,
+      "weighted_score": 4.55,
+      "mode": "decision_driven",
+      "field_errors": 0,
+      "factual_errors": 0,
+      "attribution": "ambiguous",
+      "note": "V1.3曾FA=2（P1级Bad Case），V1.4全面修复。3/6 action_items原文无deadline"
+    },
+    "S008": {
+      "topic_coverage": 5,
+      "factual_accuracy": 5,
+      "consistency": 5,
+      "structural_integrity": 5,
+      "actionability": 3,
+      "weighted_score": 4.7,
+      "mode": "decision_driven",
+      "field_errors": 0,
+      "factual_errors": 0,
+      "attribution": "model",
+      "note": "V1.3曾FA=2（P1级Bad Case/全数据集最严重6处deadline丢失），V1.4全面修复"
+    }
+  },
+  "aggregate_scores": {
+    "all_8_samples_mode_a": {
+      "note": "全部8个样本均为Mode A (decision_driven)，V1.3时S003的误判已修正",
+      "topic_coverage": {
+        "mean": 5,
+        "min": 5,
+        "max": 5
+      },
+      "factual_accuracy": {
+        "mean": 5,
+        "min": 5,
+        "max": 5
+      },
+      "consistency": {
+        "mean": 5,
+        "min": 5,
+        "max": 5
+      },
+      "structural_integrity": {
+        "mean": 5,
+        "min": 5,
+        "max": 5
+      },
+      "actionability": {
+        "mean": 3,
+        "min": 2,
+        "max": 5
+      },
+      "weighted_score": {
+        "mean": 4.7,
+        "min": 4.55,
+        "max": 5
+      }
+    },
+    "all_8_samples_weighted_mean": 4.7,
+    "vs_previous": {
+      "previous_weighted_mean": 3.92,
+      "improvement": "+0.78",
+      "previous_fa_mean": 2.86,
+      "current_fa_mean": 5,
+      "fa_improvement": "+2.14"
+    }
+  },
+  "error_distribution": {
+    "total_field_errors": 0,
+    "total_factual_errors": 0,
+    "deadline_field_errors": 0,
+    "note": "Prompt 1 V1.4已完全修复此前23处deadline_field_error。所有deadline字段现在正确提取自原文。",
+    "previous_deadline_errors": 23,
+    "actionability_issues": {
+      "total_issues": 12,
+      "by_type": {
+        "missing_deadline": 9,
+        "invalid_deadline": 3
+      },
+      "by_sample": {
+        "S001": 2,
+        "S002": 1,
+        "S003": 0,
+        "S004": 1,
+        "S005": 1,
+        "S006": 2,
+        "S007": 3,
+        "S008": 1
+      },
+      "root_cause": "原文本身缺乏可执行deadline/owner信息（如'尽快'、无deadline标注），非模型提取错误。模型忠实提取了原文中的所有时间信息。"
+    }
+  },
+  "cross_sample_patterns": [
+    {
+      "pattern_id": "P001",
+      "title": "✅ RESOLVED: deadline字段系统性丢失",
+      "status": "已修复",
+      "description": "V1.3中在7/7 Mode A样本中系统性出现的deadline字段丢失（23处），在V1.4中已完全消失。所有原文中出现的时间词现均已正确填入deadline字段。",
+      "severity": "已消除",
+      "affected_samples": [],
+      "total_instances": 0
+    },
+    {
+      "pattern_id": "P002",
+      "title": "actionability维度受原文信息质量约束——区分度改善",
+      "status": "部分改善",
+      "description": "V1.3中actionability全部锚定在3分（缺乏区分度）。V1.4中分数分布为：5分(1样本)、3分(5样本)、2分(2样本)，区分度明显改善。剩余低分项根因为原文本身缺乏deadline/owner信息，非模型提取问题。",
+      "severity": "P2（评测维度设计层面——是否需对'原文信息缺失'场景做actionability预期校准）",
+      "affected_samples": [
+        "S001",
+        "S002",
+        "S004",
+        "S005",
+        "S006",
+        "S007",
+        "S008"
+      ],
+      "total_instances": 7,
+      "suspected_root_cause": "actionability低分反映的是原文信息质量约束（会议中部分任务确实未指定deadline），而非Prompt 1提取缺陷。FA满分证明模型提取忠实。建议rubric层面考虑：当原文本身无deadline信息时，是否豁免actionability扣分（将'待补充'视为合规标注而非缺陷）。"
+    },
+    {
+      "pattern_id": "P003",
+      "title": "TC/FA/CO/SI四维度全满分——天花板效应",
+      "status": "新发现",
+      "description": "8个样本的topic_coverage、factual_accuracy、consistency、structural_integrity四项均为5分。这说明：(1) Prompt 1 V1.4的提取质量已达到当前评测体系的'天花板'；(2) 现有8样本边界场景已被充分覆盖；(3) 评测体系在TC/FA/CO/SI四个维度的区分度在当前样本集上不足。仅actionability维度保留了区分度。",
+      "severity": "P2（评测体系设计层面——是否需增加更具区分度的评测维度或更细粒度的扣分标准，或扩展数据集边界场景）",
+      "affected_samples": [],
+      "total_instances": 0,
+      "suggested_actions": [
+        "考虑增加Mode B样本（无明确决策/纯讨论/信息同步型会议）以测试TC/FA在discussion_driven模式下的区分度",
+        "考虑增加含事实错误的对抗样本（如数字篡改、状态变更）以测试FA在错误存在时的敏感度",
+        "考虑细化FA评分——当前0错误=5分，1错误=3-4分，刻度粗。可考虑引入'partial correctness'概念"
+      ]
+    }
+  ],
+  "attribution_summary": {
+    "model_attributed": 2,
+    "rubric_attributed": 0,
+    "ambiguous_attributed": 6,
+    "model_ratio": "25%",
+    "note": "V1.3时100%归因model（模型提取错误）。V1.4中75%归因ambiguous（原文信息约束导致的actionability低分），仅S003和S008归因model（因整体质量优秀）。这反映Prompt 1 V1.4的提取质量已接近人工标注水平，剩余扣分更多是评测规则与原文信息质量之间的张力。"
+  },
+  "bad_case_severity": {
+    "P0": {
+      "count": 0,
+      "samples": [],
+      "note": "无P0级Bad Case。无幻觉，无JSON不可解析。"
+    },
+    "P1": {
+      "count": 0,
+      "samples": [],
+      "note": "V1.3时有3个P1级（S004/S007/S008 FA=2），V1.4全部消除。"
+    },
+    "P2": {
+      "count": 7,
+      "samples": [
+        "S001",
+        "S002",
+        "S004",
+        "S005",
+        "S006",
+        "S007",
+        "S008"
+      ],
+      "trigger": "actionability ≤ 3（原文信息约束所致）",
+      "note": "S003为唯一无任何扣分的样本（纯决策型会议+无action_item=AC自动满分）。剩余7样本的P2级均为actionability问题，根源是原文缺少deadline/owner信息而非模型错误。"
+    }
+  },
+  "recommended_next_actions": [
+    "1. ✅ 已完成：deadline系统性丢失修复——Prompt 1 V1.4将23处field_error降至0。FA从2.86→5.00。",
+    "2. ✅ 已完成：S003模式误判修复——V1.4正确识别为decision_driven。Mode准确率从87.5%→100%。",
+    "3. ✅ 已完成：S004 quote-content错配修复——V1.4已解决。",
+    "4. 待决策：actionability rubric校准——当前7/8样本因原文信息缺失在actionability维度扣分。需决策：(a) 是否对'待补充'做豁免处理（当原文确实无信息时）；(b) 是否在AC评分中区分'模型未提取'和'原文无信息'两种场景。",
+    "5. 待决策：评测体系天花板效应——TC/FA/CO/SI四项满分提示当前样本集+评分体系已达饱和。建议：(a) 增加Mode B样本（discussion_driven）；(b) 引入对抗样本（含注入错误）测试FA敏感度；(c) 考虑更细粒度评分刻度。",
+    "6. 下一步：基于本批复测结果更新Bad Case汇总表和诊断报告，追踪收敛趋势。"
+  ]
+}</script>
+<script id="data-batch-summary-v13" type="application/json">{
+  "meta": {
+    "eval_date": "2026-06-12",
+    "prompt_2_version": "V1.5",
+    "prompt_1_version": "V1.3",
+    "evaluator": "LLM Judge (Claude) + 人工复核待定",
+    "total_samples": 8
+  },
+  "mode_accuracy": {
+    "correct": 7,
+    "incorrect": 1,
+    "accuracy": 0.875,
+    "details": [
+      {"sample_id": "S001", "expected": "decision_driven", "model_output": "decision_driven", "match": true},
+      {"sample_id": "S002", "expected": "decision_driven", "model_output": "decision_driven", "match": true},
+      {"sample_id": "S003", "expected": "decision_driven", "model_output": "discussion_driven", "match": false, "note": "模型误判——原文含3条明确决策但模型判为discussion_driven，所有decisions/action_items/risks为空数组"},
+      {"sample_id": "S004", "expected": "decision_driven", "model_output": "decision_driven", "match": true},
+      {"sample_id": "S005", "expected": "decision_driven", "model_output": "decision_driven", "match": true},
+      {"sample_id": "S006", "expected": "decision_driven", "model_output": "decision_driven", "match": true},
+      {"sample_id": "S007", "expected": "decision_driven", "model_output": "decision_driven", "match": true},
+      {"sample_id": "S008", "expected": "decision_driven", "model_output": "decision_driven", "match": true}
+    ]
+  },
+  "per_sample_scores": {
+    "S001": {"topic_coverage": 4, "factual_accuracy": 3, "consistency": 5, "structural_integrity": 5, "actionability": 3, "weighted_score": 3.85, "mode": "decision_driven", "field_errors": 2, "attribution": "model"},
+    "S002": {"topic_coverage": 4, "factual_accuracy": 4, "consistency": 5, "structural_integrity": 5, "actionability": 3, "weighted_score": 4.15, "mode": "decision_driven", "field_errors": 1, "attribution": "model"},
+    "S003": {"topic_coverage": 4, "factual_accuracy": 5, "consistency": 5, "structural_integrity": 5, "actionability": 5, "weighted_score": 4.65, "mode": "discussion_driven", "field_errors": 0, "attribution": "model", "note": "Mode B评测；模式误判导致decisions/action_items结构化字段全部丢失"},
+    "S004": {"topic_coverage": 4, "factual_accuracy": 2, "consistency": 5, "structural_integrity": 2, "actionability": 3, "weighted_score": 3.10, "mode": "decision_driven", "field_errors": 5, "attribution": "model"},
+    "S005": {"topic_coverage": 5, "factual_accuracy": 4, "consistency": 5, "structural_integrity": 5, "actionability": 3, "weighted_score": 4.40, "mode": "decision_driven", "field_errors": 1, "attribution": "model"},
+    "S006": {"topic_coverage": 4, "factual_accuracy": 3, "consistency": 5, "structural_integrity": 5, "actionability": 3, "weighted_score": 3.85, "mode": "decision_driven", "field_errors": 2, "attribution": "model"},
+    "S007": {"topic_coverage": 4, "factual_accuracy": 2, "consistency": 5, "structural_integrity": 5, "actionability": 3, "weighted_score": 3.55, "mode": "decision_driven", "field_errors": 4, "attribution": "model"},
+    "S008": {"topic_coverage": 5, "factual_accuracy": 2, "consistency": 5, "structural_integrity": 5, "actionability": 3, "weighted_score": 3.80, "mode": "decision_driven", "field_errors": 6, "attribution": "model"}
+  },
+  "aggregate_scores": {
+    "mode_a_7samples": {
+      "topic_coverage": {"mean": 4.29, "min": 4, "max": 5},
+      "factual_accuracy": {"mean": 2.86, "min": 2, "max": 4},
+      "consistency": {"mean": 5.00, "min": 5, "max": 5},
+      "structural_integrity": {"mean": 4.57, "min": 2, "max": 5},
+      "actionability": {"mean": 3.00, "min": 3, "max": 3},
+      "weighted_score": {"mean": 3.81, "min": 3.10, "max": 4.40}
+    },
+    "all_8_samples_weighted_mean": 3.92
+  },
+  "error_distribution": {
+    "total_field_errors": 23,
+    "total_factual_errors": 0,
+    "deadline_field_errors": 23,
+    "deadline_errors_by_sample": {"S001": 2, "S002": 1, "S003": 0, "S004": 5, "S005": 1, "S006": 2, "S007": 4, "S008": 6},
+    "affected_mode_a_samples": "7/7 (100%)",
+    "other_issues": {
+      "mode_misjudgment": {"count": 1, "samples": ["S003"]},
+      "quote_content_mismatch": {"count": 1, "samples": ["S004"]},
+      "topic_omission": {"count": 2, "samples": ["S004_T6", "S007_T8"]}
+    }
+  },
+  "cross_sample_patterns": [
+    {
+      "pattern_id": "P001",
+      "title": "deadline字段系统性丢失",
+      "description": "模型在7/7个Mode A样本中系统性地将原文已明确的时间词替换为'待补充'。原文明确出现的时间词（尽快/当天下午/一周内/会后/周五前/下周/周三前/周四/下周二/三天后/周二等）出现在original_text中但未被填入deadline字段。T10的'即日起'正确提取说明模型对立即执行类时间能处理，但对相对时间/周几类时间系统性失败。",
+      "severity": "P1（跨样本频率升级：≥5样本 → P0候选）",
+      "affected_samples": ["S001", "S002", "S004", "S005", "S006", "S007", "S008"],
+      "total_instances": 23,
+      "suspected_root_cause": "Prompt 1的deadline提取规则可能存在post-processing环节的过度过滤——模型在理解阶段正确识别了时间词（体现在original_text中），但在字段填写阶段被某种逻辑拦截（如'仅填写绝对日期'的错误启发式规则）"
+    },
+    {
+      "pattern_id": "P002",
+      "title": "actionability维度分数锚定在3",
+      "description": "全部8个样本的actionability分数均为3（Mode A为3，Mode B自动满分5）。原因：(1) deadline丢失导致行动项看似不可执行；(2) 部分行动项原文确实未指定deadline/owner。该维度区分度不足。",
+      "severity": "P2",
+      "affected_samples": ["S001", "S002", "S004", "S005", "S006", "S007", "S008"],
+      "total_instances": 7,
+      "suspected_root_cause": "actionability评分受factual_accuracy（deadline错误）的衍生影响过大。修正deadline后，多数样本的actionability应升至4。"
+    },
+    {
+      "pattern_id": "P003",
+      "title": "consistency维度满分",
+      "description": "全部8个样本的consistency评分均为5。跨topic的预算/时间/人员/状态冲突在样本中极少出现。此为正面发现，但也提示consistency维度的评分区分度有限（全5分）。",
+      "severity": "P2（评测维度设计层面——是否需增加更细粒度的跨议题检查项）",
+      "affected_samples": [],
+      "total_instances": 0
+    }
+  ],
+  "attribution_summary": {
+    "model_attributed": 8,
+    "rubric_attributed": 0,
+    "ambiguous_attributed": 0,
+    "model_ratio": "100%",
+    "note": "所有8个样本的error_attribution均为model。这符合预期——首轮评测中Prompt 1规则执行偏差（deadline丢失/模式误判/quote错配）是可明确归类的问题，不属于评测规则边界模糊。rubric归因为0说明Prompt 2的评分标准在当前样本集上运行良好、不需要修订。"
+  },
+  "bad_case_severity": {
+    "P0": {"count": 0, "samples": [], "note": "无P0级Bad Case。无幻觉（编造时间/金额/决策/人名），无JSON不可解析。deadline丢失不属于P0级（'待补充'是合规降级而非幻觉）。"},
+    "P1": {"count": 3, "samples": ["S004", "S007", "S008"], "trigger": "factual_accuracy = 2（≥4 field_errors）或 structural_integrity = 2"},
+    "P2": {"count": 5, "samples": ["S001", "S002", "S003", "S005", "S006"], "trigger": "factual_accuracy = 3-4 或 topic_coverage = 4"}
+  },
+  "recommended_next_actions": [
+    "1. 修复 deadline 系统性丢失：排查 Prompt 1 中 deadline 字段的填写逻辑——问题大概率在 post-processing（模型识别了时间但未填入字段），而非理解阶段（original_text 中已有时间词）。修复后预期 factual_accuracy 均值从 2.86 升至 ≥4.0。",
+    "2. 修复 S003 模式误判：审核 Prompt 1 的 Mode A/B 判定逻辑——S003 含 3 条决策但模型未识别。在 few-shot 中增加'决策词稀疏但决策实质存在'的边界案例。",
+    "3. 修复 S004 quote-content 错配：加强 Prompt 1 的原文引用精准度约束——'一个决策的 quote 只能引用支持该决策的原文句'。",
+    "4. 复评验证：修复后对全量 8 样本重新跑 Prompt 2 评测，与本次基线（_batch_summary.json）对比，追踪 Bad Case 收敛趋势。"
+  ]
+}
+</script>
+
+<!-- ==================== SCRIPTS ==================== -->
+<script>
+/* ========== Data Loader ========== */
+function loadData(id) {
+  var el = document.getElementById(id);
+  if (!el) { console.error('Data slot not found:', id); return null; }
+  return JSON.parse(el.textContent);
+}
+
+var DATA = {};
+
+function initData() {
+  DATA.s001Meeting = loadData('data-s001-meeting');
+  DATA.s001GenV14 = loadData('data-s001-gen-v14');
+  DATA.s001EvalV14 = loadData('data-s001-eval-v14');
+  DATA.s004Meeting = loadData('data-s004-meeting');
+  DATA.s004GenV13 = loadData('data-s004-gen-v13');
+  DATA.s004GenV14 = loadData('data-s004-gen-v14');
+  DATA.s004EvalV13 = loadData('data-s004-eval-v13');
+  DATA.s004EvalV14 = loadData('data-s004-eval-v14');
+  DATA.s004Diagnosis = loadData('data-s004-diagnosis');
+  DATA.bc1Changelog = loadData('data-bc1-changelog');
+  DATA.batchSummary = loadData('data-batch-summary');
+  DATA.batchSummaryV13 = loadData('data-batch-summary-v13');
+}
+
+/* ========== State Switching ========== */
+function switchState(n) {
+  document.querySelectorAll('.state').forEach(function(s) { s.classList.remove('active'); });
+  document.getElementById('state-' + n).classList.add('active');
+  document.querySelectorAll('#topbar .state-btn').forEach(function(b) {
+    b.classList.remove('active');
+    if (b.getAttribute('data-state') == n) b.classList.add('active');
+  });
+}
+
+/* ========== Meeting Text Rendering ========== */
+function renderMeetingText(containerId, text) {
+  var el = document.getElementById(containerId);
+  if (!el) return;
+  // Escape HTML and highlight oral language words
+  var escaped = text
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  // Highlight oral language patterns
+  escaped = escaped
+    .replace(/(也行|尽快|回头再说吧|先这样吧|行吧|那这样|颜色回头再说|先把功能跑通)/g,
+      '<span class="hl-oral">$1</span>');
+  el.innerHTML = '<div class="meeting-text">' + escaped + '</div>';
+}
+
+/* ========== Generated JSON Rendering ========== */
+function getImportanceClass(imp) {
+  if (!imp) return 'imp-normal';
+  if (imp.indexOf('核心') >= 0) return 'imp-core';
+  if (imp.indexOf('关注') >= 0 || imp.indexOf('待关注') >= 0) return 'imp-attention';
+  return 'imp-normal';
+}
+
+function getDeadlineClass(dl) {
+  if (!dl || dl === '待补充') return 'is-missing';
+  if (dl === '尽快' || dl === '尽早启动' || dl === '尽早') return 'is-vague';
+  return 'is-ok';
+}
+
+function renderGenerated(containerId, data, isBadVersion) {
+  var el = document.getElementById(containerId);
+  if (!el || !data) { el.innerHTML = '<div class="empty-state">无数据</div>'; return; }
+
+  var html = '';
+
+  // Metadata
+  var meta = data.metadata || {};
+  html += '<div class="gen-block">';
+  html += '<div class="gen-meta">';
+  html += '<span class="kv"><span class="key">标题</span><span class="val">' + esc(meta.title) + '</span></span>';
+  html += '<span class="kv"><span class="key">时间</span><span class="val">' + esc(meta.datetime || '待补充') + '</span></span>';
+  html += '<span class="kv"><span class="key">参会人</span><span class="val">' + esc((meta.participants || []).join('、')) + '</span></span>';
+  if (meta.host) html += '<span class="kv"><span class="key">主持人</span><span class="val">' + esc(meta.host) + '</span></span>';
+  if (meta.meeting_type) html += '<span class="kv"><span class="key">类型</span><span class="val">' + esc(meta.meeting_type) + '</span></span>';
+  html += '</div>';
+
+  // Summary
+  if (data.summary) {
+    html += '<div class="gen-summary">📌 ' + esc(data.summary) + '</div>';
+  }
+
+  // Topics
+  var topics = data.topics || [];
+  topics.forEach(function(t) {
+    html += '<div class="gen-topic">';
+    html += '<div class="topic-header">';
+    html += '<span class="topic-id">' + esc(t.topic_id) + '</span>';
+    html += '<span class="topic-name">' + esc(t.topic_name) + '</span>';
+    if (t.importance) {
+      html += '<span class="topic-importance ' + getImportanceClass(t.importance) + '">' + esc(t.importance) + '</span>';
+    }
+    html += '</div>';
+    if (t.discussion_summary) {
+      html += '<div class="topic-summary">' + esc(t.discussion_summary) + '</div>';
+    }
+
+    // Decisions
+    var decisions = t.decisions || [];
+    if (decisions.length > 0) {
+      html += '<div class="gen-decisions"><div class="gen-label">✅ 决策 (' + decisions.length + ')</div>';
+      decisions.forEach(function(d) {
+        html += '<div class="gen-decision">';
+        html += '<div class="dc-content">' + esc(d.content) + '</div>';
+        html += '<div class="dc-meta">';
+        if (d.confidence) html += '<span>置信度：' + esc(d.confidence) + '</span>';
+        html += '</div>';
+        if (d.original_quote) {
+          var quoteClass = isBadVersion ? 'dc-quote' : 'dc-quote good-quote';
+          html += '<div class="' + quoteClass + '">' + esc(d.original_quote) + '</div>';
+        }
+        html += '</div>';
+      });
+      html += '</div>';
+    }
+
+    // Action Items
+    var actions = t.action_items || [];
+    if (actions.length > 0) {
+      html += '<div class="gen-actions"><div class="gen-label">📌 行动项 (' + actions.length + ')</div>';
+      actions.forEach(function(a) {
+        var dlClass = getDeadlineClass(a.deadline);
+        var deadlineLabel = isBadVersion && (a.deadline === '待补充' || !a.deadline) ? 'bad-deadline' : (isBadVersion ? '' : (dlClass === 'is-ok' ? 'good-deadline' : ''));
+        html += '<div class="gen-action">';
+        html += '<div class="ac-task">' + esc(a.task) + '</div>';
+        html += '<div class="ac-meta">';
+        html += '<span>负责人：' + esc(a.owner || '待补充') + '</span>';
+        html += '<span>截止：';
+        if (deadlineLabel) {
+          html += '<span class="' + deadlineLabel + '">' + esc(a.deadline || '待补充') + '</span>';
+        } else {
+          html += '<span class="ac-deadline ' + dlClass + ' editable" contenteditable="true">' + esc(a.deadline || '待补充') + '</span>';
+        }
+        html += '</span>';
+        html += '</div>';
+        if (a.original_text) {
+          html += '<div style="font-size:11px;color:#94a3b8;margin-top:2px;">原文：' + esc(a.original_text) + '</div>';
+        }
+        html += '</div>';
+      });
+      html += '</div>';
+    }
+
+    // Risks
+    var risks = t.risks || [];
+    if (risks.length > 0) {
+      html += '<div class="gen-risks"><div class="gen-label">⚠️ 风险 (' + risks.length + ')</div>';
+      risks.forEach(function(r) {
+        html += '<div class="gen-risk">' + esc(r.description) + '</div>';
+      });
+      html += '</div>';
+    }
+
+    html += '</div>'; // .gen-topic
+  });
+
+  // Pending confirms
+  var pending = data.pending_confirms || [];
+  if (pending.length > 0) {
+    html += '<div class="gen-block"><div class="gen-label">⏳ 遗留待确认</div>';
+    pending.forEach(function(p) {
+      html += '<div style="padding:4px 0;font-size:13px;color:#64748b;">· ' + esc(p) + '</div>';
+    });
+    html += '</div>';
+  }
+
+  el.innerHTML = html;
+}
+
+/* ========== Eval Rendering ========== */
+function renderEvalGrid(containerId, evalData) {
+  var el = document.getElementById(containerId);
+  if (!el || !evalData) return;
+
+  var dims = ['topic_coverage', 'factual_accuracy', 'consistency', 'structural_integrity', 'actionability'];
+  var labels = { topic_coverage: 'TC 话题覆盖', factual_accuracy: 'FA 事实准确', consistency: 'CO 逻辑一致', structural_integrity: 'SI 结构完整', actionability: 'AC 可执行性' };
+  var weights = { topic_coverage: 0.25, factual_accuracy: 0.30, consistency: 0.15, structural_integrity: 0.15, actionability: 0.15 };
+
+  var html = '';
+  dims.forEach(function(d) {
+    var score = evalData[d] ? evalData[d].score : evalData[d];
+    if (typeof score !== 'number') score = evalData[d] ? evalData[d].score : '-';
+    html += '<div class="eval-dim score-' + score + '">';
+    html += '<div class="dim-label">' + labels[d] + ' <span style="font-size:9px;color:#94a3b8;">(' + (weights[d]*100) + '%)</span></div>';
+    html += '<div class="dim-score">' + score + '</div>';
+    html += '</div>';
+  });
+  el.innerHTML = html;
+
+  // Detail
+  var detailEl = document.getElementById(containerId.replace('grid', 'detail'));
+  if (detailEl && evalData.actionability) {
+    var ac = evalData.actionability;
+    detailEl.innerHTML = 'AC=' + ac.score + '：' + esc(ac.explanation || '') +
+      (evalData.weighted_score ? ' | 加权分：<b>' + evalData.weighted_score.toFixed(2) + '</b>' : '');
+  }
+}
+
+function toggleEval(prefix) {
+  var panel = document.getElementById(prefix + '-eval-panel');
+  if (panel) panel.classList.toggle('show');
+}
+
+/* ========== State 2: Eval Comparison Table ========== */
+function renderEvalCompare(v13, v14) {
+  var el = document.getElementById('s2-eval-body');
+  if (!el) return;
+
+  var dims = [
+    { id: 'topic_coverage', label: 'TC 话题覆盖度' },
+    { id: 'factual_accuracy', label: 'FA 事实准确性' },
+    { id: 'consistency', label: 'CO 逻辑一致性' },
+    { id: 'structural_integrity', label: 'SI 结构完整性' },
+    { id: 'actionability', label: 'AC 可执行性' },
+  ];
+
+  // Extract scores from eval objects
+  function getScore(ev, dim) {
+    if (!ev) return '-';
+    var d = ev[dim];
+    if (!d) return '-';
+    return typeof d.score === 'number' ? d.score : (typeof d === 'number' ? d : '-');
+  }
+
+  // Also add weighted score row
+  function getWeighted(ev) { return ev.weighted_score ? ev.weighted_score.toFixed(2) : '-'; }
+
+  // Count deadline errors
+  function countDeadlineErrors(ev) {
+    var fa = ev.factual_accuracy;
+    if (!fa || !fa.error_categories || !fa.error_categories.field_error) return 0;
+    return fa.error_categories.field_error.length;
+  }
+
+  // Count P1 issues — from SI
+  function hasSIssue(ev) {
+    var si = ev.structural_integrity;
+    return si && si.issues && si.issues.length > 0;
+  }
+
+  var html = '';
+  dims.forEach(function(dim) {
+    var s13 = getScore(v13, dim.id);
+    var s14 = getScore(v14, dim.id);
+    var delta = (typeof s13 === 'number' && typeof s14 === 'number') ? s14 - s13 : 0;
+    html += '<tr>';
+    html += '<td style="font-weight:600">' + dim.label + '</td>';
+    html += '<td><span class="' + (typeof s13 === 'number' && s13 <= 2 ? 'score-bad' : '') + '">' + s13 + '</span></td>';
+    html += '<td><span class="arrow">→</span></td>';
+    html += '<td><span class="score-good">' + s14 + '</span></td>';
+    html += '<td><span class="delta ' + (delta > 0 ? 'pos' : '') + '">' + (delta >= 0 ? '+' + delta : '' + delta) + '</span></td>';
+    html += '</tr>';
+  });
+
+  // Weighted score row
+  html += '<tr style="border-top:2px solid #e2e8f0;">';
+  html += '<td style="font-weight:700;">加权总分</td>';
+  html += '<td><span class="score-bad">' + getWeighted(v13) + '</span></td>';
+  html += '<td><span class="arrow">→</span></td>';
+  html += '<td><span class="score-good">' + getWeighted(v14) + '</span></td>';
+  html += '<td><span class="delta pos">+' + (parseFloat(getWeighted(v14)) - parseFloat(getWeighted(v13))).toFixed(2) + '</span></td>';
+  html += '</tr>';
+
+  // Deadline errors row
+  var dl13 = countDeadlineErrors(v13);
+  var dl14 = countDeadlineErrors(v14);
+  html += '<tr>';
+  html += '<td style="font-weight:600">deadline 字段错误</td>';
+  html += '<td><span class="score-bad">' + dl13 + ' 处</span></td>';
+  html += '<td><span class="arrow">→</span></td>';
+  html += '<td><span class="score-good">' + dl14 + ' 处</span></td>';
+  html += '<td><span class="delta pos">全部清零</span></td>';
+  html += '</tr>';
+
+  // Bad Case row
+  var bc13 = (typeof getScore(v13, 'factual_accuracy') === 'number' && getScore(v13, 'factual_accuracy') <= 2 ? 1 : 0) +
+             (hasSIssue(v13) ? 1 : 0);
+  var bc14 = 0;
+  html += '<tr>';
+  html += '<td style="font-weight:600">P1 级 Bad Case</td>';
+  html += '<td><span style="color:#dc2626;font-weight:700;">' + bc13 + ' 个</span></td>';
+  html += '<td><span class="arrow">→</span></td>';
+  html += '<td><span class="score-good">' + bc14 + ' 个</span></td>';
+  html += '<td><span class="delta pos">全部消除</span></td>';
+  html += '</tr>';
+
+  el.innerHTML = html;
+}
+
+/* ========== State 2: Diagnosis Card ========== */
+function buildDiagCard() {
+  // Steps visualization
+  var stepsEl = document.getElementById('diag-steps');
+  var steps = [
+    { num: 'Step 1', label: '精确定位', status: '✅ 通过', cls: 'pass' },
+    { num: 'Step 2', label: '规则覆盖', status: '✅ 通过', cls: 'pass' },
+    { num: 'Step 3', label: '规则明确性', status: '❌ 不通过', cls: 'fail' },
+    { num: 'Step 4-7', label: '链终止，未到达', status: '—', cls: 'skip' },
+  ];
+  var sh = '';
+  steps.forEach(function(s) {
+    sh += '<div class="diag-step ' + s.cls + '">';
+    sh += '<span class="step-num">' + s.num + '</span>';
+    sh += '<span class="step-label">' + s.label + '</span>';
+    sh += '<span class="step-status">' + s.status + '</span>';
+    sh += '</div>';
+  });
+  stepsEl.innerHTML = sh;
+
+  // Root cause
+  var rcEl = document.getElementById('diag-rc');
+  rcEl.innerHTML = '<h3>根因：RC2 规则模糊</h3>' +
+    '<p>Prompt 1 §行动项提取 > 截止时间规则中，一句话——' +
+    '<span class="rc-highlight">「禁止推断相对时间」</span>（如<span class="rc-ambiguity">「本周五保持原样」</span>）' +
+    '——的正负混合歧义导致模型优先响应否定指令。</p>' +
+    '<p style="margin-top:8px;">模型将主句"禁止推断相对时间"解析为分类规则（相对时间 → 跳过 → 填"待补充"），' +
+    '而非处理规则（相对时间 → 保留原样，仅禁止推断为绝对日期）。' +
+    '规则文本歧义压倒 few-shot 示范效应——few-shot example_1 中"周五前给报告"已被正确示范，' +
+    '但模型在 S004 中仍将其丢弃。</p>';
+
+  // Fix
+  var fixEl = document.getElementById('diag-fix');
+  fixEl.innerHTML = '<h3>修复方案（2 条指令拆分）</h3>' +
+    '<p>将一条歧义指令拆分为两条独立指令：</p>' +
+    '<span class="fix-prose">① 正面指令：「原文 original_text 中出现的任何时间信息必须原样填入 deadline 字段」\n' +
+    '② 负面边界：「禁止将相对时间推断为绝对日期」</span>' +
+    '<p style="margin-top:8px;"><strong>效果：</strong>跨 5 样本 16 处 deadline field_error 清零。修复精确到一句话的替换，未引入新问题。</p>';
+}
+
+function toggleDiag() {
+  document.getElementById('diag-card').classList.toggle('show');
+  document.getElementById('diag-overlay').classList.toggle('show');
+}
+
+/* ========== State 3: Aggregate Table ========== */
+function renderAggregate() {
+  var v14 = DATA.batchSummary;
+  var v13 = DATA.batchSummaryV13;
+  if (!v14 || !v13) return;
+
+  var el = document.getElementById('s3-aggregate-body');
+  var rows = [
+    { metric: '加权总分均值', v13: v13.all_8_samples_weighted_mean || v13.aggregate_scores.all_8_samples_weighted_mean, v14: v14.aggregate_scores.all_8_samples_weighted_mean },
+    { metric: 'FA 事实准确性均值', v13: v13.aggregate_scores.all_8_samples_mode_a.factual_accuracy.mean, v14: v14.aggregate_scores.all_8_samples_mode_a.factual_accuracy.mean },
+    { metric: 'TC 话题覆盖度均值', v13: v13.aggregate_scores.all_8_samples_mode_a.topic_coverage.mean, v14: v14.aggregate_scores.all_8_samples_mode_a.topic_coverage.mean },
+    { metric: 'SI 结构完整性均值', v13: v13.aggregate_scores.all_8_samples_mode_a.structural_integrity.mean, v14: v14.aggregate_scores.all_8_samples_mode_a.structural_integrity.mean },
+    { metric: 'AC 可执行性均值', v13: v13.aggregate_scores.all_8_samples_mode_a.actionability.mean, v14: v14.aggregate_scores.all_8_samples_mode_a.actionability.mean },
+    { metric: 'field_error 总数', v13: v13.error_distribution ? v13.error_distribution.total_field_errors : 23, v14: v14.error_distribution.total_field_errors, format: true },
+    { metric: 'P1 级 Bad Case', v13: (v13.bad_case_severity && v13.bad_case_severity.P1) ? v13.bad_case_severity.P1.count : 3, v14: v14.bad_case_severity.P1.count, format: true },
+    { metric: 'Mode 判定准确率', v13: (v13.mode_accuracy ? v13.mode_accuracy.accuracy * 100 : 87.5) + '%', v14: (v14.mode_accuracy.accuracy * 100) + '%' },
+  ];
+
+  var html = '';
+  rows.forEach(function(r) {
+    var v13v = r.v13, v14v = r.v14;
+    var delta = '';
+    if (typeof v13v === 'number' && typeof v14v === 'number') {
+      delta = v14v - v13v;
+      delta = (delta >= 0 ? '+' : '') + (r.format ? delta : delta.toFixed(2));
+    } else if (r.format) {
+      delta = r.v13 + ' → ' + r.v14;
+    }
+    html += '<tr>';
+    html += '<td class="metric">' + r.metric + '</td>';
+    html += '<td class="v13">' + (typeof v13v === 'number' ? (r.format ? v13v : v13v.toFixed(2)) : v13v) + '</td>';
+    html += '<td class="v14">' + (typeof v14v === 'number' ? (r.format ? v14v : v14v.toFixed(2)) : v14v) + '</td>';
+    html += '<td class="improve">' + delta + '</td>';
+    html += '</tr>';
+  });
+  el.innerHTML = html;
+
+  // Bad Case status
+  var bcEl = document.getElementById('s3-bc-status');
+  bcEl.innerHTML =
+    '<div class="bc-row resolved"><span class="bc-status done">✅ 已修复</span> BC1：deadline 系统性丢失 — 23 处 field_error → 0，FA 2.86 → 5.00</div>' +
+    '<div class="bc-row resolved"><span class="bc-status done">✅ 已修复</span> BC3：quote 引用错配 — SI 2 → 5，BC1 修复时附带收敛（未单独修改 Prompt）</div>' +
+    '<div class="bc-row ongoing"><span class="bc-status warn">⚠️ 原文约束</span> BC2：actionability 约束 — 非模型缺陷，原文信息质量限制（7/8 样本 AC ≤ 3）</div>';
+}
+
+/* ========== Metadata Form ========== */
+function fillMetaForm(prefix, data) {
+  var meta = data.metadata || {};
+  var setVal = function(id, val) { var el = document.getElementById(id); if (el) el.value = val || ''; };
+  setVal(prefix + '-meta-title', meta.title || '');
+  setVal(prefix + '-meta-datetime', meta.datetime || '');
+  setVal(prefix + '-meta-participants', (meta.participants || []).join('、'));
+  setVal(prefix + '-meta-host', meta.host || '');
+  setVal(prefix + '-meta-type', meta.meeting_type || '');
+}
+
+function regenerateMeta(prefix) {
+  // In demo mode: read form values and update the generated output metadata area
+  // This is purely DOM manipulation — no API call
+  var title = document.getElementById(prefix + '-meta-title').value;
+  var datetime = document.getElementById(prefix + '-meta-datetime').value;
+  var participants = document.getElementById(prefix + '-meta-participants').value;
+  var host = document.getElementById(prefix + '-meta-host').value;
+  var type = document.getElementById(prefix + '-meta-type').value;
+
+  // Update the metadata display in the generated output
+  var outputEl = document.getElementById(prefix + '-generated');
+  if (!outputEl) return;
+  var metaDiv = outputEl.querySelector('.gen-meta');
+  if (!metaDiv) return;
+
+  var kvs = metaDiv.querySelectorAll('.kv');
+  if (kvs.length >= 1) kvs[0].querySelector('.val').textContent = title;
+  if (kvs.length >= 2) kvs[1].querySelector('.val').textContent = datetime;
+  if (kvs.length >= 3) kvs[2].querySelector('.val').textContent = participants;
+  // Update host/type if present
+  kvs.forEach(function(kv) {
+    var key = kv.querySelector('.key');
+    if (key && key.textContent === '主持人') kv.querySelector('.val').textContent = host;
+    if (key && key.textContent === '类型') kv.querySelector('.val').textContent = type;
+  });
+}
+
+/* ========== Utility ========== */
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/* ========== Init ========== */
+function init() {
+  initData();
+
+  // State 1: S001
+  renderMeetingText('s1-meeting-text', DATA.s001Meeting.meeting_text);
+  fillMetaForm('s1', DATA.s001GenV14);
+  renderGenerated('s1-generated', DATA.s001GenV14, false);
+  renderEvalGrid('s1-eval-grid', DATA.s001EvalV14);
+
+  // State 2: S004
+  renderMeetingText('s2-meeting-text', DATA.s004Meeting.meeting_text);
+  renderGenerated('s2-v13-output', DATA.s004GenV13, true);
+  renderGenerated('s2-v14-output', DATA.s004GenV14, false);
+  renderEvalCompare(DATA.s004EvalV13, DATA.s004EvalV14);
+  buildDiagCard();
+
+  // State 3: Overview
+  renderAggregate();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>
