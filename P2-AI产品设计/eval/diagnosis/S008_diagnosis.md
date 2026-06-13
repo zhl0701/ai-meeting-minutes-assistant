@@ -6,7 +6,11 @@
 
 ---
 
-## Prompt 2 评分概览
+> **🔄 V1.4 复测更新（2026-06-14）**：Prompt 1 V1.4 已修复 BC1（deadline 歧义表述）。复测结果：**TC 保持 5, FA 2→5, CO/SI 保持 5, AC 保持 3**。本报告 Issue 1（6 处 deadline 丢失，全数据集最高）已完全消除——FA 从 P1 级 Bad Case 升至满分。AC 保持 3 的阻塞因素仅剩 T3/A0"向陈总解释 OKR 事宜"的 deadline=待补充（原文无信息），其余 8/9 个 action_items 的 deadline 均有效。详见 `eval/results/S008_eval.json` 和 `eval/Bad_Case汇总.md`。
+
+---
+
+## Prompt 2 评分概览（V1.3 原始评测）
 
 | 维度 | 得分 | 状态 |
 |------|:--:|------|

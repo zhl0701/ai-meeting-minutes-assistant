@@ -6,7 +6,11 @@
 
 ---
 
-## Prompt 2 评分概览
+> **🔄 V1.4 复测更新（2026-06-14）**：Prompt 1 V1.4 已修复 BC1（deadline 歧义表述）。复测结果：**TC 4→5, FA 3→5, CO/SI 保持 5, AC 保持 3**。FA 满分验证了本报告 Issue 1 的根因诊断（RC2 deadline 规则歧义）正确——原文"尽快""会后"现已被正确填入 deadline 字段。AC 保持 3 的阻塞因素转为原文信息约束（T1/A0 原文无 deadline，T2/A0"尽快"为 Prompt 2 定义的无效 deadline），与 BC2 一致。详见 `eval/results/S001_eval.json` 和 `eval/Bad_Case汇总.md`。
+
+---
+
+## Prompt 2 评分概览（V1.3 原始评测）
 
 | 维度 | 得分 | 状态 |
 |------|:--:|------|

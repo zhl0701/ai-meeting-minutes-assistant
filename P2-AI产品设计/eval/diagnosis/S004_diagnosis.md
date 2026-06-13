@@ -6,7 +6,11 @@
 
 ---
 
-## Prompt 2 评分概览
+> **🔄 V1.4 复测更新（2026-06-14）**：Prompt 1 V1.4 已修复 BC1（deadline 歧义表述）和 BC3（quote 引用相关性缺失）。复测结果：**TC 4→5, FA 2→5, SI 2→5, CO 保持 5, AC 保持 3**。本报告 Issue 1（5 处 deadline 丢失）和 Issue 4（quote-content 错配）均已消除——FA 从 P1 级 Bad Case 升至满分，SI 从 P1 级升至满分。AC 保持 3 的阻塞因素转为 T1/A0"尽快"为无效 deadline（Prompt 2 规则约束）和 T6"各负责人"角色泛指，与 BC2 一致。详见 `eval/results/S004_eval.json` 和 `eval/Bad_Case汇总.md`。
+
+---
+
+## Prompt 2 评分概览（V1.3 原始评测）
 
 | 维度 | 得分 | 状态 |
 |------|:--:|------|
