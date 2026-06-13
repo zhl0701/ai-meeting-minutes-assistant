@@ -3,7 +3,7 @@
   "meeting_text": "长会议2：技术架构评审会\n摘要：微服务拆分Q3启动，先拆用户/订单/支付中心，消息Q4；采用Spring Cloud Gateway+同实例schema隔离；服务间mTLS+自动续期；Sentinel熔断；K8s部署目标10分钟上线；监控Prometheus+Grafana+SkyWalking。\n会议信息\n时间：2024年6月12日 14:00-16:30\n人员：赵强（技术负责人）、钱峰（架构师）、孙凯（后端组长）、李娜（前端组长）、周伟（运维负责人）、吴敏（安全负责人）\n主题：微服务拆分方案评审\n议题1：拆分策略与优先级 [核心]\n背景：单体应用庞大，部署一次十几分钟，某个模块故障会影响全局服务。\n决策\n按业务域切分，Q3先拆用户中心、订单中心、支付中心｜钱峰方案、赵强确认｜置信度：高\n消息服务Q4第二阶段（可靠性要求高，先保核心链路）｜钱峰｜置信度：高\nToken机制不变，JWT由用户中心签发，其他服务验签｜钱峰｜置信度：高\n行动项\n方案按讨论修改，周四再review｜钱峰｜周四前\n风险\n用户中心拆时登录态兼容需改造（Session→无状态）\n议题2：API Gateway选型 [核心]\n候选：Kong（功能全、学习成本高）vs Spring Cloud Gateway（贴合技术栈、性能稍弱）\n决策\n采用Spring Cloud Gateway（团队熟悉、易排查）｜孙凯提议、赵强确认｜置信度：高\n后续优化：性能问题后续迭代解决\n议题3：数据层拆分 [难点]\n方案：先同数据库实例schema级隔离，物理拆库第二阶段\n争议：周伟指出同实例资源竞争仍存在\n缓解：读写分离\n决策\n先schema隔离实现代码解耦，物理拆库延后｜钱峰｜置信度：高\n风险\n单实例CPU打满仍会影响多服务（原文未明确缓解措施）\n议题4：服务间安全 [安全]\n现状：内部调用裸调，无认证。\n决策\n服务间走内部网络+mTLS｜钱峰｜置信度：高\n证书自动续期｜钱峰｜置信度：高\n敏感操作保留审计日志｜钱峰（回应吴敏顾虑）｜置信度：高\n议题5：前端改造与跨域 [前端]\n方案：前端只感知一个域名，Gateway做服务路由。\n决策\n前端调用统一走Gateway｜钱峰｜置信度：高\n议题6：熔断与降级 [稳定性]\n背景：Gateway层需做熔断降级，避免服务挂掉直接返回500错误。\n候选：Hystrix vs Sentinel\n决策\n采用Sentinel（阿里开源，文档全、功能强）｜钱峰｜置信度：高\n议题7：部署与监控 [运维]\n部署：Kubernetes模板，每个服务独立部署，支持水平扩容。\nCI/CD：由单体式改为按服务独立构建发布。\n目标：单服务提交代码到上线不超过10分钟。\n监控：Prometheus + Grafana（metrics）。\n链路追踪：SkyWalking（跨服务调用可视化）。\n行动项\n部署模板及流水线改造｜周伟\n遗留待确认\n用户中心无状态改造前端工作量（李娜评估）\n周四方案review后最终定稿",
   "generated_json": {
     "extraction_mode": "decision_driven",
-    "mode_basis": "全文大量决策关键词，多条方案选型和技术决策",
+    "mode_basis": "大量明确技术决策和任务分配",
     "metadata": {
       "title": "技术架构评审会",
       "datetime": "2024年6月12日 14:00-16:30",
@@ -16,8 +16,8 @@
         "周伟",
         "吴敏"
       ],
-      "host": "赵强",
-      "meeting_type": "评审会",
+      "host": null,
+      "meeting_type": null,
       "extracted_speakers": [
         "赵强",
         "钱峰",
@@ -27,48 +27,72 @@
         "吴敏"
       ],
       "missing_fields": [
-        "location"
+        "location",
+        "host",
+        "meeting_type"
       ]
     },
-    "summary": "技术团队评审微服务拆分方案，决定按业务域拆出用户中心、订单中心、支付中心，采用Spring Cloud Gateway做API网关、Sentinel做熔断、K8s部署，Q3优先拆分用户中心。",
+    "summary": "技术架构评审会评审微服务拆分方案，决定Q3按业务域拆分用户/订单/支付中心，采用Spring Cloud Gateway网关、Sentinel熔断、K8s部署，服务间启用mTLS安全通信。",
     "topics": [
       {
         "topic_id": "T1",
-        "topic_name": "微服务拆分范围确定",
+        "topic_name": "拆分策略与优先级",
         "importance": "核心",
         "time_range": null,
-        "discussion_summary": "钱峰提出按业务域拆分，先拆用户中心、订单中心、支付中心三个核心服务。孙凯质疑消息服务不拆，钱峰回应因可靠性要求高放在第二阶段，优先确保核心链路稳定。",
+        "discussion_summary": "单体应用庞大部署慢，按业务域拆分，Q3先拆用户中心、订单中心、支付中心，消息服务可靠性要求高放Q4第二阶段，Token机制沿用JWT由用户中心签发。",
         "decisions": [
           {
-            "content": "拆服范围确定——先拆用户中心、订单中心、支付中心，消息服务放在第二阶段",
+            "content": "按业务域切分，Q3先拆用户中心、订单中心、支付中心",
             "confidence": "高",
-            "confidence_basis": "钱峰提出方案，赵强未提出异议，后续排期默认以此为准",
-            "original_quote": "我的拆分思路是按业务域来切，先拆出三个最核心的：用户中心、订单中心、支付中心。",
+            "confidence_basis": "钱峰方案、赵强确认",
+            "original_quote": "按业务域切分，Q3先拆用户中心、订单中心、支付中心｜钱峰方案、赵强确认｜置信度：高",
+            "quote_truncated": false
+          },
+          {
+            "content": "消息服务Q4第二阶段（可靠性要求高，先保核心链路）",
+            "confidence": "高",
+            "confidence_basis": "钱峰提出，无反对意见",
+            "original_quote": "消息服务Q4第二阶段（可靠性要求高，先保核心链路）｜钱峰｜置信度：高",
+            "quote_truncated": false
+          },
+          {
+            "content": "Token机制不变，JWT由用户中心签发，其他服务验签",
+            "confidence": "高",
+            "confidence_basis": "钱峰方案",
+            "original_quote": "Token机制不变，JWT由用户中心签发，其他服务验签｜钱峰｜置信度：高",
             "quote_truncated": false
           }
         ],
-        "action_items": [],
+        "action_items": [
+          {
+            "task": "方案按讨论修改，周四再review",
+            "owner": "钱峰",
+            "owner_note": null,
+            "deadline": "周四前",
+            "original_text": "方案按讨论修改，周四再review｜钱峰｜周四前"
+          }
+        ],
         "risks": [
           {
-            "description": "消息服务耦合严重但未纳入第一阶段拆分，后续可能遗留依赖问题",
-            "tag": "潜在分歧",
-            "has_disagreement": true,
-            "original_text": "孙凯：等一下，消息服务不拆吗？现在消息模块耦合也挺严重的。"
+            "description": "用户中心拆时登录态兼容需改造（Session→无状态）",
+            "tag": "风险",
+            "has_disagreement": false,
+            "original_text": "用户中心拆时登录态兼容需改造（Session→无状态）"
           }
         ]
       },
       {
         "topic_id": "T2",
-        "topic_name": "API网关选型",
+        "topic_name": "API Gateway选型",
         "importance": "核心",
         "time_range": null,
-        "discussion_summary": "前端需改造API调用层，引入统一网关做路由和鉴权。Kong功能全但学习成本高，Spring Cloud Gateway与技术栈贴合。最终选定Spring Cloud Gateway。",
+        "discussion_summary": "Kong功能全但学习成本高，Spring Cloud Gateway贴合技术栈，最终选定Spring Cloud Gateway。",
         "decisions": [
           {
-            "content": "选用Spring Cloud Gateway作为API网关",
+            "content": "采用Spring Cloud Gateway（团队熟悉、易排查）",
             "confidence": "高",
-            "confidence_basis": "赵强明确说'同意，就用'",
-            "original_quote": "同意，就用Spring Cloud Gateway。",
+            "confidence_basis": "孙凯提议、赵强确认",
+            "original_quote": "采用Spring Cloud Gateway（团队熟悉、易排查）｜孙凯提议、赵强确认｜置信度：高",
             "quote_truncated": false
           }
         ],
@@ -77,74 +101,73 @@
       },
       {
         "topic_id": "T3",
-        "topic_name": "数据层拆分方案",
+        "topic_name": "数据层拆分",
         "importance": "核心",
         "time_range": null,
-        "discussion_summary": "当前所有服务共用一个数据库，拆服务必须先拆库。方案是先按业务域做Schema级别隔离（同一实例不同Schema），物理拆库放第二阶段。周伟指出同实例仍存在资源竞争。",
+        "discussion_summary": "先同数据库实例schema级隔离实现代码解耦，物理拆库延后第二阶段，周伟指出同实例资源竞争仍存在，缓解措施为读写分离。",
         "decisions": [
           {
-            "content": "数据层先按业务域做Schema级别隔离，物理拆库放到第二阶段",
+            "content": "先schema隔离实现代码解耦，物理拆库延后",
             "confidence": "高",
-            "confidence_basis": "钱峰明确方案，各方讨论后默认接受",
-            "original_quote": "先按业务域做Schema级别的隔离，同一个数据库实例不同的Schema。物理拆库放到第二阶段。",
+            "confidence_basis": "钱峰方案",
+            "original_quote": "先schema隔离实现代码解耦，物理拆库延后｜钱峰｜置信度：高",
             "quote_truncated": false
           }
         ],
         "action_items": [],
         "risks": [
           {
-            "description": "同一数据库实例仍存在资源竞争，一个服务打满CPU仍会影响其他服务",
+            "description": "单实例CPU打满仍会影响多服务（原文未明确缓解措施）",
             "tag": "风险",
             "has_disagreement": false,
-            "original_text": "周伟：同一个实例的话，资源竞争还是存在啊。如果一个服务把CPU打满了，别的服务还是受影响。"
+            "original_text": "单实例CPU打满仍会影响多服务（原文未明确缓解措施）"
           }
         ]
       },
       {
         "topic_id": "T4",
-        "topic_name": "服务间安全鉴权",
+        "topic_name": "服务间安全",
         "importance": "核心",
         "time_range": null,
-        "discussion_summary": "当前内部调用无认证，拆分后服务间调用需鉴权。决定走内部网络加mTLS，敏感操作保留审计日志，证书配自动续期。",
+        "discussion_summary": "内部调用裸调无认证，决定服务间走内部网络加mTLS，证书配自动续期，敏感操作保留审计日志。",
         "decisions": [
           {
-            "content": "服务间调用走内部网络加mTLS，敏感操作保留审计日志，证书配自动续期",
+            "content": "服务间走内部网络+mTLS",
             "confidence": "高",
-            "confidence_basis": "钱峰提出方案，吴敏和赵强均认可",
-            "original_quote": "服务间调用走内部网络，加上mTLS。另外敏感操作要保留审计日志。",
+            "confidence_basis": "钱峰方案",
+            "original_quote": "服务间走内部网络+mTLS｜钱峰｜置信度：高",
+            "quote_truncated": false
+          },
+          {
+            "content": "证书自动续期",
+            "confidence": "高",
+            "confidence_basis": "钱峰方案",
+            "original_quote": "证书自动续期｜钱峰｜置信度：高",
+            "quote_truncated": false
+          },
+          {
+            "content": "敏感操作保留审计日志",
+            "confidence": "高",
+            "confidence_basis": "回应吴敏顾虑",
+            "original_quote": "敏感操作保留审计日志｜钱峰（回应吴敏顾虑）｜置信度：高",
             "quote_truncated": false
           }
         ],
-        "action_items": [
-          {
-            "task": "证书管理配自动续期机制",
-            "owner": "钱峰",
-            "owner_note": null,
-            "deadline": "待补充",
-            "original_text": "钱峰：这个我记下了，会配自动续期。"
-          }
-        ],
-        "risks": [
-          {
-            "description": "证书过期可能导致服务间调不通",
-            "tag": "风险",
-            "has_disagreement": false,
-            "original_text": "吴敏：证书管理要考虑好，别到时候证书过期了服务间调不通。"
-          }
-        ]
+        "action_items": [],
+        "risks": []
       },
       {
         "topic_id": "T5",
-        "topic_name": "熔断与限流组件选型",
+        "topic_name": "前端改造与跨域",
         "importance": "核心",
         "time_range": null,
-        "discussion_summary": "Gateway层需做熔断降级，某服务挂了时返回友好提示而非500错误。在Hystrix和Sentinel之间选择，最终选用Sentinel。",
+        "discussion_summary": "前端只感知一个域名，Gateway做服务路由，前端调用统一走Gateway。",
         "decisions": [
           {
-            "content": "熔断组件选用Sentinel",
+            "content": "前端调用统一走Gateway",
             "confidence": "高",
-            "confidence_basis": "赵强明确说'定了'",
-            "original_quote": "好，这个定了。",
+            "confidence_basis": "钱峰方案",
+            "original_quote": "前端调用统一走Gateway｜钱峰｜置信度：高",
             "quote_truncated": false
           }
         ],
@@ -153,154 +176,110 @@
       },
       {
         "topic_id": "T6",
-        "topic_name": "部署与可观测性方案",
+        "topic_name": "熔断与降级",
         "importance": "核心",
         "time_range": null,
-        "discussion_summary": "周伟提供Kubernetes部署模板，每个服务独立部署支持水平扩容，CI/CD改为按服务独立构建发布，目标不超10分钟。监控用Prometheus+Grafana，链路追踪用SkyWalking。",
+        "discussion_summary": "Gateway层需做熔断降级避免服务挂掉返回500错误，候选Hystrix vs Sentinel，最终采用Sentinel。",
         "decisions": [
           {
-            "content": "部署方案采用Kubernetes，监控用Prometheus+Grafana，链路追踪用SkyWalking",
+            "content": "采用Sentinel（阿里开源，文档全、功能强）",
             "confidence": "高",
-            "confidence_basis": "周伟提出方案，赵强认可'不错'，无反对意见",
-            "original_quote": "用Prometheus+Grafana，每个服务暴露metrics。链路追踪用SkyWalking。",
+            "confidence_basis": "钱峰方案",
+            "original_quote": "采用Sentinel（阿里开源，文档全、功能强）｜钱峰｜置信度：高",
             "quote_truncated": false
           }
         ],
-        "action_items": [
-          {
-            "task": "CI/CD流水线改造为按服务独立构建和发布",
-            "owner": "周伟",
-            "owner_note": null,
-            "deadline": "待补充",
-            "original_text": "周伟：CI/CD流水线要改一下，现在是单体式部署，后面要改成按服务独立构建和发布。"
-          }
-        ],
+        "action_items": [],
         "risks": []
       },
       {
         "topic_id": "T7",
-        "topic_name": "Q3拆分优先级与登录态兼容",
+        "topic_name": "部署与监控",
         "importance": "核心",
         "time_range": null,
-        "discussion_summary": "赵强排定Q3先拆用户中心，然后订单中心，最后支付中心。讨论了登录态兼容——JWT由用户中心签发、其他服务验签，Session改为无状态Token。",
-        "decisions": [
-          {
-            "content": "拆分顺序——Q3用户中心→订单中心→支付中心，消息服务Q4",
-            "confidence": "高",
-            "confidence_basis": "赵强明确排定顺序，各方无异议",
-            "original_quote": "Q3先拆用户中心，这个相对独立，影响面小。然后订单中心，最后支付中心。消息服务放到Q4。",
-            "quote_truncated": false
-          },
-          {
-            "content": "登录态改为无状态Token，JWT由用户中心签发其他服务验签",
-            "confidence": "高",
-            "confidence_basis": "钱峰明确方案，孙凯和李娜接受",
-            "original_quote": "Token机制不变，JWT还是由用户中心签发，其他服务验签就行了。",
-            "quote_truncated": false
-          }
-        ],
+        "discussion_summary": "Kubernetes模板部署支持水平扩容，CI/CD按服务独立构建发布目标不超10分钟，监控Prometheus+Grafana，链路追踪SkyWalking。",
+        "decisions": [],
         "action_items": [
           {
-            "task": "前端评估无状态化改造工作量",
-            "owner": "李娜",
+            "task": "部署模板及流水线改造",
+            "owner": "周伟",
             "owner_note": null,
             "deadline": "待补充",
-            "original_text": "孙凯：这个改动不小，前端那边也要配合改。李娜：没问题，我们评估一下工作量。"
-          },
-          {
-            "task": "按讨论结论修改方案，周四再Review",
-            "owner": "钱峰",
-            "owner_note": null,
-            "deadline": "待补充",
-            "original_text": "赵强：钱峰你把方案按今天讨论的改一下，周四再review一次。"
+            "original_text": "部署模板及流水线改造｜周伟"
           }
         ],
-        "risks": [
-          {
-            "description": "会话从Session改为无状态Token改动量大",
-            "tag": "风险",
-            "has_disagreement": false,
-            "original_text": "孙凯：那会话管理呢？现在登录状态存在Session里的。钱峰：要改成无状态的。孙凯：这个改动不小。"
-          }
-        ]
+        "risks": []
       }
     ],
     "timeline": [
       {
         "time": null,
-        "speaker": "钱峰",
-        "content": "讲解微服务拆分思路——用户中心、订单中心、支付中心",
+        "speaker": "赵强",
+        "content": "会议开始，微服务拆分方案评审",
         "event_type": "话题转换",
         "topic_id": "T1"
       },
       {
         "time": null,
-        "speaker": "孙凯",
-        "content": "质疑消息服务不拆",
-        "event_type": "风险节点",
-        "topic_id": "T1"
-      },
-      {
-        "time": null,
         "speaker": "钱峰",
-        "content": "解释消息服务放第二阶段，保核心链路",
+        "content": "提出按业务域切分，Q3先拆用户/订单/支付中心",
         "event_type": "决策节点",
         "topic_id": "T1"
       },
       {
         "time": null,
-        "speaker": "赵强",
-        "content": "选定Spring Cloud Gateway",
+        "speaker": "孙凯",
+        "content": "提议采用Spring Cloud Gateway",
         "event_type": "决策节点",
         "topic_id": "T2"
       },
       {
         "time": null,
-        "speaker": "钱峰",
-        "content": "提出按Schema隔离，物理拆库放第二阶段",
-        "event_type": "决策节点",
-        "topic_id": "T3"
-      },
-      {
-        "time": null,
         "speaker": "周伟",
-        "content": "指出同实例资源竞争问题",
+        "content": "指出同实例资源竞争仍存在",
         "event_type": "风险节点",
         "topic_id": "T3"
       },
       {
         "time": null,
         "speaker": "钱峰",
-        "content": "确认mTLS加审计日志，配自动续期",
+        "content": "决策先schema隔离，物理拆库延后",
+        "event_type": "决策节点",
+        "topic_id": "T3"
+      },
+      {
+        "time": null,
+        "speaker": "吴敏",
+        "content": "提出服务间安全顾虑",
+        "event_type": "风险节点",
+        "topic_id": "T4"
+      },
+      {
+        "time": null,
+        "speaker": "钱峰",
+        "content": "决策服务间走mTLS+证书自动续期+审计日志",
         "event_type": "决策节点",
         "topic_id": "T4"
       },
       {
         "time": null,
-        "speaker": "赵强",
-        "content": "选定Sentinel",
+        "speaker": "钱峰",
+        "content": "决策前端调用统一走Gateway",
         "event_type": "决策节点",
         "topic_id": "T5"
       },
       {
         "time": null,
-        "speaker": "周伟",
-        "content": "提出K8s部署方案和CI/CD改造",
+        "speaker": "钱峰",
+        "content": "决策采用Sentinel做熔断降级",
         "event_type": "决策节点",
         "topic_id": "T6"
       },
       {
         "time": null,
-        "speaker": "赵强",
-        "content": "排定Q3拆分优先级",
-        "event_type": "决策节点",
-        "topic_id": "T7"
-      },
-      {
-        "time": null,
-        "speaker": "钱峰",
-        "content": "确定无状态Token方案",
-        "event_type": "决策节点",
+        "speaker": "周伟",
+        "content": "汇报部署与监控方案",
+        "event_type": "行动项节点",
         "topic_id": "T7"
       }
     ]

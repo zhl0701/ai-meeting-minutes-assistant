@@ -1,0 +1,303 @@
+{
+  "extraction_mode": "decision_driven",
+  "mode_basis": "全文大量决策关键词和明确任务分配",
+  "metadata": {
+    "title": "产品+技术+运营三方协同会",
+    "datetime": "2024年9月10日 14:00-17:00",
+    "location": null,
+    "participants": ["林佳", "张伟", "王芳", "赵强", "孙凯", "李娜", "刘洋", "黄丽", "陈涛"],
+    "host": null,
+    "meeting_type": null,
+    "extracted_speakers": ["林佳", "张伟", "王芳", "赵强", "孙凯", "李娜", "刘洋", "黄丽", "陈涛"],
+    "missing_fields": ["location", "host", "meeting_type"]
+  },
+  "summary": "Q3三方协同会对焦项目进度、资源冲突与协作问题。用户中心迁移延期需临时方案；前端资源重新分配；7日留存率下降，新用户引导提优先级；数据大屏与客户看板合并；确立跨团队协作规范。",
+  "topics": [
+    {
+      "topic_id": "T1",
+      "topic_name": "Q3项目进度总览",
+      "importance": "非核心",
+      "time_range": null,
+      "discussion_summary": "并行项目：微服务拆分、性能优化、新版管理后台。整体状态：进度紧张（赵强坦言）。",
+      "decisions": [],
+      "action_items": [],
+      "risks": []
+    },
+    {
+      "topic_id": "T2",
+      "topic_name": "微服务拆分——用户中心迁移",
+      "importance": "核心",
+      "time_range": null,
+      "discussion_summary": "比预期慢一周，数据迁移工具不稳定，改分批迁移（每次1万条）。计划由9月底→10月中上线，影响B端交付和C端首页。",
+      "decisions": [
+        {
+          "content": "用户中心临时方案（代码质量差，后期还债）",
+          "confidence": "中",
+          "confidence_basis": "林佳提议、赵强同意、张伟支持先保证交付",
+          "original_quote": "用户中心临时方案（代码质量差，后期还债）｜林佳提议、赵强同意、张伟支持先保证交付｜置信度：中（技术债累积）",
+          "quote_truncated": false
+        },
+        {
+          "content": "前端推荐接口做降级（挂时展示默认内容）",
+          "confidence": "高",
+          "confidence_basis": "李娜方案",
+          "original_quote": "前端推荐接口做降级（挂时展示默认内容）｜李娜｜置信度：高",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [
+        {
+          "task": "评估临时方案工作量",
+          "owner": "孙凯",
+          "owner_note": null,
+          "deadline": "周二给结论",
+          "original_text": "评估临时方案工作量｜孙凯｜周二给结论"
+        }
+      ],
+      "risks": [
+        {
+          "description": "临时方案代码质量较差，后续需还债",
+          "tag": "风险",
+          "has_disagreement": false,
+          "original_text": "临时方案代码质量较差，后续需还债"
+        }
+      ]
+    },
+    {
+      "topic_id": "T3",
+      "topic_name": "前端资源分配",
+      "importance": "核心",
+      "time_range": null,
+      "discussion_summary": "需求：微服务前端改造、管理后台重构、C端首页改版、双十一活动页。前端无资源接活动页，林佳重新排定优先级。",
+      "decisions": [
+        {
+          "content": "活动页抽一人专职做（公司重头戏）",
+          "confidence": "高",
+          "confidence_basis": "林佳决策",
+          "original_quote": "活动页抽一人专职做（公司重头戏）｜林佳｜置信度：高",
+          "quote_truncated": false
+        },
+        {
+          "content": "管理后台另一人做（内部效率工具）",
+          "confidence": "高",
+          "confidence_basis": "林佳决策",
+          "original_quote": "管理后台另一人做（内部效率工具）｜林佳｜置信度：高",
+          "quote_truncated": false
+        },
+        {
+          "content": "首页改版推迟两周",
+          "confidence": "高",
+          "confidence_basis": "Q3 OKR可能完不成，林佳向陈总解释",
+          "original_quote": "首页改版推迟两周｜林佳｜置信度：高（Q3 OKR可能完不成，林佳向陈总解释）",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [
+        {
+          "task": "向陈总解释OKR事宜",
+          "owner": "林佳",
+          "owner_note": null,
+          "deadline": "待补充",
+          "original_text": "向陈总解释OKR事宜｜林佳"
+        }
+      ],
+      "risks": []
+    },
+    {
+      "topic_id": "T4",
+      "topic_name": "用户流失分析",
+      "importance": "核心",
+      "time_range": null,
+      "discussion_summary": "7日留存率从45%降至38%（下降7个百分点），根因：新用户首次使用引导不够，注册后不知道干什么。",
+      "decisions": [
+        {
+          "content": "新用户引导优先级提升，与首页改版一起做",
+          "confidence": "高",
+          "confidence_basis": "林佳明确决策",
+          "original_quote": "新用户引导优先级提升，与首页改版一起做｜林佳｜置信度：高",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [
+        {
+          "task": "出具用户流失环节详细报告",
+          "owner": "黄丽",
+          "owner_note": null,
+          "deadline": "周三前",
+          "original_text": "出具用户流失环节详细报告｜黄丽｜周三前"
+        }
+      ],
+      "risks": [
+        {
+          "description": "引导流程设计陈涛一直在排期未排上，需强制插入",
+          "tag": "风险",
+          "has_disagreement": false,
+          "original_text": "引导流程设计陈涛一直在排期未排上，需强制插入"
+        }
+      ]
+    },
+    {
+      "topic_id": "T5",
+      "topic_name": "数据大屏与客户看板",
+      "importance": "核心",
+      "time_range": null,
+      "discussion_summary": "XX集团增项实时供应链大屏（10/1前初版），运营提出客户成功看板需求。工作量：前端约两周，后端接口一周。",
+      "decisions": [
+        {
+          "content": "两个需求合并，底层数据共享、展示层分开",
+          "confidence": "高",
+          "confidence_basis": "张伟/刘洋确认",
+          "original_quote": "两个需求合并，底层数据共享、展示层分开｜张伟/刘洋｜置信度：高",
+          "quote_truncated": false
+        },
+        {
+          "content": "大屏技术方案调研（DataV vs ECharts）",
+          "confidence": "高",
+          "confidence_basis": "李娜负责",
+          "original_quote": "大屏技术方案调研（DataV vs ECharts）｜李娜｜周四给",
+          "quote_truncated": false
+        },
+        {
+          "content": "费用申请",
+          "confidence": "高",
+          "confidence_basis": "林佳负责",
+          "original_quote": "费用申请｜林佳",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [
+        {
+          "task": "整合需求出PRD",
+          "owner": "张伟",
+          "owner_note": null,
+          "deadline": "下周二",
+          "original_text": "整合需求出PRD｜张伟｜下周二"
+        },
+        {
+          "task": "大屏设计调研",
+          "owner": "陈涛",
+          "owner_note": null,
+          "deadline": "三天后初步方案",
+          "original_text": "大屏设计调研｜陈涛｜三天后初步方案"
+        }
+      ],
+      "risks": [
+        {
+          "description": "设计资源冲突（一设计师下周请假一周）",
+          "tag": "风险",
+          "has_disagreement": false,
+          "original_text": "设计资源冲突（一设计师下周请假一周）"
+        },
+        {
+          "description": "陈涛不熟悉大屏设计，需学习时间",
+          "tag": "风险",
+          "has_disagreement": false,
+          "original_text": "陈涛不熟悉大屏设计，需学习时间"
+        }
+      ]
+    },
+    {
+      "topic_id": "T6",
+      "topic_name": "技术债",
+      "importance": "核心",
+      "time_range": null,
+      "discussion_summary": "Q3为赶项目积累大量技术债，临时方案多，耦合严重。赵强提议Q4首月专门还债不安排新需求，待陈总批准。",
+      "decisions": [
+        {
+          "content": "提议Q4首月专门还债，不安排新需求",
+          "confidence": "中",
+          "confidence_basis": "需陈总批准",
+          "original_quote": "提议Q4首月专门还债，不安排新需求｜赵强｜置信度：中（需陈总批准）",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [
+        {
+          "task": "列技术债清单（含影响和风险）",
+          "owner": "赵强",
+          "owner_note": null,
+          "deadline": "周五给",
+          "original_text": "列技术债清单（含影响和风险）｜赵强｜周五给"
+        }
+      ],
+      "risks": []
+    },
+    {
+      "topic_id": "T7",
+      "topic_name": "跨团队协作规范",
+      "importance": "核心",
+      "time_range": null,
+      "discussion_summary": "讨论跨团队沟通低效问题：需求变更口头通知无文档、评审不清晰、接口文档不一致、运营信息未同步。确立四项改进规范。",
+      "decisions": [
+        {
+          "content": "所有需求变更必须走文档，口头不算",
+          "confidence": "高",
+          "confidence_basis": "林佳决策，立即执行",
+          "original_quote": "所有需求变更必须走文档，口头不算｜林佳｜立即执行",
+          "quote_truncated": false
+        },
+        {
+          "content": "评审前先发文档，提前看，评审只讨论疑问点",
+          "confidence": "高",
+          "confidence_basis": "张伟提议，立即执行",
+          "original_quote": "评审前先发文档，提前看，评审只讨论疑问点｜张伟｜立即执行",
+          "quote_truncated": false
+        },
+        {
+          "content": "新接口强制用Swagger自动生成，老接口逐步补",
+          "confidence": "高",
+          "confidence_basis": "赵强/李娜决策，写进技术规范",
+          "original_quote": "新接口强制用Swagger自动生成，老接口逐步补｜赵强/李娜｜写进技术规范",
+          "quote_truncated": false
+        },
+        {
+          "content": "活动方案必须产品+技术一起评审，运营不能直给技术",
+          "confidence": "高",
+          "confidence_basis": "林佳决策，立即执行",
+          "original_quote": "活动方案必须产品+技术一起评审，运营不能直给技术｜林佳｜立即执行",
+          "quote_truncated": false
+        }
+      ],
+      "action_items": [
+        {
+          "task": "需求变更走文档",
+          "owner": "全体",
+          "owner_note": null,
+          "deadline": "立即",
+          "original_text": "需求变更走文档｜全体｜立即"
+        },
+        {
+          "task": "接口文档用Swagger",
+          "owner": "技术团队",
+          "owner_note": null,
+          "deadline": "新接口立即，老接口逐步",
+          "original_text": "接口文档用Swagger｜技术团队｜新接口立即，老接口逐步"
+        },
+        {
+          "task": "活动方案联合评审",
+          "owner": "运营/产品/技术",
+          "owner_note": null,
+          "deadline": "立即",
+          "original_text": "活动方案联合评审｜运营/产品/技术｜立即"
+        }
+      ],
+      "risks": []
+    }
+  ],
+  "timeline": [
+    {"time": null, "speaker": "林佳", "content": "会议开始，Q3重点项目进展同步", "event_type": "话题转换", "topic_id": "T1"},
+    {"time": null, "speaker": "赵强", "content": "坦言Q3进度紧张", "event_type": "风险节点", "topic_id": "T1"},
+    {"time": null, "speaker": "孙凯", "content": "汇报用户中心迁移比预期慢一周，数据迁移工具超时", "event_type": "风险节点", "topic_id": "T2"},
+    {"time": null, "speaker": "林佳", "content": "提议用户中心临时方案先保证交付", "event_type": "决策节点", "topic_id": "T2"},
+    {"time": null, "speaker": "李娜", "content": "决策前端推荐接口做降级处理", "event_type": "决策节点", "topic_id": "T2"},
+    {"time": null, "speaker": "刘洋", "content": "提出双十一活动页前端开发资源不足", "event_type": "话题转换", "topic_id": "T3"},
+    {"time": null, "speaker": "林佳", "content": "决策前端资源重新分配——活动页优先、首页改版推迟", "event_type": "决策节点", "topic_id": "T3"},
+    {"time": null, "speaker": "黄丽", "content": "汇报7日留存率从45%降至38%", "event_type": "风险节点", "topic_id": "T4"},
+    {"time": null, "speaker": "林佳", "content": "决策新用户引导优先级提升，与首页改版同步做", "event_type": "决策节点", "topic_id": "T4"},
+    {"time": null, "speaker": "张伟", "content": "提出XX集团增项数据大屏需求", "event_type": "话题转换", "topic_id": "T5"},
+    {"time": null, "speaker": "张伟", "content": "决策大屏与客户看板需求合并、底层数据共享", "event_type": "决策节点", "topic_id": "T5"},
+    {"time": null, "speaker": "赵强", "content": "提议Q4首月专门还债，不安排新需求", "event_type": "决策节点", "topic_id": "T6"},
+    {"time": null, "speaker": "李娜", "content": "反馈需求变更频繁口头无文档等问题", "event_type": "话题转换", "topic_id": "T7"},
+    {"time": null, "speaker": "林佳", "content": "宣布需求变更走文档、Swagger等四项跨团队协作规范", "event_type": "决策节点", "topic_id": "T7"}
+  ]
+}
