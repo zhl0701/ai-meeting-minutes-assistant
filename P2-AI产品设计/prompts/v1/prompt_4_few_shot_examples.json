@@ -1,20 +1,379 @@
 {
-  "version": "1.0",
-  "date": "2026-06-12",
-  "description": "Prompt 4（Prompt 工程诊断工具）的 Few-shot 示例集。V1.0 为 Zero-shot 模式，示例集留空。计划在完成首轮 8 样本诊断 + 人工审核后，将修正过的真实诊断案例沉淀为 V1.1 的 few-shot 示例。",
-  "planned_example_types": [
-    "规则缺失诊断案例：模型编造决策金额，排查链终止于 Step 2（Prompt 1 无相关规则）",
-    "规则模糊诊断案例：模型保留模糊时间词，排查链终止于 Step 3（规则未定义'缺失'边界）",
-    "示例不足诊断案例：角色名处理在多角色名场景下泛化失败，排查链终止于 Step 4",
-    "规则冲突诊断案例：零推测原则 vs 合理归纳边界不清",
-    "格式约束弱诊断案例：deadline 字段无硬约束导致模糊时间通过",
-    "过度约束诊断案例：风险提取禁止推断规则过于严格，导致遗漏合理风险",
-    "rubric 归因诊断案例：评测规则在边界场景下不适用",
-    "ambiguous 归因诊断案例：双路径并行诊断"
-  ],
-  "notes": {
-    "zero_shot_rationale": "诊断任务的 few-shot 特别容易过拟合——编造一个'模型遗漏议题'的假案例，格式看起来对但逻辑可能错误。用真实数据冷启动更安全。",
-    "accumulation_plan": "首轮 8 样本全量评测 → Prompt 4 诊断 → 人工审核标记正确/错误 → 沉淀修正后的案例为 V1.1 few-shot"
+  "version": "1.2",
+  "date": "2026-06-13",
+  "description": "Prompt 4（Prompt 工程诊断工具）的 Few-shot 示例集。采用「排查链片段」模式——每条示例聚焦一个 issue 的诊断推演过程，不载入完整样本数据。V1.2：3条示例覆盖跨5样本诊断提取的 Bad Case 类型（RC2-deadline / execution_variance / RC2-quote），已人工审核 approved。",
+  "format_spec": {
+    "design_principle": "排查链片段模式——每条 example 的 input 仅包含执行排查链所需的最小上下文（symptom + 被检规则原文 + Prompt 1 few-shot 覆盖状态），output 仅包含 exclusion_chain + root_cause + modification_direction。省略 meta / prompt_2_scores / cross_issue_analysis 等由 Prompt 4 system prompt 已定义的模板字段。",
+    "token_budget_per_example": "~1500-2500 tokens（约为完整样本诊断的 1/4），3 条全量约 4500-7500 tokens",
+    "field_spec": {
+      "id": "string，格式 example_N，N=1-8",
+      "name": "string，≤25 字，描述该示例示范的诊断场景",
+      "description": "string，说明该示例的教学目标",
+      "root_cause_type": "枚举：RC1 | RC2 | RC3 | RC4 | RC5 | RC6 | rubric_path | ambiguous_path",
+      "trigger_condition": {
+        "_comment": "拆分为两层——observable 为 Prompt 4 在单样本诊断时可观测的匹配条件；reference 为辅助判定的跨样本背景知识（非诊断结论，仅供 Prompt 4 参考严重度判断）",
+        "observable": "string，Prompt 4 可观测的匹配条件——基于当前样本的归因/维度/field_error 等",
+        "reference": "string，跨样本背景知识——此模式在评测数据集中的分布情况，帮助 Prompt 4 判断严重度但不应将其作为自身诊断结论输出"
+      },
+      "input": {
+        "_comment": "模拟 Prompt 4 接收到的单条 issue 上下文（精简版）",
+        "symptom": {
+          "dimension": "string，评测维度",
+          "severity": "P0 | P1 | P2",
+          "field_location": "string，generated_json 中的问题字段",
+          "actual_value": "string，模型实际输出值",
+          "expected_value": "string，期望值",
+          "original_text_evidence": "string，≤100 字原文证据",
+          "prompt_2_error_category": "string，Prompt 2 的错误分类"
+        },
+        "context": {
+          "extraction_mode": "decision_driven | discussion_driven",
+          "prompt_2_attribution": "model | rubric | ambiguous",
+          "prompt_2_confidence": "float，0.0-1.0",
+          "sample_category": "短会议 | 长会议 | 复杂会议",
+          "meeting_scenario_summary": "string，≤50 字会议场景简述"
+        },
+        "rule_under_check": {
+          "rule_location": "string，Prompt 1 中的精确章节路径",
+          "rule_full_text": "string，被检规则的完整原文（用于 Step 2-3 检查）",
+          "related_rules": ["string，可能与当前规则产生冲突的其他规则（用于 Step 5）"]
+        },
+        "prompt1_few_shot_coverage": {
+          "_comment": "描述 Prompt 1（被诊断对象）的 few-shot 覆盖状态——注意区分 Prompt 1 的 few-shot 与 Prompt 4 自身的 few-shot",
+          "total_examples": "number，Prompt 1 few-shot 总数",
+          "relevant_ids": ["string，与当前场景最相关的 Prompt 1 few-shot 示例 ID"],
+          "gap": "string，描述 Prompt 1 few-shot 未覆盖的具体场景"
+        },
+        "schema_context": {
+          "field_definition": "string，相关 Schema 字段的类型/约束定义（用于 Step 6）"
+        }
+      },
+      "output": {
+        "_comment": "模拟 Prompt 4 的诊断输出（精简版——仅 per_issue_diagnosis 核心部分）",
+        "issue_id": "string，格式 {DIM}-{SAMPLE}-{N}",
+        "exclusion_chain": [
+          {
+            "step": "number，1-7",
+            "check": "string，检查项名称",
+            "evidence": "string，引用的具体原文（章节名/示例 ID/规则条款）",
+            "result": "string，判定结论",
+            "verdict": "通过 | 不通过"
+          }
+        ],
+        "root_cause": {
+          "category": "string，RC1-RC6 或 rubric_path 或 ambiguous_path",
+          "chain_terminated_at": "string",
+          "detail": "string，根因详述"
+        },
+        "modification_direction": {
+          "target_document": "string",
+          "target_location": "string，精确到章节/规则/示例 ID",
+          "direction": "string，方向级描述（增/改/删什么）",
+          "rationale": "string，因果链：当前缺陷→模型行为→Prompt 2 评分→修复后预期（仅基于当前样本可验证的指标，不引用跨样本聚合统计）"
+        }
+      }
+    }
   },
-  "examples": []
+  "examples": [
+    {
+      "id": "example_1",
+      "name": "RC2-规则模糊：deadline 歧义表述",
+      "description": "示范排查链终止于 Step 3——规则存在但表述存在内在矛盾（'禁止推断相对时间'与'保持原样'的正负混合），导致模型系统性丢弃相对时间词。来源于 S001-S008 跨 5 样本真实诊断，已人工审核 approved。核心证据：S008 T10（'即日起'正确）vs T2-T9（6 个相对时间全部错误）精确定位影响边界——模型仅对绝对/立即时间正确，对所有相对时间系统性丢弃。",
+      "root_cause_type": "RC2",
+      "trigger_condition": {
+        "observable": "当前样本 Prompt 2 归因=model 且 low_score_details 中包含 deadline 字段的 field_error，且模型在 original_text 中正确记录了时间信息但 deadline='待补充'",
+        "reference": "此模式在评测数据集中为系统性缺陷（跨 5/5 Mode A 样本，共 16 处 deadline 丢失），当前样本极大概率为同一根因的实例。严重度参考：影响面 100% Mode A 样本，全类型相对时间词均受影响（模糊时间/星期偏移/相对日期/星期具体日）"
+      },
+      "input": {
+        "symptom": {
+          "dimension": "factual_accuracy",
+          "severity": "P1",
+          "field_location": "跨多个 action_items[].deadline 被替换为'待补充'。时间词类型覆盖：模糊时间（尽快/会后）、星期偏移（下周/下周二/周五前）、相对日期（当天下午/三天后）、星期具体日（周二/周三前/周四/周五）",
+          "actual_value": "待补充（多處）",
+          "expected_value": "原文时间词原样保留（尽快/会后/当天下午/一周内/周五前/下周/周二/周三前/周四/下周二/三天后 等）",
+          "original_text_evidence": "S008 提供了最精确的诊断对比——同一会议中 T10 的'即日起'→deadline:'即日起'（✅正确），但 T2-T9 的'周二/周三前/周五/周四/下周二/三天后'→deadline:'待补充'（❌全部丢失）。模型仅对绝对/立即时间正确，对所有相对时间系统性丢弃。",
+          "prompt_2_error_category": "field_error"
+        },
+        "context": {
+          "extraction_mode": "decision_driven",
+          "prompt_2_attribution": "model",
+          "prompt_2_confidence": 0.90,
+          "sample_category": "短会议+长会议+复杂会议",
+          "meeting_scenario_summary": "跨 5 个 Mode A 样本（产品周例会/技术排查/季度规划/项目启动/三方协同），覆盖短/长/复杂会议全类型"
+        },
+        "rule_under_check": {
+          "rule_location": "Prompt 1 §提取规则 > 行动项提取（保守策略）",
+          "rule_full_text": "截止时间：仅提取原文明确出现的时间，禁止推断相对时间（如'本周五'保持原样），缺失时标注'待补充'",
+          "related_rules": [
+            "Prompt 1 §提取规则 > 模糊表达处理（零推测原则）：'本周'、'下周'：保持原文，不推断绝对日期"
+          ]
+        },
+        "prompt1_few_shot_coverage": {
+          "total_examples": 4,
+          "relevant_ids": ["example_1（'下周三'/'周五前'保留在 deadline）", "example_2（'周五（可能延期）'/'预计明天'保留在 deadline）"],
+          "gap": "现有 Prompt 1 few-shot 已覆盖部分相对时间但模型仍丢弃——S004 和 S006 的'周五前'在 Prompt 1 example_1 中已有正确示范，仍被丢弃；S008 的'周二/周三前/周四/周五/下周二'均为常见星期时间但在 Prompt 1 few-shot 中无逐个示范。但核心证据 S008 T10 正确 vs T2-T9 全部错误说明：不是 few-shot 不足，而是规则文本歧义压倒了 few-shot 示范效应。"
+        },
+        "schema_context": {
+          "field_definition": "action_items[].deadline: string，无 enum/pattern 约束，接受任意字符串"
+        }
+      },
+      "output": {
+        "issue_id": "FA-跨样本-1（合并 S001/S002/S004/S006/S008 共 16 处 deadline 丢失）",
+        "exclusion_chain": [
+          {
+            "step": 1,
+            "check": "精确定位",
+            "evidence": "当前样本共 N 处 deadline 被替换为'待补充'。S008 T10（'即日起'→正确）vs T2-T9（6 个相对时间→全部错误）提供最精确的诊断信号——模型仅对绝对/立即时间正确，对所有相对时间系统性丢弃。模型在 original_text 中正确记录了时间信息（理解正确），但在 deadline 字段填写阶段出错（执行错误）。",
+            "result": "deadline 字段值错误——原文均有明确时间词但模型未保留",
+            "verdict": "完成"
+          },
+          {
+            "step": 2,
+            "check": "规则覆盖检查",
+            "evidence": "Prompt 1 §提取规则 > 行动项提取（保守策略）：'截止时间：仅提取原文明确出现的时间，禁止推断相对时间（如'本周五'保持原样），缺失时标注'待补充''。该规则直接覆盖此场景——所有时间词均属于'原文明确出现的时间'。",
+            "result": "规则存在且语义直接覆盖——所有时间词均属于'原文明确出现的时间'",
+            "verdict": "通过"
+          },
+          {
+            "step": 3,
+            "check": "规则明确性检查",
+            "evidence": "三项判定：① 正面定义——'仅提取原文明确出现的时间' ✓；② 反面示例——'禁止推断相对时间（如'本周五'保持原样）'——存在但表述有内在矛盾：主句'禁止推断相对时间'为否定性指令，括号'本周五保持原样'为正面澄清。模型倾向于优先响应否定指令（'禁止...相对时间'→理解为'不要处理相对时间'→跳过后填'待补充'）。括号的澄清力度不足以纠正主句的误导。S008 T10 正确 vs T2-T9 全部错误的对比完美证明：模型将时间词分为'绝对/立即'（→填写）和'相对'（→跳过）两类，规则歧义是分类器的根源。③ 触发条件——'缺失时标注待补充' ✓。第②项不满足——规则的正负混合表述构成可被模型误解的歧义信号。",
+            "result": "规则存在内在矛盾——否定指令在前、正面澄清在后，模型优先响应否定信号，对全类型相对时间词产生系统性抑制",
+            "verdict": "不通过"
+          }
+        ],
+        "root_cause": {
+          "category": "RC2: 规则模糊",
+          "chain_terminated_at": "Step 3: 规则明确性检查",
+          "detail": "Prompt 1 §行动项提取中'禁止推断相对时间（如'本周五'保持原样）'的表述存在歧义：主句为否定性指令，模型将其解析为分类规则（相对时间→跳过→填'待补充'），括号内的正面澄清力度不足以纠偏。S008 T10（'即日起'正确）vs T2-T9（6 个相对时间全部错误）提供了全数据集最精确的诊断信号——模型的行为边界清晰：绝对/立即时间→正确填写，相对时间→全部丢弃。"
+        },
+        "modification_direction": {
+          "target_document": "Prompt 1 系统指令",
+          "target_location": "§提取规则 > 行动项提取（保守策略）> 截止时间规则",
+          "direction": "将单句正负混合表述拆分为两条独立规则：(1) 正面强制指令：'原文 original_text 中出现的任何时间信息（无论绝对或相对、精确或模糊）必须原样填入 deadline 字段。deadline 是 original_text 中时间信息的结构化呈现，而非独立判断。'(2) 负面边界约束：'禁止将相对时间推断为绝对日期（如禁止将'下周'推断为'2026-06-19'）。原文时间词为相对时间时保持原样。'",
+          "rationale": "因果链：规则的正负混合表述（'禁止推断相对时间'在前）→ 模型优先响应否定信号，将相对时间分类为'不处理'类别 → Prompt 2 评分：当前样本 deadline 字段出现 field_error → 修复后预期：当前样本 deadline field_error 清零，factual_accuracy 预计从当前得分升至满分（5）。同类问题若在其他样本存在，将一并修复。"
+        }
+      }
+    },
+    {
+      "id": "example_2",
+      "name": "执行不稳定：原文信息缺失",
+      "description": "示范排查链走完 7 步均通过，最终归因为'执行不稳定'——模型行为完全正确，低分是原文信息缺失或任务性质导致的客观反映，非 Prompt 设计缺陷。来源于 S001-S008 跨 5 样本真实诊断，已人工审核 approved。教学价值：不是所有低分都是设计问题——修复 deadline 丢失后，actionability 评分在各样本中均不变（3→3），说明这是原文信息质量的客观上限。",
+      "root_cause_type": "execution_variance",
+      "trigger_condition": {
+        "observable": "当前样本 Prompt 2 归因=model 但实际排查链 7 步全部通过、模型行为完全符合 Prompt 1 规则——owner/deadline 为'待补充'但原文确实未明确相关信息",
+        "reference": "此模式在评测数据集中跨 5/5 Mode A 样本均出现——修复其他 issue（如 deadline 丢失）后 actionability 评分在各样本中均不变。提示 Prompt 4：排查链全部通过时，应考虑'执行不稳定/原文客观限制'而非强行归因到 Prompt 1 设计缺陷。"
+      },
+      "input": {
+        "symptom": {
+          "dimension": "actionability",
+          "severity": "P2",
+          "field_location": "多个 action_items 的 owner/deadline 为'待补充'——但模型标注正确，原文确实未明确相关信息",
+          "actual_value": "待补充",
+          "expected_value": "待补充（原文缺失，正确行为）",
+          "original_text_evidence": "S001: T1 两个行动项未明确交付时间；S002: 刘洋持续性监控任务无明确结束时间；S004: T6 '各负责人'角色泛指；S006: T4 '法务'角色泛指 + T5 '尽早启动'无具体日期；S008: T4/T7 原文未指定 deadline + T10 owner='所有人'",
+          "prompt_2_error_category": "missing_deadline / missing_owner（但这是原文缺失，非提取遗漏）"
+        },
+        "context": {
+          "extraction_mode": "decision_driven",
+          "prompt_2_attribution": "model",
+          "prompt_2_confidence": 0.85,
+          "sample_category": "短会议+长会议+复杂会议",
+          "meeting_scenario_summary": "跨 5 个 Mode A 样本，覆盖信息缺失型（未指定时间）和任务性质型（持续性监控/全员行动项）两种客观限制"
+        },
+        "rule_under_check": {
+          "rule_location": "Prompt 1 §提取规则 > 行动项提取（保守策略）",
+          "rule_full_text": "任一要素（任务、负责人、截止时间）缺失时，标注'待补充'。禁止推测、补全、推断。缺失要素标注率目标：100%。",
+          "related_rules": [
+            "Prompt 1 §提取规则 > 模糊表达处理（零推测原则）",
+            "Prompt 1 §提取规则 > 行动项提取（保守策略）> 负责人规则：角色名→'待补充'"
+          ]
+        },
+        "prompt1_few_shot_coverage": {
+          "total_examples": 4,
+          "relevant_ids": ["example_2（口语化案例：要素缺失→'待补充'正确示范）"],
+          "gap": "Prompt 1 few-shot 已充分覆盖要素缺失→待补充的场景"
+        },
+        "schema_context": {
+          "field_definition": "action_items[].deadline: string，无 enum/pattern 约束；action_items[].owner: string"
+        }
+      },
+      "output": {
+        "issue_id": "ACT-当前样本-N",
+        "exclusion_chain": [
+          {
+            "step": 1,
+            "check": "精确定位",
+            "evidence": "当前样本共 N 处 owner/deadline 为'待补充'。逐一核查原文：所有标注均正确——原文确实未明确相关信息。模型正确执行了保守策略。",
+            "result": "原文缺失信息或任务性质限制，模型正确标注'待补充'",
+            "verdict": "完成"
+          },
+          {
+            "step": 2,
+            "check": "规则覆盖检查",
+            "evidence": "Prompt 1 §行动项提取（保守策略）：'任一要素缺失时，标注待补充'——直接覆盖",
+            "result": "规则存在且语义直接匹配",
+            "verdict": "通过"
+          },
+          {
+            "step": 3,
+            "check": "规则明确性检查",
+            "evidence": "'缺失时标注待补充'——明确、可操作、无歧义。正面定义+触发条件均清晰。",
+            "result": "规则明确",
+            "verdict": "通过"
+          },
+          {
+            "step": 4,
+            "check": "示例覆盖检查",
+            "evidence": "Prompt 1 few-shot example_2（口语化案例）中已有'待补充'的正确示范",
+            "result": "Prompt 1 few-shot 充分覆盖",
+            "verdict": "通过"
+          },
+          {
+            "step": 5,
+            "check": "规则冲突检查",
+            "evidence": "无冲突——保守策略与零推测原则方向一致",
+            "result": "无冲突",
+            "verdict": "通过"
+          },
+          {
+            "step": 6,
+            "check": "格式约束检查",
+            "evidence": "Schema 无格式硬约束，但不影响——'待补充'是合法字符串",
+            "result": "不影响",
+            "verdict": "通过"
+          },
+          {
+            "step": 7,
+            "check": "过度约束检查",
+            "evidence": "非过度约束——原文确实缺失信息，'待补充'是正确的保守行为。当前样本的 actionability 低分是原文信息质量的客观反映，非 Prompt 1 设计缺陷。注意：此结论仅基于当前样本的排查链——若当前样本同时存在其他可修复的 FA issue（如 deadline 丢失），修复后 actionability 可能因剩余客观阻塞（如 owner 角色泛指、任务性质限制等）而维持不变，修复前后的评分对比需在汇总阶段确认。",
+            "result": "非过度约束——模型做对了",
+            "verdict": "通过 → 执行不稳定"
+          }
+        ],
+        "root_cause": {
+          "category": "execution_variance: 执行不稳定",
+          "chain_terminated_at": "Step 7 否定——排查链全部通过，非 Prompt 1 设计缺陷",
+          "detail": "原文信息缺失或任务性质导致的客观限制，非 Prompt 设计问题。模型正确执行了保守策略（缺失→标注'待补充'），Prompt 2 actionability 的扣分是评测维度的诚实反映。当前样本的 actionability 低分不是模型错误，而是原文信息质量的自然上限。"
+        },
+        "modification_direction": {
+          "target_document": "Prompt 1 系统指令（可选增强）",
+          "target_location": "§输出结构（三模块）> 会议摘要",
+          "direction": "可选增强（非必须修复）：在摘要末尾增加统计提示——'⚠️ 本次共 X 个行动项，其中 Y 个缺截止时间，Z 个缺负责人，请会后补充。'——当前行为完全正确，此修改仅改善用户补全信息的体验。",
+          "rationale": "因果链：原文信息缺失或任务性质限制 → 模型正确标注'待补充' → Prompt 2 actionability 因缺失要素扣分 → 评分是原文信息质量的诚实反映 → 无必需修复。摘要统计提示为 P2 增强需求，非错误修复。"
+        }
+      }
+    },
+    {
+      "id": "example_3",
+      "name": "RC2-规则模糊：quote 引用相关性缺失",
+      "description": "示范排查链终止于 Step 3——Prompt 1 §原文引用规则覆盖了截断长度和优先级，但缺少关键约束：'original_quote 必须语义直接支持 decision content'。当同一发言人的连续发言包含多个话题时，模型在选取引用边界时出错。来源于 S004 SI-S004-1 真实诊断，已人工审核 approved。",
+      "root_cause_type": "RC2",
+      "trigger_condition": {
+        "observable": "当前样本 Prompt 2 归因=model 且 low_score_details 中包含 structural_integrity 的 quote-content_mismatch，且原文中同一发言人的连续发言包含多个话题",
+        "reference": "此模式在当前评测数据集中仅 S004 触发（1/5 Mode A 样本），非系统性缺陷。待 Mode B 汇总确认是否其他样本也存在。严重度以 score severity 判定（structural_integrity=2 直接触发 P1），不以频率为升级条件。"
+      },
+      "input": {
+        "symptom": {
+          "dimension": "structural_integrity",
+          "severity": "P1",
+          "field_location": "topics[0].decisions[0].original_quote（T1 三方向范围收缩决策）",
+          "actual_value": "林佳：中台的话……可以推迟到Q2？孙明：这个你跟HR尽快推进。",
+          "expected_value": "应引用仅支持范围收缩决策的原文句——quote 后半句'这个你跟HR尽快推进'指向涨薪留人（不同议题），与 decision content 不匹配",
+          "original_text_evidence": "decision content='中台能力建设推迟至Q2，B端权限管理和C端核心链路优化优先推进'，但 quote 混入 HR 涨薪话题",
+          "prompt_2_error_category": "quote-content_mismatch"
+        },
+        "context": {
+          "extraction_mode": "decision_driven",
+          "prompt_2_attribution": "model",
+          "prompt_2_confidence": 0.90,
+          "sample_category": "长会议",
+          "meeting_scenario_summary": "S004 季度产品规划会，T1 讨论 Q1 方向收缩时孙明连续发言涉及两个话题（范围收缩 + HR 涨薪），模型在选取引用边界时混入无关话题"
+        },
+        "rule_under_check": {
+          "rule_location": "Prompt 1 §提取规则 > 原文引用规则",
+          "rule_full_text": "每个决策结论必须有对应的原文引用字段。引用长度 ≤50 字，超出截断并标注'[核对]'。截断时优先保留：否定词（'不'、'没'）、决策词（'确定'、'通过'）、主语。截断后语义不完整：标注'[语义不完整，请核对全文]'。找不到明确依据时：填'原文依据不明确'，置信度强制'低'。",
+          "related_rules": [
+            "Prompt 1 §提取规则 > 决策结论：置信度标注规则"
+          ]
+        },
+        "prompt1_few_shot_coverage": {
+          "total_examples": 4,
+          "relevant_ids": [],
+          "gap": "现有 4 个 Prompt 1 few-shot 中，所有示例的 original_quote 均与 decision content 语义精确对应。没有任何示例展示'同一发言人的连续发言包含多个话题时如何选取正确引用边界'——这是一个 Prompt 1 few-shot 和规则双重缺失的场景。"
+        },
+        "schema_context": {
+          "field_definition": "decisions[].original_quote: string，≤50 字，超出截断+[核对]；decisions[].quote_truncated: boolean"
+        }
+      },
+      "output": {
+        "issue_id": "SI-S004-1",
+        "exclusion_chain": [
+          {
+            "step": 1,
+            "check": "精确定位",
+            "evidence": "T1 决策的 original_quote 前半句对应范围收缩（'中台的话……可以推迟到Q2？'），后半句指向 HR 涨薪（'孙明：这个你跟HR尽快推进'）——两个不同话题混在一个 quote 中。decision content 仅涉及范围收缩，与 HR 涨薪无关。",
+            "result": "quote 内容混入不相关话题，与 decision content 语义不完全匹配",
+            "verdict": "完成"
+          },
+          {
+            "step": 2,
+            "check": "规则覆盖检查",
+            "evidence": "Prompt 1 §原文引用规则存在且覆盖引用场景——包含截断长度（≤50字）、截断优先级（保留否定词/决策词/主语）、截断后标注（[核对]/[语义不完整]）。但规则全部聚焦于'怎么截'（长度和优先级），未覆盖'截什么'（引用内容必须语义匹配 decision content）。",
+            "result": "规则存在且覆盖引用场景，但未覆盖引用相关性",
+            "verdict": "通过"
+          },
+          {
+            "step": 3,
+            "check": "规则明确性检查",
+            "evidence": "三项判定：① 正面定义——规则定义了截断长度和优先级 ✓；② 反面示例——无。规则未定义'引用内容与 decision content 的语义匹配'约束，也未提供'多话题连续发言中如何选取引用边界'的指导。③ 触发条件——规则以'每个决策结论必须有对应的原文引用字段'为前提，但未规定'对应的'的具体标准。第②项不满足——当同一发言人的连续发言含多话题时，模型无规则可依。",
+            "result": "规则缺少引用相关性约束——当前只关注'怎么截'，未关注'截什么'",
+            "verdict": "不通过"
+          }
+        ],
+        "root_cause": {
+          "category": "RC2: 规则模糊",
+          "chain_terminated_at": "Step 3: 规则明确性检查",
+          "detail": "Prompt 1 §原文引用规则覆盖了截断长度（≤50字）和截断优先级（保留否定词/决策词/主语），但缺少关键约束：'original_quote 必须语义直接支持 decision content'。当同一发言人的连续发言包含多个话题时（如孙明先说'可以推迟到Q2'然后立即转向'你跟HR尽快推进'），模型在选取引用边界时无规则可依，将两个话题混在一个 quote 中。S004 的 meeting_text 为摘要格式（非逐句转写），模型需从概括中反推引用——这进一步增加了引用选取的难度。注意：若当前样本的 meeting_text 为逐句转写格式，引用边界选取难度应低于 S004（摘要格式），但仍需检查 Prompt 1 §原文引用规则是否缺少引用相关性约束。"
+        },
+        "modification_direction": {
+          "target_document": "Prompt 1 系统指令",
+          "target_location": "§提取规则 > 原文引用规则",
+          "direction": "在现有截断规则后增加一条引用相关性约束：'引用内容必须直接支持决策结论——若选取的原文句包含与决策无关的其他话题，应向前或向后调整引用边界，或选取另一句更精准的原文。一个决策的 original_quote 只应包含支持该决策的对话。'同时在 Prompt 1 few-shot 中增加一个'多话题连续发言中正确选取引用'的示范。",
+          "rationale": "因果链：规则仅关注'怎么截'（长度/优先级）但未关注'截什么'（语义匹配）→ 模型在长对话多话题场景下选取引用边界出错 → Prompt 2 评分：structural_integrity = 2（quote-content_mismatch 触发 ceiling=2）→ 修复后预期：当前样本 structural_integrity 2→5。"
+        }
+      }
+    }
+  ],
+  "usage": {
+    "method": "messages_array",
+    "description": "在 API 调用时，将每个示例作为 user/assistant 消息对插入到 messages 数组中。System Prompt（prompt_4_工程诊断.md）之后、真实诊断输入之前。",
+    "selection_guidance": "3 条示例覆盖 3 种诊断场景。实际诊断时根据当前样本的 error_attribution.likely_source 和 issue 特征选择加载。选择策略：(1) 若归因=model 且出现 deadline field_error → 优先加载 example_1（RC2-deadline）；(2) 若排查链 7 步全部通过但仍被 Prompt 2 评低分 → 加载 example_2（执行不稳定）；(3) 若归因=model 且出现 structural_integrity 的 quote-content_mismatch → 加载 example_3（RC2-quote）。",
+    "combo_loading": "单样本可能同时触发多条示例。例如 S004 同时命中 deadline field_error（→加载 example_1）和 quote-content_mismatch（→加载 example_3）。示例之间独立诊断，各自走完 7 步排查链，互不干扰。组合加载时按 issue 维度分别输出诊断结果。",
+    "example_python_structure": [
+      {"role": "system", "content": "<prompt_4_工程诊断.md 的内容>"},
+      {"role": "user", "content": "## 诊断输入（精简上下文）\n<json.dumps(example_1.input, ensure_ascii=False)>"},
+      {"role": "assistant", "content": "## 诊断输出\n<json.dumps(example_1.output, ensure_ascii=False)>"},
+      {"role": "user", "content": "## 诊断输入（精简上下文）\n<json.dumps(example_2.input, ensure_ascii=False)>"},
+      {"role": "assistant", "content": "## 诊断输出\n<json.dumps(example_2.output, ensure_ascii=False)>"},
+      {"role": "user", "content": "## 真实诊断输入\n\n### 参考材料\n- M1: <prompt_1 全文>\n- M2: <few_shot_examples.json>\n- M3: <Schema>\n- M4: <prompt_2 全文>\n- M5: <评测维度定义>\n- M6: <Bad_Case分级标准>\n\n### 被测样本\n- meeting_text: <actual>\n- generated_json: <actual>\n- reference_json: <actual>\n- Prompt 2 评测输出: <actual>\n\ndiagnosis_mode: single_sample"}
+    ]
+  },
+  "changelog": [
+    {
+      "version": "V1.0",
+      "date": "2026-06-13",
+      "changes": "初始版本：5 样本 Prompt 4 诊断输出"
+    },
+    {
+      "version": "V1.1",
+      "date": "2026-06-13",
+      "changes": "定义格式规范 + 1 条模板示例（RC2-规则模糊，来源于 S001 真实诊断）"
+    },
+    {
+      "version": "V1.2",
+      "date": "2026-06-13",
+      "changes": "五样本审核完成，生成合并版总 Bad Case 报告和总 Few-shot 示例集。Example 1 更新为跨 5 样本最终版（含 S008 T10 vs T2-T9 诊断证据）。新增 Example 2（执行不稳定——原文信息缺失）。新增 Example 3（RC2-quote 引用相关性缺失）。trigger_condition 拆分为 observable/reference 双层结构。few_shot_state 重命名为 prompt1_few_shot_coverage（区分 Prompt 1 与 Prompt 4 的 few-shot）。使用说明新增 combo_loading（组合加载策略）。Example 2 Step 7 移除跨样本修复后验证结论，仅保留单样本可观测推理。Example 3 root_cause.detail 增加 meeting_text 格式条件判断提示。Example 1 rationale 移除跨样本聚合统计，改为单样本可验证表述。"
+    }
+  ]
 }
