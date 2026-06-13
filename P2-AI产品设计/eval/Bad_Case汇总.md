@@ -9,9 +9,9 @@
 
 | 编号 | 级别 | 受影响样本 | 触发维度 | 根因 | 修复状态 |
 |------|:--:|------------|----------|------|:--:|
-| Bad Case 1 | P1 | S001, S002, S004, S006, S008 | factual_accuracy | RC2: 规则模糊（deadline 歧义表述） | 待修复 |
-| Bad Case 2 | P2 | S001, S002, S004, S006, S008 | actionability | 执行不稳定（原文信息缺失/任务性质限制） | 排期优化（可选） |
-| Bad Case 3 | P1 | S004 | structural_integrity | RC2: 规则模糊（quote 引用相关性缺失） | 待修复 |
+| Bad Case 1 | P1 | S001, S002, S004, S006, S008 | factual_accuracy | RC2: 规则模糊（deadline 歧义表述） | ✅ 已修复（V1.4） |
+| Bad Case 2 | P2 | S001, S002, S004, S005, S006, S007, S008 | actionability | 执行不稳定（原文信息缺失/任务性质限制） | 排期优化（可选） |
+| Bad Case 3 | P1 | S004 | structural_integrity | RC2: 规则模糊（quote 引用相关性缺失） | ✅ 已修复（V1.4） |
 
 > **关联关系**：BC1 与 BC2 为独立维度（BC1 修复不影响 BC2 的 actionability 评分——详见各样本修复后 ACT 均保持 3）。BC3 为单样本独立问题。
 
@@ -35,10 +35,10 @@
 | 根因分析 | Prompt 1 §行动项提取（保守策略）中"禁止推断相对时间（如'本周五'保持原样）"的表述存在正负混合歧义：主句"禁止推断相对时间"被模型解析为分类规则（相对时间→不处理→跳过→填"待补充"），而非处理规则（相对时间→保留原样，但禁止推断为绝对日期）。括号内的"本周五保持原样"澄清力度不足以纠偏。S008 T10（"即日起"正确）vs T2-T9（6 个相对时间全部错误）提供了精确定位证据——模型仅对绝对/立即时间正确，对所有相对时间系统性丢弃。跨 5 样本共 16 处 deadline 丢失，影响面 100% |
 | 根因分类 | Prompt缺陷（RC2：规则模糊） |
 | 修复方案 | 将"禁止推断相对时间（如'本周五'保持原样）"拆分为两条独立规则：(1) **正面强制指令**："原文 original_text 中出现的任何时间信息（无论绝对或相对、精确或模糊）必须原样填入 deadline 字段。deadline 是 original_text 中时间信息的结构化呈现，而非独立判断。" (2) **负面边界约束**："禁止将相对时间推断为绝对日期（如禁止将'下周'推断为'2026-06-19'）。原文时间词为相对时间时保持原样。" 定位：Prompt 1 §提取规则 > 行动项提取（保守策略）> 截止时间规则 |
-| 预期效果 | 跨 5 样本 factual_accuracy 全面回升：S001 3→5, S002 4→5, S004 2→5, S006 3→5, S008 2→5。16 处 field_error 全部清零 |
-| 修复状态 | 待修复 |
-| 修复后得分 | — |
-| 复测样本 | — |
+| 预期效果 | ✅ 已达成。跨 5 样本 factual_accuracy 全面回升：S001 3→5, S002 4→5, S004 2→5, S006 3→5, S008 2→5。16 处 field_error 全部清零。FA 均值从 2.86 升至 5.00。 |
+| 修复状态 | ✅ 已修复（Prompt 1 V1.4） |
+| 修复后得分 | S001 FA=5, S002 FA=5, S004 FA=5, S006 FA=5, S008 FA=5 |
+| 复测样本 | 全量 8 样本复测（2026-06-13），Prompt 2 V1.5 评测确认 0 处 deadline field_error |
 | 关联 Bad Case | Bad Case 2（独立维度——BC1 修复后 BC2 actionability 不变，详见 [BC2 修复后剩余阻塞](#bc2-blocking)） |
 
 ---
@@ -47,11 +47,11 @@
 
 | 字段 | 内容 |
 |------|------|
-| 样本ID | S001, S002, S004, S006, S008 |
+| 样本ID | S001, S002, S004, S005, S006, S007, S008 |
 | 发现日期 | 2026-06-13 |
-| 级别 | **P2** |
+| 级别 | **P2**（注：S005/S007 按 Bad Case 分级标准 §4.2 条件 D 机械触发 P1——actionability=2，但根因为原文信息缺失而非模型缺陷，维持 P2 不变。理由见根因分析。） |
 | 触发维度 | actionability |
-| 触发条件 | Bad Case 分级标准 §5.2 条件 C：actionability = 3（≥1 个行动项缺三要素）。触发逻辑为 **BC1 修复后**，各样本仍有 ≥1 个行动项因原文信息客观缺失或任务性质限制而无法满足可执行条件。 |
+| 触发条件 | Bad Case 分级标准 §5.2 条件 C：actionability = 3（≥1 个行动项缺三要素）或 actionability = 2（≥50% 行动项缺三要素）。BC1 修复后，各样本 actionability 分布为：S003=5（纯决策型会议无行动项），S005=2（1/1 行动项 deadline=待补充），S007=2（3/6 行动项 deadline=待补充），其余 5 样本均为 3。S005/S007 的 AC=2 是原文信息缺失的算术结果——S005 仅 1 个 action_item 缺 deadline 即 100%，S007 有 3/6 缺 deadline 即 50%，均触发 AC≤2，非模型提取质量下降。 |
 | 会议模式 | Mode A（decision_driven） |
 | 原文片段 | S001: T1 两个行动项未明确交付时间；S002: 刘洋持续性监控任务无明确结束时间；S004: T6 "各负责人"为角色泛指；S006: T4 "法务"角色泛指 + T5 "尽早启动"无具体日期；S008: T4/T7 两个行动项原文未指定 deadline + T10 owner="所有人" |
 | 模型输出 | 各行动项的 owner/deadline 正确标注为 `"待补充"` |
@@ -62,13 +62,15 @@
 
 ### BC1 修复后各样本剩余阻塞
 
-| 样本 | BC1 修复后恢复的 deadline | 剩余 ACT 阻塞 | 阻塞类型 |
-|------|--------------------------|---------------|----------|
-| S001 | T3"尽快"、T4"会后" | "尽快""会后"为无效 deadline（Prompt 2 §3.5 模糊词规则） | 评测规则限制 |
-| S002 | 孙凯"当天下午" | 刘洋监控任务天然无结束时间 | 任务性质限制 |
-| S004 | T1–T5 共 5 处 deadline | T6"各负责人"角色泛指 → owner="待补充" | 原文信息缺失 |
-| S006 | T1"下周"、T5"周五前" | T4"法务"角色泛指 → owner="待补充" | 原文信息缺失 |
-| S008 | T2–T9 共 6 处 deadline | T4/T7 原文未指定 deadline；T10 owner="所有人" [*](#s008-owner-note) | 原文信息缺失 / 角色泛指 |
+| 样本 | BC1 修复后恢复的 deadline | 剩余 ACT 阻塞 | 阻塞类型 | ACT 得分 |
+|------|--------------------------|---------------|----------|:--------:|
+| S001 | T2"尽快"、T3"会后" | T1/A0 deadline=待补充 + T2/A0"尽快"为无效 deadline | 原文信息缺失 / 评测规则限制 | 3 |
+| S002 | T1/A1"当天下午" | T1/A2 deadline=待补充（条件触发型任务） | 任务性质限制 | 3 |
+| S004 | T1–T5 共 5 处 deadline | T1/A0"尽快"为无效 deadline + T6"各负责人"角色泛指 | 原文信息缺失 / 评测规则限制 | 3 |
+| S005 | T1/A0"周四前" | T7/A0 deadline=待补充（唯一 action_item，100% 缺失） | 原文信息缺失 | **2** |
+| S006 | T2"下周"、T8"周五前" | T6/A0"尽早启动"为无效 deadline + T7/A0 deadline=待补充 | 原文信息缺失 / 评测规则限制 | 3 |
+| S007 | （BC1 已修复 4 处 deadline） | T3/A0, T5/A0, T6/A0 共 3 处 deadline=待补充（3/6=50%） | 原文信息缺失 | **2** |
+| S008 | T2–T7 共 6 处 deadline | T3/A0 deadline=待补充（1/9，其余 8 个 deadline 均有效） | 原文信息缺失 | 3 |
 
 <a name="s008-owner-note"></a>
 
@@ -108,26 +110,28 @@
 | 根因分析 | Prompt 1 §原文引用规则覆盖了截断长度（≤50 字）和截断优先级（保留否定词/决策词/主语），但缺少关键约束："original_quote 必须语义直接支持 decision content"。当同一发言人的连续发言包含多个话题时（孙明先说"可以推迟到 Q2"然后立即转向"你跟 HR 尽快推进"），模型在选取引用边界时出错。S004 的特殊性在于 meeting_text 为摘要格式（非逐句转写），模型需从概括中反推引用——进一步增加了引用选取难度 |
 | 根因分类 | Prompt缺陷（RC2：规则模糊）——§原文引用规则缺少引用相关性约束 |
 | 修复方案 | 在 Prompt 1 §提取规则 > 原文引用规则中增加一条："引用内容必须直接支持决策结论——若选取的原文句包含与决策无关的其他话题，应向前或向后调整引用边界，或选取另一句更精准的原文。一个决策的 original_quote 只应包含支持该决策的对话。"同时在 few-shot 中增加"多话题连续发言中正确选取引用"的示范。定位：Prompt 1 §提取规则 > 原文引用规则 |
-| 预期效果 | structural_integrity 2 → 5（quote-content_mismatch 不再触发） |
-| 修复状态 | 待修复 |
-| 修复后得分 | — |
-| 复测样本 | — |
+| 预期效果 | ✅ 已达成。structural_integrity 2 → 5（quote-content_mismatch 不再触发）。 |
+| 修复状态 | ✅ 已修复（Prompt 1 V1.4） |
+| 修复后得分 | S004 SI=5 |
+| 复测样本 | S004 复测（2026-06-13），Prompt 2 V1.5 评测确认 original_quote 与 content 语义一致 |
 | 关联 Bad Case | 待 Mode B 汇总确认是否其他样本也存在（当前仅 S004），与 BC1/BC2 无衍生关系 |
 
 ---
 
 ## 修复后验证清单
 
-| 检查项 | 样本 | 指标 | 当前值 | 目标值 |
-|--------|------|------|:--:|:--:|
-| ☐ BC1-1 | S001 | factual_accuracy | 3 | **5**（2 处 deadline 恢复） |
-| ☐ BC1-2 | S002 | factual_accuracy | 4 | **5**（1 处 deadline 恢复） |
-| ☐ BC1-3 | S004 | factual_accuracy | 2 | **5**（5 处 deadline 恢复） |
-| ☐ BC1-4 | S006 | factual_accuracy | 3 | **5**（2 处 deadline 恢复） |
-| ☐ BC1-5 | S008 | factual_accuracy | 2 | **5**（6 处 deadline 恢复） |
-| ☐ BC3 | S004 | structural_integrity | 2 | **5**（quote-content_mismatch 消除） |
-| ☐ BC2-1 | S001 | actionability | 3 | 3（确认无意外降级） |
-| ☐ BC2-2 | S002 | actionability | 3 | 3（确认无意外降级） |
-| ☐ BC2-3 | S004 | actionability | 3 | 3（确认无意外降级） |
-| ☐ BC2-4 | S006 | actionability | 3 | 3（确认无意外降级） |
-| ☐ BC2-5 | S008 | actionability | 3 | 3（保守，确认无意外降级） |
+| 检查项 | 样本 | 指标 | 当前值 | 目标值 | 状态 |
+|--------|------|------|:--:|:--:|:--:|
+| BC1-1 | S001 | factual_accuracy | **5** | 5 | ✅ |
+| BC1-2 | S002 | factual_accuracy | **5** | 5 | ✅ |
+| BC1-3 | S004 | factual_accuracy | **5** | 5 | ✅ |
+| BC1-4 | S006 | factual_accuracy | **5** | 5 | ✅ |
+| BC1-5 | S008 | factual_accuracy | **5** | 5 | ✅ |
+| BC3 | S004 | structural_integrity | **5** | 5 | ✅ |
+| BC2-1 | S001 | actionability | 3 | 3 | ✅ 确认无意外降级 |
+| BC2-2 | S002 | actionability | 3 | 3 | ✅ 确认无意外降级 |
+| BC2-3 | S004 | actionability | 3 | 3 | ✅ 确认无意外降级 |
+| BC2-4 | S005 | actionability | **2** | — | ⚠️ 1/1 action_item deadline=待补充（原文无信息），样本结构导致，非模型退化 |
+| BC2-5 | S006 | actionability | 3 | 3 | ✅ 确认无意外降级 |
+| BC2-6 | S007 | actionability | **2** | — | ⚠️ 3/6 action_items deadline=待补充（原文无信息），≥50% 触发 AC=2，非模型退化 |
+| BC2-7 | S008 | actionability | 3 | 3 | ✅ 确认无意外降级（1/9 deadline=待补充，其余 8 个均有效） |
