@@ -102,13 +102,13 @@ Prompt 1 §原文引用规则覆盖了引用长度和截断优先级，但缺少
 
 ### 根因
 
-**执行不稳定**——非 Prompt 1 设计缺陷。"各负责人"确实不是具体人名，模型正确遵循了角色名处理规则。修复 FA-S004-1（恢复 5 个 deadline）后，actionability 从 3 升至 4。
+**执行不稳定**——非 Prompt 1 设计缺陷。"各负责人"确实不是具体人名，模型正确遵循了角色名处理规则（角色泛指 → owner 标注为"待补充"）。修复 FA-S004-1 后，T1–T5 的 5 个 deadline 恢复，但 T6"各负责人"owner 仍为"待补充"（角色泛指，标注正确）→ 满足 Prompt 2 §3.5 负责人规则 → actionability ≤ 3 → 仍为 3。
 
 ### 修改方向
 
-与 S001 ACT-S001-1 合并——摘要末尾增加行动项统计提示。
+与 S001 ACT-S001-1 合并——摘要末尾增加行动项统计提示（可选增强）。
 
-- **预期改善**：actionability 3 → 4
+- **预期改善**：actionability 评分不变（3→3）
 
 ---
 
@@ -122,4 +122,4 @@ FA-S004-1（deadline 丢失）与 SI-S004-1（quote 错配）根因不同——�
 
 ## 诊断总结
 
-S004 共 3 个低分维度，对应 3 条 issue 诊断：2 个 P1 级——(1) 5 处 deadline 丢失根因 RC2（规则模糊），(2) quote-content 错配根因 RC2（引用相关性约束缺失）；1 个 P2 级——actionability 低分因原文信息缺失。修复两个 P1 后，factual_accuracy 预期从 2 升至 5，structural_integrity 从 2 升至 5，actionability 从 3 升至 4。S004 将从不合格样本（加权 3.10）提升至优秀（预期加权 ≥ 4.5）。
+S004 共 3 个低分维度，对应 3 条 issue 诊断：2 个 P1 级——(1) 5 处 deadline 丢失根因 RC2（规则模糊），(2) quote-content 错配根因 RC2（引用相关性约束缺失）；1 个 P2 级——actionability 低分因原文信息缺失（"各负责人"角色泛指，标注正确）。修复两个 P1 后，factual_accuracy 预期从 2 升至 5，structural_integrity 从 2 升至 5，actionability 保持 3。S004 将从 P1 级 Bad Case 降为正常样本（预期加权 ≥ 4.0）。

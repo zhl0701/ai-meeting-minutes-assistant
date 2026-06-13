@@ -64,13 +64,13 @@
 
 ### 根因
 
-**执行不稳定**——模型行为正确。修复 FA-S006-1 后 actionability 从 3 升至 4。
+**执行不稳定**——模型行为正确。修复 FA-S006-1 后，T1 和 T5 的 deadline 恢复为"下周"和"周五前"（有效），但 T4 AI0（法务把关）owner 仍为"待补充"（角色泛指，标注正确）→ 满足 Prompt 2 §3.5 负责人规则 → actionability ≤ 3 → 仍为 3。
 
 ### 修改方向
 
-与 S001 ACT-S001-1 合并——摘要末尾增加行动项统计提示。
+与 S001 ACT-S001-1 合并——摘要末尾增加行动项统计提示（可选增强）。
 
-- **预期改善**：actionability 3 → 4
+- **预期改善**：actionability 评分不变（3→3）
 
 ---
 
@@ -84,4 +84,4 @@ FA-S006-1 与跨样本 deadline 模式共享 RC2 根因。S006 整体表现良�
 
 ## 诊断总结
 
-S006 共 2 个低分项：2 处 deadline 丢失根因 RC2（规则模糊——与 S001/S002/S004 共享），actionability 低分因原文信息缺失（非模型错误）。规则修正后预期 factual_accuracy 从 3 升至 5，actionability 从 3 升至 4。S006 是 5 个样本中除 deadline 问题外表现最干净的样本。
+S006 共 2 个低分项：2 处 deadline 丢失根因 RC2（规则模糊——与 S001/S002/S004 共享），actionability 低分因原文信息缺失（非模型错误，修复 FA 后 T4"法务"owner 仍为"待补充"）。规则修正后预期 factual_accuracy 从 3 升至 5，actionability 保持 3。S006 是 5 个样本中除 deadline 问题外表现最干净的样本。

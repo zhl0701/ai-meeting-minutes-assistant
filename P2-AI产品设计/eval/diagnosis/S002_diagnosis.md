@@ -71,13 +71,13 @@
 
 ### 根因
 
-**执行不稳定（execution_variance）**——非 Prompt 1 设计缺陷。持续性监控任务天然缺乏时间闭环。修复 FA-S002-1（恢复"当天下午"）后，actionability 预期从 3 升至 4。
+**执行不稳定（execution_variance）**——非 Prompt 1 设计缺陷。持续性监控任务天然缺乏时间闭环。修复 FA-S002-1 后，孙凯的 deadline 恢复为"当天下午"（有效），但刘洋监控任务 deadline 仍为"待补充"（原文确实无结束时间）→ 2 个行动项中 1 个缺 deadline → 满足 Prompt 2 §3.5 "≥1 个 deadline 为待补充" → actionability 仍为 3。
 
 ### 修改方向
 
-与 S001 ACT-S001-1 合并——摘要末尾增加行动项统计提示。
+与 S001 ACT-S001-1 合并——摘要末尾增加行动项统计提示（可选增强）。
 
-- **预期改善**：actionability 3 → 4
+- **预期改善**：actionability 评分不变（3→3）
 
 ---
 
@@ -91,4 +91,4 @@
 
 ## 诊断总结
 
-S002 共 2 个低分项：1 个 deadline field_error 根因为 RC2（规则模糊——与 S001 共享），1 个 actionability 低分为持续性任务天然缺乏时间闭环（非模型错误）。规则修正后预期 factual_accuracy 从 4 升至 5，actionability 从 3 升至 4。
+S002 共 2 个低分项：1 个 deadline field_error 根因为 RC2（规则模糊——与 S001 共享），1 个 actionability 低分为持续性任务天然缺乏时间闭环（非模型错误）。规则修正后预期 factual_accuracy 从 4 升至 5，actionability 保持 3。
