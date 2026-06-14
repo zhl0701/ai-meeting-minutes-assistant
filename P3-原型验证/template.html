@@ -9,11 +9,11 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  font-size: 14px; line-height: 1.6; color: #1e293b; background: #f1f5f9;
-  width: 1440px; margin: 0 auto; min-height: 100vh;
+  font-size: 15px; line-height: 1.7; color: #1e293b; background: #f1f5f9;
+  width: 1440px; margin: 0 auto; min-height: 100vh; padding-bottom: 48px;
 }
-h2 { font-size: 20px; font-weight: 700; }
-h3 { font-size: 16px; font-weight: 600; }
+h2 { font-size: 22px; font-weight: 700; }
+h3 { font-size: 17px; font-weight: 700; }
 
 /* ========== Top Nav Bar ========== */
 #topbar {
@@ -25,11 +25,11 @@ h3 { font-size: 16px; font-weight: 600; }
 #topbar .state-btn {
   padding: 8px 20px; border: 1px solid #475569; border-radius: 6px;
   background: transparent; color: #cbd5e1; cursor: pointer;
-  font-size: 13px; font-weight: 500; transition: all 0.2s;
+  font-size: 14px; font-weight: 500; transition: all 0.2s;
 }
 #topbar .state-btn:hover { background: #1e293b; color: #f1f5f9; }
 #topbar .state-btn.active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
-#topbar .hint { margin-left: auto; font-size: 12px; color: #94a3b8; }
+#topbar .hint { margin-left: auto; font-size: 13px; color: #94a3b8; }
 
 /* ========== State Containers ========== */
 .state { display: none; padding: 24px; }
@@ -42,86 +42,108 @@ h3 { font-size: 16px; font-weight: 600; }
 .panel-header {
   display: flex; align-items: center; gap: 8px; padding: 10px 16px;
   background: #fff; border-radius: 8px 8px 0 0; border: 1px solid #e2e8f0;
-  font-weight: 600; font-size: 13px; color: #475569;
+  font-weight: 700; font-size: 14px; color: #475569;
 }
 .panel-body {
   background: #fff; border: 1px solid #e2e8f0; border-top: none;
   border-radius: 0 0 8px 8px; padding: 16px; overflow-y: auto; flex: 1;
 }
 
-/* Meeting Text */
-.meeting-text {
-  font-size: 13px; line-height: 1.8; white-space: pre-wrap;
-  color: #334155; font-family: "PingFang SC", "Microsoft YaHei", monospace;
+/* Meeting Text — textarea input style */
+.meeting-textarea {
+  display: block; width: 100%; height: 100%; min-height: 260px;
+  font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 14px; line-height: 1.8; color: #334155;
+  border: none; outline: none; resize: vertical;
+  background: #fff; padding: 0;
 }
-.meeting-text .hl-oral {
-  background: #fef08a; padding: 1px 4px; border-radius: 3px;
-  animation: flash-oral 1.5s ease-in-out 1;
-}
-@keyframes flash-oral {
-  0% { background: #fef08a; }
-  50% { background: #fde047; box-shadow: 0 0 8px rgba(253,224,71,0.6); }
-  100% { background: #fef08a; }
-}
+.meeting-textarea:focus { outline: none; }
+/* State 2 meeting text area — shorter */
+.s2-top .meeting-textarea { min-height: 220px; }
 
 /* Generated Output */
 .gen-block { margin-bottom: 24px; }
-.gen-meta { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-bottom: 16px; font-size: 13px; }
-.gen-meta .kv { display: flex; gap: 4px; }
+.gen-meta { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-bottom: 16px; font-size: 14px; }
+.gen-meta .kv { display: flex; align-items: center; gap: 4px; }
 .gen-meta .key { color: #94a3b8; }
 .gen-meta .val { color: #1e293b; font-weight: 500; }
-.gen-meta .val.missing { color: #f59e0b; font-style: italic; }
-.gen-summary { padding: 12px 16px; background: #f8fafc; border-left: 3px solid #3b82f6; border-radius: 4px; margin-bottom: 16px; font-size: 13px; color: #475569; }
+.gen-meta .val.missing { color: #f59e0b; font-weight: 700; }
+.gen-summary { padding: 12px 16px; background: #f8fafc; border-left: 3px solid #3b82f6; border-radius: 4px; margin-bottom: 16px; font-size: 14px; color: #475569; }
 
 .gen-topic { margin-bottom: 20px; padding: 16px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; }
 .gen-topic .topic-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-.gen-topic .topic-id { font-size: 11px; color: #64748b; font-weight: 600; }
-.gen-topic .topic-name { font-size: 15px; font-weight: 600; color: #0f172a; }
+.gen-topic .topic-id { font-size: 12px; color: #64748b; font-weight: 600; }
+.gen-topic .topic-name { font-size: 16px; font-weight: 700; color: #0f172a; }
 .gen-topic .topic-importance {
-  font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 500;
+  font-size: 12px; padding: 2px 8px; border-radius: 10px; font-weight: 500;
 }
 .imp-core { background: #fee2e2; color: #dc2626; }
 .imp-attention { background: #fef3c7; color: #d97706; }
 .imp-normal { background: #e2e8f0; color: #64748b; }
-.topic-summary { font-size: 13px; color: #475569; margin-bottom: 12px; line-height: 1.7; }
+.topic-summary { font-size: 14px; color: #475569; margin-bottom: 12px; line-height: 1.7; }
 
 .gen-decisions, .gen-actions, .gen-risks { margin-bottom: 10px; }
-.gen-label { font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+.gen-label { font-size: 13px; font-weight: 700; color: #475569; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
 .gen-decision { padding: 10px 12px; margin-bottom: 6px; background: #f0fdf4; border-left: 3px solid #22c55e; border-radius: 4px; }
-.gen-decision .dc-content { font-size: 13px; color: #1e293b; font-weight: 500; }
-.gen-decision .dc-meta { font-size: 11px; color: #64748b; margin-top: 4px; display: flex; gap: 12px; }
-.gen-decision .dc-quote { font-size: 11px; color: #94a3b8; margin-top: 4px; font-style: italic; }
+.gen-decision .dc-content { font-size: 14px; color: #1e293b; font-weight: 500; }
+.gen-decision .dc-meta { font-size: 12px; color: #64748b; margin-top: 4px; display: flex; gap: 12px; }
+.gen-decision .dc-quote { font-size: 12px; color: #94a3b8; margin-top: 4px; font-style: italic; }
 .gen-decision .dc-quote::before { content: "「"; }
 .gen-decision .dc-quote::after { content: "」"; }
 
 .gen-action { padding: 10px 12px; margin-bottom: 6px; background: #eff6ff; border-left: 3px solid #3b82f6; border-radius: 4px; }
-.gen-action .ac-task { font-size: 13px; color: #1e293b; font-weight: 500; }
-.gen-action .ac-meta { font-size: 12px; color: #475569; margin-top: 4px; display: flex; gap: 16px; flex-wrap: wrap; }
-.gen-action .ac-deadline { font-weight: 600; }
-.gen-action .ac-deadline.is-missing { color: #94a3b8; }
+.gen-action .ac-task { font-size: 14px; color: #1e293b; font-weight: 500; }
+.gen-action .ac-meta { font-size: 13px; color: #475569; margin-top: 4px; display: flex; gap: 16px; flex-wrap: wrap; }
+.gen-action .ac-meta > span { display: inline-flex; align-items: center; }
+.gen-action .ac-deadline { font-weight: 700; }
 .gen-action .ac-deadline.is-ok { color: #16a34a; }
 .gen-action .ac-deadline.is-vague { color: #d97706; }
 .gen-action .ac-deadline.editable { cursor: text; border-bottom: 1px dashed #94a3b8; padding: 0 2px; }
 .gen-action .ac-deadline.editable:focus { outline: 2px solid #3b82f6; border-radius: 2px; background: #fff; }
 
-.gen-risk { padding: 8px 12px; margin-bottom: 4px; background: #fff7ed; border-left: 3px solid #f97316; border-radius: 4px; font-size: 12px; color: #9a3412; }
+/* Unified "待补充" badge */
+.tag-tbd {
+  display: inline-block; padding: 2px 8px; border-radius: 4px;
+  background: #fef3c7; color: #92400e; font-weight: 700; font-size: 12px;
+  border: 1px solid #f59e0b; white-space: nowrap;
+  animation: pulse-tbd 2s ease-in-out infinite;
+}
+@keyframes pulse-tbd {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245,158,11,0.5); }
+  50% { box-shadow: 0 0 0 4px rgba(245,158,11,0); }
+}
+/* Unified "待明确" badge (vague deadlines) */
+.tag-tbc {
+  display: inline-block; padding: 2px 8px; border-radius: 4px;
+  background: #dbeafe; color: #1e40af; font-weight: 700; font-size: 12px;
+  border: 1px solid #3b82f6; white-space: nowrap;
+  cursor: text;
+  animation: pulse-tbc 2s ease-in-out infinite;
+}
+@keyframes pulse-tbc {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(59,130,246,0.5); }
+  50% { box-shadow: 0 0 0 4px rgba(59,130,246,0); }
+}
+
+.gen-risk { padding: 8px 12px; margin-bottom: 4px; background: #fff7ed; border-left: 3px solid #f97316; border-radius: 4px; font-size: 13px; color: #9a3412; }
 
 /* Eval Score Panel */
 .eval-toggle-btn {
   display: inline-block; padding: 8px 16px; margin-top: 12px;
   background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;
-  cursor: pointer; font-size: 13px; font-weight: 500; color: #475569;
+  cursor: pointer; font-size: 14px; font-weight: 600; color: #475569;
 }
 .eval-panel { margin-top: 12px; display: none; }
 .eval-panel.show { display: block; }
-.eval-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+.eval-grid { display: flex; gap: 10px; flex-wrap: wrap; }
 .eval-dim {
-  flex: 1; min-width: 60px; text-align: center;
-  padding: 12px 8px; background: #f8fafc; border-radius: 8px;
+  flex: 1; min-width: 70px; min-height: 96px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 14px 10px; background: #f8fafc; border-radius: 8px;
   border: 2px solid #e2e8f0;
 }
-.eval-dim .dim-label { font-size: 10px; color: #64748b; font-weight: 600; margin-bottom: 4px; }
-.eval-dim .dim-score { font-size: 28px; font-weight: 700; }
+.eval-dim .dim-label { font-size: 11px; color: #64748b; font-weight: 600; margin-bottom: 6px; text-align: center; }
+.eval-dim .dim-score { font-size: 32px; font-weight: 700; }
 .eval-dim.score-5 { border-color: #22c55e; }
 .eval-dim.score-5 .dim-score { color: #16a34a; }
 .eval-dim.score-4 { border-color: #86efac; }
@@ -130,54 +152,75 @@ h3 { font-size: 16px; font-weight: 600; }
 .eval-dim.score-3 .dim-score { color: #d97706; }
 .eval-dim.score-2 { border-color: #fca5a5; }
 .eval-dim.score-2 .dim-score { color: #dc2626; }
-.eval-detail { font-size: 12px; color: #64748b; margin-top: 8px; line-height: 1.6; }
+.eval-detail { font-size: 13px; color: #64748b; margin-top: 8px; line-height: 1.6; }
 
 /* ========== State 2: Version Comparison ========== */
 .s2-top { margin-bottom: 16px; }
-.s2-top .panel-body { max-height: 140px; overflow-y: auto; }
-.s2-compare { display: flex; gap: 16px; margin-bottom: 16px; }
-.s2-v13, .s2-v14 { flex: 1; }
-.s2-v13 .panel-body { border-color: #fecaca; }
-.s2-v14 .panel-body { border-color: #bbf7d0; }
-
-/* V1.3 bad markers */
-.bad-deadline {
-  display: inline-block; padding: 2px 8px; border-radius: 4px;
-  background: #fee2e2; color: #dc2626; font-weight: 600;
-  border: 1px solid #fca5a5;
+.s2-top .panel-body { max-height: 160px; overflow-y: auto; }
+/* Diff-driven comparison */
+.s2-diff-section { margin-bottom: 20px; }
+.s2-diff-section h3 { font-size: 16px; font-weight: 700; margin-bottom: 12px; color: #0f172a; }
+.s2-diff-grid { display: flex; gap: 16px; margin-bottom: 12px; }
+.s2-diff-v13, .s2-diff-v14 { flex: 1; border-radius: 8px; overflow: hidden; }
+.s2-diff-v13 .diff-header {
+  padding: 8px 16px; background: #fef2f2; border: 1px solid #fecaca;
+  font-size: 12px; font-weight: 700; color: #dc2626; border-radius: 8px 8px 0 0;
 }
-.bad-quote { text-decoration: line-through; color: #94a3b8; }
-.good-deadline {
-  display: inline-block; padding: 2px 8px; border-radius: 4px;
-  background: #dcfce7; color: #16a34a; font-weight: 600;
-  border: 1px solid #86efac;
+.s2-diff-v14 .diff-header {
+  padding: 8px 16px; background: #f0fdf4; border: 1px solid #bbf7d0;
+  font-size: 12px; font-weight: 700; color: #16a34a; border-radius: 8px 8px 0 0;
 }
-.good-quote { color: #16a34a; }
+.s2-diff-v13 .diff-body {
+  padding: 14px 16px; background: #fff; border: 1px solid #fecaca; border-top: none;
+  border-radius: 0 0 8px 8px; font-size: 14px; line-height: 1.8; min-height: 60px;
+}
+.s2-diff-v14 .diff-body {
+  padding: 14px 16px; background: #fff; border: 1px solid #bbf7d0; border-top: none;
+  border-radius: 0 0 8px 8px; font-size: 14px; line-height: 1.8; min-height: 60px;
+}
+.diff-body .diff-add { background: #dcfce7; padding: 1px 4px; border-radius: 3px; color: #16a34a; font-weight: 600; }
+.diff-body .diff-remove { background: #fee2e2; padding: 1px 4px; border-radius: 3px; color: #dc2626; text-decoration: line-through; }
+.diff-body .diff-same { color: #94a3b8; }
+/* Diff explanation box */
+.diff-explain {
+  padding: 16px 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+  margin-bottom: 8px;
+}
+.diff-explain .de-label { font-size: 12px; font-weight: 700; color: #64748b; margin-bottom: 4px; }
+.diff-explain .de-reason { font-size: 14px; color: #1e293b; line-height: 1.7; margin-bottom: 6px; }
+.diff-explain .de-effect { font-size: 13px; color: #16a34a; line-height: 1.7; }
 
-/* Comparison Table */
+/* Eval Comparison Table */
 .s2-eval-table { margin-bottom: 16px; }
 .s2-eval-table table {
-  width: 100%; border-collapse: collapse; font-size: 14px;
+  width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 15px;
 }
 .s2-eval-table th {
   text-align: left; padding: 10px 16px; background: #f8fafc;
-  font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0;
+  font-weight: 700; color: #475569; border-bottom: 2px solid #e2e8f0; font-size: 14px;
 }
+.s2-eval-table th:first-child { width: 32%; }
+.s2-eval-table th:nth-child(2) { width: 12%; }
+.s2-eval-table th:nth-child(3) { width: 6%; }
+.s2-eval-table th:nth-child(4) { width: 12%; }
+.s2-eval-table th:nth-child(5) { width: 38%; }
 .s2-eval-table td {
-  padding: 10px 16px; border-bottom: 1px solid #f1f5f9;
+  padding: 10px 16px; border-bottom: 1px solid #f1f5f9; vertical-align: middle;
 }
-.s2-eval-table .score-bad { color: #dc2626; font-weight: 700; font-size: 24px; }
-.s2-eval-table .score-good { color: #16a34a; font-weight: 700; font-size: 24px; }
-.s2-eval-table .arrow { margin: 0 8px; color: #64748b; font-size: 18px; }
-.s2-eval-table .delta { font-size: 13px; font-weight: 600; padding: 2px 6px; border-radius: 4px; }
+.s2-eval-table .score-bad { color: #dc2626; font-weight: 700; font-size: 26px; }
+.s2-eval-table .score-good { color: #16a34a; font-weight: 700; font-size: 26px; }
+.s2-eval-table .num { font-family: "SF Mono", "Cascadia Code", "Consolas", monospace; }
+.s2-eval-table .arrow { display: inline-block; text-align: center; color: #64748b; font-size: 18px; width: 100%; }
+.s2-eval-table .delta { font-size: 14px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
 .s2-eval-table .delta.pos { background: #dcfce7; color: #16a34a; }
 
 /* Diagnosis Card */
 .diag-btn {
   display: inline-block; padding: 8px 16px;
   background: #1e293b; color: #fff; border: none; border-radius: 6px;
-  cursor: pointer; font-size: 13px; font-weight: 500;
+  cursor: pointer; font-size: 14px; font-weight: 500;
 }
+.diag-btn:hover { background: #334155; }
 .diag-card {
   display: none; position: fixed; top: 50%; left: 50%;
   transform: translate(-50%, -50%);
@@ -199,7 +242,7 @@ h3 { font-size: 16px; font-weight: 600; }
 }
 .diag-card h2 { margin-bottom: 20px; font-size: 18px; color: #0f172a; }
 .diag-steps { margin-bottom: 20px; }
-.diag-step { padding: 8px 12px; margin-bottom: 4px; border-radius: 6px; display: flex; align-items: center; gap: 12px; font-size: 13px; }
+.diag-step { padding: 8px 12px; margin-bottom: 4px; border-radius: 6px; display: flex; align-items: center; gap: 12px; font-size: 14px; }
 .diag-step.pass { background: #f0fdf4; color: #16a34a; }
 .diag-step.fail { background: #fef2f2; color: #dc2626; }
 .diag-step.skip { background: #f8fafc; color: #94a3b8; }
@@ -208,43 +251,67 @@ h3 { font-size: 16px; font-weight: 600; }
 .diag-step .step-status { font-weight: 600; }
 .diag-root-cause { padding: 16px; background: #fef2f2; border-radius: 8px; margin-bottom: 16px; }
 .diag-root-cause h3 { color: #dc2626; margin-bottom: 8px; font-size: 15px; }
-.diag-root-cause p { font-size: 13px; line-height: 1.8; }
+.diag-root-cause p { font-size: 14px; line-height: 1.8; }
 .diag-root-cause .rc-highlight { background: #fee2e2; padding: 2px 4px; border-radius: 3px; font-weight: 600; }
 .diag-root-cause .rc-ambiguity { background: #fef08a; padding: 2px 4px; border-radius: 3px; }
 .diag-fix { padding: 16px; background: #f0fdf4; border-radius: 8px; }
 .diag-fix h3 { color: #16a34a; margin-bottom: 8px; font-size: 15px; }
-.diag-fix p { font-size: 13px; line-height: 1.8; }
-.diag-fix .fix-prose { font-family: "SF Mono", "Cascadia Code", "Consolas", monospace; font-size: 12px; background: #fff; padding: 8px 12px; border-radius: 4px; display: block; margin-top: 8px; white-space: pre-wrap; }
+.diag-fix p { font-size: 14px; line-height: 1.8; }
+.diag-fix .fix-prose { font-family: "SF Mono", "Cascadia Code", "Consolas", monospace; font-size: 13px; background: #fff; padding: 8px 12px; border-radius: 4px; display: block; margin-top: 8px; white-space: pre-wrap; }
 
 /* ========== State 3: Overview ========== */
 .s3-container { max-width: 960px; margin: 0 auto; }
-.s3-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
-.s3-table th { text-align: left; padding: 12px 16px; background: #f8fafc; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; font-size: 13px; }
-.s3-table td { padding: 14px 16px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
-.s3-table .metric { font-weight: 600; }
+.s3-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 24px; }
+.s3-table th { padding: 12px 16px; background: #f8fafc; font-weight: 700; color: #475569; border-bottom: 2px solid #e2e8f0; font-size: 14px; }
+.s3-table th:first-child { width: 34%; text-align: left; }
+.s3-table th:nth-child(2) { width: 22%; text-align: right; }
+.s3-table th:nth-child(3) { width: 22%; text-align: right; }
+.s3-table th:nth-child(4) { width: 22%; text-align: right; }
+.s3-table td { padding: 14px 16px; border-bottom: 1px solid #f1f5f9; font-size: 15px; }
+.s3-table td:first-child { text-align: left; }
+.s3-table td:nth-child(2) { text-align: right; }
+.s3-table td:nth-child(3) { text-align: right; }
+.s3-table td:nth-child(4) { text-align: right; }
+.s3-table .metric { font-weight: 700; }
+.s3-table .num { font-family: "SF Mono", "Cascadia Code", "Consolas", monospace; }
 .s3-table .v13 { color: #64748b; }
 .s3-table .v14 { font-weight: 700; color: #0f172a; }
-.s3-table .improve { color: #16a34a; font-weight: 600; }
+.s3-table .improve { color: #16a34a; font-weight: 700; }
 .s3-badcase { margin-bottom: 24px; }
 .s3-badcase h3 { margin-bottom: 12px; }
-.bc-row { display: flex; align-items: center; gap: 12px; padding: 10px 16px; margin-bottom: 6px; border-radius: 8px; font-size: 13px; }
+.bc-row { display: flex; align-items: center; gap: 12px; padding: 10px 16px; margin-bottom: 6px; border-radius: 8px; font-size: 14px; }
 .bc-row.resolved { background: #f0fdf4; border: 1px solid #bbf7d0; }
 .bc-row.ongoing { background: #fffbeb; border: 1px solid #fde68a; }
-.bc-status { font-weight: 700; font-size: 12px; padding: 2px 8px; border-radius: 10px; }
+.bc-status { font-weight: 700; font-size: 13px; padding: 2px 10px; border-radius: 10px; white-space: nowrap; }
 .bc-status.done { background: #dcfce7; color: #16a34a; }
 .bc-status.warn { background: #fef3c7; color: #d97706; }
-.s3-footer { font-size: 12px; color: #94a3b8; text-align: center; margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; }
+.s3-footer { font-size: 13px; color: #94a3b8; text-align: center; margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; }
 
 /* ========== Editable Metadata Form ========== */
-.meta-form { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 12px; background: #f8fafc; border-radius: 8px; margin-bottom: 12px; }
-.meta-form label { font-size: 12px; color: #64748b; font-weight: 500; display: flex; align-items: center; gap: 4px; }
+.meta-form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 12px 16px; background: #f8fafc; border-radius: 8px; margin-bottom: 12px; }
+.meta-form label { font-size: 13px; color: #475569; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .meta-form input, .meta-form select {
-  padding: 4px 8px; border: 1px solid #e2e8f0; border-radius: 4px;
-  font-size: 12px; font-family: inherit; background: #fff;
+  padding: 5px 10px; border: 1px solid #cbd5e1; border-radius: 4px;
+  font-size: 13px; font-family: inherit; background: #fff; vertical-align: middle;
 }
 .meta-form input:focus, .meta-form select:focus { outline: 2px solid #3b82f6; border-color: transparent; }
-.meta-form input { width: 100px; }
-.meta-form .field-missing { border-color: #f59e0b; background: #fffbeb; }
+.meta-form input { width: 110px; }
+.meta-form .field-missing { border-color: #f59e0b; background: #fffbeb; animation: pulse-tbd 2s ease-in-out infinite; }
+.meta-form button { padding: 5px 14px; font-size: 13px; cursor: pointer; background: #3b82f6; color: #fff; border: none; border-radius: 4px; font-weight: 600; white-space: nowrap; }
+.meta-form button:hover { background: #2563eb; }
+
+/* ========== Hint Bar (bottom) ========== */
+#hint-bar {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 1440px; padding: 10px 24px; background: #fffbeb;
+  border-top: 2px solid #f59e0b; z-index: 150;
+  display: flex; align-items: center; gap: 12px; font-size: 13px; color: #92400e;
+}
+#hint-bar .hint-icon { font-size: 18px; }
+#hint-bar .hint-count { font-weight: 700; color: #dc2626; }
+#hint-bar .hint-dismiss { margin-left: auto; cursor: pointer; font-size: 12px; color: #92400e; text-decoration: underline; border: none; background: none; }
+
+/* ========== Animations ========== */
 
 /* ========== Misc ========== */
 .empty-state { color: #94a3b8; font-style: italic; text-align: center; padding: 40px; }
@@ -268,7 +335,7 @@ h3 { font-size: 16px; font-weight: 600; }
   <!-- Left: Meeting Text -->
   <div class="s1-left">
     <div class="panel-header">📋 会议文本 · S001 产品周例会</div>
-    <div class="panel-body" id="s1-meeting-text"></div>
+    <div class="panel-body"><textarea class="meeting-textarea" id="s1-meeting-text" placeholder="请在此输入或粘贴会议文本..."></textarea></div>
     <!-- Metadata Form -->
     <div class="meta-form" id="s1-meta-form">
       <label>标题 <input type="text" id="s1-meta-title"></label>
@@ -276,7 +343,7 @@ h3 { font-size: 16px; font-weight: 600; }
       <label>参会人 <input type="text" id="s1-meta-participants" style="width:180px"></label>
       <label>主持人 <input type="text" id="s1-meta-host" class="field-missing" placeholder="待补充"></label>
       <label>类型 <select id="s1-meta-type"><option>周会</option><option>评审会</option><option>规划会</option><option>复盘会</option></select></label>
-      <button onclick="regenerateMeta('s1')" style="padding:4px 12px;font-size:12px;cursor:pointer;background:#3b82f6;color:#fff;border:none;border-radius:4px;">应用元信息</button>
+      <button onclick="regenerateMeta('s1')">应用元信息</button>
     </div>
   </div>
   <!-- Right: Structured Output -->
@@ -297,18 +364,12 @@ h3 { font-size: 16px; font-weight: 600; }
   <!-- Top: Meeting Text -->
   <div class="s2-top">
     <div class="panel-header">📋 会议文本 · S004 季度产品规划会 · 2024-01-08 · 2200字 · 7个议题</div>
-    <div class="panel-body" id="s2-meeting-text"></div>
+    <div class="panel-body"><textarea class="meeting-textarea" id="s2-meeting-text" placeholder="请在此输入或粘贴会议文本..."></textarea></div>
   </div>
-  <!-- Side-by-side V1.3 vs V1.4 -->
-  <div class="s2-compare">
-    <div class="s2-v13">
-      <div class="panel-header">⬅ V1.3（旧版 Prompt）</div>
-      <div class="panel-body" id="s2-v13-output" style="max-height: 520px; overflow-y: auto;"></div>
-    </div>
-    <div class="s2-v14">
-      <div class="panel-header">➡ V1.4（修复后）</div>
-      <div class="panel-body" id="s2-v14-output" style="max-height: 520px; overflow-y: auto;"></div>
-    </div>
+  <!-- Diff-driven Comparison -->
+  <div class="s2-diff-section">
+    <h3>🔍 V1.3 → V1.4 关键差异</h3>
+    <div id="s2-diff-content"></div>
   </div>
   <!-- Eval Comparison Table -->
   <div class="s2-eval-table">
@@ -348,6 +409,13 @@ h3 { font-size: 16px; font-weight: 600; }
     样本数：8 ｜ Judge：DeepSeek V4 Pro ｜ 人工抽检：3/8 (37.5%)，与 Judge 零分歧 ｜ Prompt 1 V1.4 + Prompt 2 V1.5
   </div>
 </div>
+</div>
+
+<!-- ==================== HINT BAR ==================== -->
+<div id="hint-bar">
+  <span class="hint-icon">⚠️</span>
+  <span>请检查并完善：<strong style="color:#92400e;">⚠️ 待补充</strong> / <strong style="color:#1e40af;">📅 待明确</strong> 字段（共 <span class="hint-count" id="hint-count">-</span> 处）</span>
+  <button class="hint-dismiss" onclick="document.getElementById('hint-bar').style.display='none'">✕ 关闭</button>
 </div>
 
 <!-- ==================== DATA SLOTS ==================== -->
@@ -401,17 +469,10 @@ function switchState(n) {
 }
 
 /* ========== Meeting Text Rendering ========== */
-function renderMeetingText(containerId, text) {
+function fillMeetingTextarea(containerId, text) {
   var el = document.getElementById(containerId);
   if (!el) return;
-  // Escape HTML and highlight oral language words
-  var escaped = text
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  // Highlight oral language patterns
-  escaped = escaped
-    .replace(/(也行|尽快|回头再说吧|先这样吧|行吧|那这样|颜色回头再说|先把功能跑通)/g,
-      '<span class="hl-oral">$1</span>');
-  el.innerHTML = '<div class="meeting-text">' + escaped + '</div>';
+  el.value = text;
 }
 
 /* ========== Generated JSON Rendering ========== */
@@ -422,9 +483,14 @@ function getImportanceClass(imp) {
   return 'imp-normal';
 }
 
+function isTbd(val) { return !val || val === '待补充'; }
+function isVague(val) { return val === '尽快' || val === '尽早启动' || val === '尽早'; }
+function tbdBadge() { return '<span class="tag-tbd">⚠️ 待补充</span>'; }
+function tbcBadge(val) { return '<span class="tag-tbc">📅 ' + esc(val) + '</span>'; }
+
 function getDeadlineClass(dl) {
-  if (!dl || dl === '待补充') return 'is-missing';
-  if (dl === '尽快' || dl === '尽早启动' || dl === '尽早') return 'is-vague';
+  if (isTbd(dl)) return '';
+  if (isVague(dl)) return 'is-vague';
   return 'is-ok';
 }
 
@@ -439,9 +505,9 @@ function renderGenerated(containerId, data, isBadVersion) {
   html += '<div class="gen-block">';
   html += '<div class="gen-meta">';
   html += '<span class="kv"><span class="key">标题</span><span class="val">' + esc(meta.title) + '</span></span>';
-  html += '<span class="kv"><span class="key">时间</span><span class="val">' + esc(meta.datetime || '待补充') + '</span></span>';
+  html += '<span class="kv"><span class="key">时间</span><span class="val">' + (meta.datetime ? esc(meta.datetime) : tbdBadge()) + '</span></span>';
   html += '<span class="kv"><span class="key">参会人</span><span class="val">' + esc((meta.participants || []).join('、')) + '</span></span>';
-  if (meta.host) html += '<span class="kv"><span class="key">主持人</span><span class="val">' + esc(meta.host) + '</span></span>';
+  html += '<span class="kv"><span class="key">主持人</span><span class="val">' + (meta.host ? esc(meta.host) : tbdBadge()) + '</span></span>';
   if (meta.meeting_type) html += '<span class="kv"><span class="key">类型</span><span class="val">' + esc(meta.meeting_type) + '</span></span>';
   html += '</div>';
 
@@ -489,17 +555,22 @@ function renderGenerated(containerId, data, isBadVersion) {
     if (actions.length > 0) {
       html += '<div class="gen-actions"><div class="gen-label">📌 行动项 (' + actions.length + ')</div>';
       actions.forEach(function(a) {
+        var dlTbd = isTbd(a.deadline);
         var dlClass = getDeadlineClass(a.deadline);
-        var deadlineLabel = isBadVersion && (a.deadline === '待补充' || !a.deadline) ? 'bad-deadline' : (isBadVersion ? '' : (dlClass === 'is-ok' ? 'good-deadline' : ''));
+        var deadlineLabel = isBadVersion && dlTbd ? 'bad-deadline' : (isBadVersion ? '' : (!dlTbd && dlClass === 'is-ok' ? 'good-deadline' : ''));
         html += '<div class="gen-action">';
         html += '<div class="ac-task">' + esc(a.task) + '</div>';
         html += '<div class="ac-meta">';
-        html += '<span>负责人：' + esc(a.owner || '待补充') + '</span>';
+        html += '<span>负责人：' + (isTbd(a.owner) ? tbdBadge() : esc(a.owner)) + '</span>';
         html += '<span>截止：';
-        if (deadlineLabel) {
-          html += '<span class="' + deadlineLabel + '">' + esc(a.deadline || '待补充') + '</span>';
+        if (dlTbd) {
+          html += tbdBadge();
+        } else if (isVague(a.deadline)) {
+          html += tbcBadge(a.deadline);
+        } else if (deadlineLabel) {
+          html += '<span class="' + deadlineLabel + '">' + esc(a.deadline) + '</span>';
         } else {
-          html += '<span class="ac-deadline ' + dlClass + ' editable" contenteditable="true">' + esc(a.deadline || '待补充') + '</span>';
+          html += '<span class="ac-deadline ' + dlClass + ' editable" contenteditable="true">' + esc(a.deadline) + '</span>';
         }
         html += '</span>';
         html += '</div>';
@@ -702,6 +773,101 @@ function toggleDiag() {
   document.getElementById('diag-overlay').classList.toggle('show');
 }
 
+/* ========== State 2: Diff-driven Comparison ========== */
+function renderDiffView() {
+  var v13 = DATA.s004GenV13;
+  var v14 = DATA.s004GenV14;
+  var el = document.getElementById('s2-diff-content');
+  if (!el || !v13 || !v14) return;
+
+  // Collect all action items from both versions for comparison
+  var html = '';
+
+  // === Diff 1: BC1 — deadline fields ===
+  html += '<div class="s2-diff-grid">';
+  html += '<div class="s2-diff-v13"><div class="diff-header">❌ V1.3 — deadline 系统性丢失 (5/5 待补充)</div>';
+  html += '<div class="diff-body">';
+  var v13Actions = [];
+  (v13.topics || []).forEach(function(t) {
+    (t.action_items || []).forEach(function(a) {
+      v13Actions.push({ topic: t.topic_name, task: a.task, deadline: a.deadline || '待补充', owner: a.owner || '待补充' });
+    });
+  });
+  v13Actions.forEach(function(a) {
+    html += '<div style="margin-bottom:6px;">▪ ' + esc(a.task) + '<br>  <span class="diff-remove">截止：' + esc(a.deadline) + '</span> | 负责人：' + esc(a.owner) + '</div>';
+  });
+  html += '</div></div>';
+
+  html += '<div class="s2-diff-v14"><div class="diff-header">✅ V1.4 — deadline 全部正确提取 (5/5 已填充)</div>';
+  html += '<div class="diff-body">';
+  var v14Actions = [];
+  (v14.topics || []).forEach(function(t) {
+    (t.action_items || []).forEach(function(a) {
+      v14Actions.push({ topic: t.topic_name, task: a.task, deadline: a.deadline || '待补充', owner: a.owner || '待补充' });
+    });
+  });
+  v14Actions.forEach(function(a) {
+    html += '<div style="margin-bottom:6px;">▪ ' + esc(a.task) + '<br>  <span class="diff-add">截止：' + esc(a.deadline) + '</span> | 负责人：' + esc(a.owner) + '</div>';
+  });
+  html += '</div></div>';
+  html += '</div>';
+
+  // Explanation box for BC1
+  html += '<div class="diff-explain">';
+  html += '<div class="de-label">📝 修改原因</div>';
+  html += '<div class="de-reason">V1.3 的 Prompt 1 规则中「禁止推断相对时间」存在正负混合歧义——模型将其错误理解为"遇到相对时间一律跳过"，导致 5 条行动项的 deadline 全部填为"待补充"，即便原文中已明确出现"尽快""一周内""本周五"等时间词。</div>';
+  html += '<div class="de-label">🔧 修改依据</div>';
+  html += '<div class="de-reason">Prompt 4 诊断通过 7 步排除法定位到 RC2（规则模糊）。修复方案：将歧义规则拆分为 ① 正面指令「原文中出现的任何时间信息必须原样填入 deadline 字段」+ ② 负面边界「禁止将相对时间推断为绝对日期」。</div>';
+  html += '<div class="de-label">📊 效果对比</div>';
+  html += '<div class="de-effect">FA 事实准确性：<strong>2 → 5 (+3.00)</strong> | deadline field_error：<strong>5 处 → 0 处（清零）</strong> | 跨 8 样本共消除 23 处 deadline 丢失</div>';
+  html += '</div>';
+
+  // === Diff 2: BC3 — quote-content mismatch ===
+  html += '<div class="s2-diff-grid" style="margin-top:20px;">';
+  html += '<div class="s2-diff-v13"><div class="diff-header">❌ V1.3 — quote 引用错配（议题6 决策引用原文错误）</div>';
+  html += '<div class="diff-body">';
+  html += '<div style="margin-bottom:6px;">▪ 议题6「版本迭代策略」决策：<br>  <span class="diff-remove">原文引用："双周迭代，hotfix 当天发"</span><br>  <span style="font-size:12px;color:#94a3b8;">实际引用的是议题4的原文，非议题6的原文</span></div>';
+  html += '</div></div>';
+
+  html += '<div class="s2-diff-v14"><div class="diff-header">✅ V1.4 — quote 正确匹配原文</div>';
+  html += '<div class="diff-body">';
+  html += '<div style="margin-bottom:6px;">▪ 议题6「版本迭代策略」决策：<br>  <span class="diff-add">原文引用："……每两周一个版本，hotfix当天发……"</span><br>  <span style="font-size:12px;color:#16a34a;">正确提取议题6的原文片段</span></div>';
+  html += '</div></div>';
+  html += '</div>';
+
+  // Explanation box for BC3
+  html += '<div class="diff-explain">';
+  html += '<div class="de-label">📝 修改原因</div>';
+  html += '<div class="de-reason">V1.3 在跨议题场景下，模型将议题4的原文片段错误地关联到了议题6的决策条目上——原文中存在相似的迭代/发版描述，模型未做议题边界校验。</div>';
+  html += '<div class="de-label">🔧 修改依据</div>';
+  html += '<div class="de-reason">BC1 的 deadline 规则修复强化了 Prompt 1 对原文逐字匹配的严谨性——修复后模型在每个议题边界内做原文回溯时，quote 的跨议题错配问题随之收敛（未单独修改 Prompt）。</div>';
+  html += '<div class="de-label">📊 效果对比</div>';
+  html += '<div class="de-effect">SI 结构完整性：<strong>2 → 5 (+3.00)</strong> | P1 级 Bad Case：<strong>2 个 → 0 个（全部消除）</strong> | 证明 BC1 修复对整体提取质量有连带提升效应</div>';
+  html += '</div>';
+
+  el.innerHTML = html;
+}
+
+/* ========== Hint Bar ========== */
+function updateHintCount() {
+  var countEl = document.getElementById('hint-count');
+  if (!countEl) return;
+  // Only count in the currently active state
+  var activeState = document.querySelector('.state.active');
+  if (!activeState) { countEl.textContent = '0'; return; }
+  // Count both badge types within the active state
+  var tbdCount = (activeState.querySelectorAll('.tag-tbd') || []).length;
+  var tbcCount = (activeState.querySelectorAll('.tag-tbc') || []).length;
+  countEl.textContent = (tbdCount + tbcCount) || '0';
+}
+
+// Re-count when switching states
+var _origSwitchState = switchState;
+switchState = function(n) {
+  _origSwitchState(n);
+  setTimeout(updateHintCount, 50);
+};
+
 /* ========== State 3: Aggregate Table ========== */
 function renderAggregate() {
   var v14 = DATA.batchSummary;
@@ -709,15 +875,23 @@ function renderAggregate() {
   if (!v14 || !v13) return;
 
   var el = document.getElementById('s3-aggregate-body');
+
+  // V1.3 uses "mode_a_7samples" (S003 misclassified as Mode B), V1.4 uses "all_8_samples_mode_a"
+  var v13Scores = v13.aggregate_scores.mode_a_7samples || v13.aggregate_scores.all_8_samples_mode_a;
+  var v14Scores = v14.aggregate_scores.all_8_samples_mode_a;
+
+  function fmt(n, decimals) { return typeof n === 'number' ? n.toFixed(decimals || 2) : String(n); }
+
   var rows = [
     { metric: '加权总分均值', v13: v13.all_8_samples_weighted_mean || v13.aggregate_scores.all_8_samples_weighted_mean, v14: v14.aggregate_scores.all_8_samples_weighted_mean },
-    { metric: 'FA 事实准确性均值', v13: v13.aggregate_scores.all_8_samples_mode_a.factual_accuracy.mean, v14: v14.aggregate_scores.all_8_samples_mode_a.factual_accuracy.mean },
-    { metric: 'TC 话题覆盖度均值', v13: v13.aggregate_scores.all_8_samples_mode_a.topic_coverage.mean, v14: v14.aggregate_scores.all_8_samples_mode_a.topic_coverage.mean },
-    { metric: 'SI 结构完整性均值', v13: v13.aggregate_scores.all_8_samples_mode_a.structural_integrity.mean, v14: v14.aggregate_scores.all_8_samples_mode_a.structural_integrity.mean },
-    { metric: 'AC 可执行性均值', v13: v13.aggregate_scores.all_8_samples_mode_a.actionability.mean, v14: v14.aggregate_scores.all_8_samples_mode_a.actionability.mean },
+    { metric: 'FA 事实准确性均值', v13: v13Scores.factual_accuracy.mean, v14: v14Scores.factual_accuracy.mean },
+    { metric: 'TC 话题覆盖度均值', v13: v13Scores.topic_coverage.mean, v14: v14Scores.topic_coverage.mean },
+    { metric: 'CO 逻辑一致性均值', v13: v13Scores.consistency.mean, v14: v14Scores.consistency.mean },
+    { metric: 'SI 结构完整性均值', v13: v13Scores.structural_integrity.mean, v14: v14Scores.structural_integrity.mean },
+    { metric: 'AC 可执行性均值', v13: v13Scores.actionability.mean, v14: v14Scores.actionability.mean },
     { metric: 'field_error 总数', v13: v13.error_distribution ? v13.error_distribution.total_field_errors : 23, v14: v14.error_distribution.total_field_errors, format: true },
     { metric: 'P1 级 Bad Case', v13: (v13.bad_case_severity && v13.bad_case_severity.P1) ? v13.bad_case_severity.P1.count : 3, v14: v14.bad_case_severity.P1.count, format: true },
-    { metric: 'Mode 判定准确率', v13: (v13.mode_accuracy ? v13.mode_accuracy.accuracy * 100 : 87.5) + '%', v14: (v14.mode_accuracy.accuracy * 100) + '%' },
+    { metric: 'Mode 判定准确率', v13: (v13.mode_accuracy ? (v13.mode_accuracy.accuracy * 100).toFixed(1) + '%' : '87.5%'), v14: (v14.mode_accuracy.accuracy * 100).toFixed(1) + '%' },
   ];
 
   var html = '';
@@ -725,15 +899,15 @@ function renderAggregate() {
     var v13v = r.v13, v14v = r.v14;
     var delta = '';
     if (typeof v13v === 'number' && typeof v14v === 'number') {
-      delta = v14v - v13v;
-      delta = (delta >= 0 ? '+' : '') + (r.format ? delta : delta.toFixed(2));
+      var d = v14v - v13v;
+      delta = (d >= 0 ? '+' : '') + (r.format ? Math.round(d) : d.toFixed(2));
     } else if (r.format) {
       delta = r.v13 + ' → ' + r.v14;
     }
     html += '<tr>';
     html += '<td class="metric">' + r.metric + '</td>';
-    html += '<td class="v13">' + (typeof v13v === 'number' ? (r.format ? v13v : v13v.toFixed(2)) : v13v) + '</td>';
-    html += '<td class="v14">' + (typeof v14v === 'number' ? (r.format ? v14v : v14v.toFixed(2)) : v14v) + '</td>';
+    html += '<td class="v13"><span class="num">' + (typeof v13v === 'number' ? (r.format ? v13v : v13v.toFixed(2)) : v13v) + '</span></td>';
+    html += '<td class="v14"><span class="num">' + (typeof v14v === 'number' ? (r.format ? v14v : v14v.toFixed(2)) : v14v) + '</span></td>';
     html += '<td class="improve">' + delta + '</td>';
     html += '</tr>';
   });
@@ -745,6 +919,9 @@ function renderAggregate() {
     '<div class="bc-row resolved"><span class="bc-status done">✅ 已修复</span> BC1：deadline 系统性丢失 — 23 处 field_error → 0，FA 2.86 → 5.00</div>' +
     '<div class="bc-row resolved"><span class="bc-status done">✅ 已修复</span> BC3：quote 引用错配 — SI 2 → 5，BC1 修复时附带收敛（未单独修改 Prompt）</div>' +
     '<div class="bc-row ongoing"><span class="bc-status warn">⚠️ 原文约束</span> BC2：actionability 约束 — 非模型缺陷，原文信息质量限制（7/8 样本 AC ≤ 3）</div>';
+
+  // Update hint bar count
+  updateHintCount();
 }
 
 /* ========== Metadata Form ========== */
@@ -796,15 +973,14 @@ function init() {
   initData();
 
   // State 1: S001
-  renderMeetingText('s1-meeting-text', DATA.s001Meeting.meeting_text);
+  fillMeetingTextarea('s1-meeting-text', DATA.s001Meeting.meeting_text);
   fillMetaForm('s1', DATA.s001GenV14);
   renderGenerated('s1-generated', DATA.s001GenV14, false);
   renderEvalGrid('s1-eval-grid', DATA.s001EvalV14);
 
   // State 2: S004
-  renderMeetingText('s2-meeting-text', DATA.s004Meeting.meeting_text);
-  renderGenerated('s2-v13-output', DATA.s004GenV13, true);
-  renderGenerated('s2-v14-output', DATA.s004GenV14, false);
+  fillMeetingTextarea('s2-meeting-text', DATA.s004Meeting.meeting_text);
+  renderDiffView();
   renderEvalCompare(DATA.s004EvalV13, DATA.s004EvalV14);
   buildDiagCard();
 

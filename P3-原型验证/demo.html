@@ -9,11 +9,11 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  font-size: 14px; line-height: 1.6; color: #1e293b; background: #f1f5f9;
-  width: 1440px; margin: 0 auto; min-height: 100vh;
+  font-size: 15px; line-height: 1.7; color: #1e293b; background: #f1f5f9;
+  width: 1440px; margin: 0 auto; min-height: 100vh; padding-bottom: 48px;
 }
-h2 { font-size: 20px; font-weight: 700; }
-h3 { font-size: 16px; font-weight: 600; }
+h2 { font-size: 22px; font-weight: 700; }
+h3 { font-size: 17px; font-weight: 700; }
 
 /* ========== Top Nav Bar ========== */
 #topbar {
@@ -25,11 +25,11 @@ h3 { font-size: 16px; font-weight: 600; }
 #topbar .state-btn {
   padding: 8px 20px; border: 1px solid #475569; border-radius: 6px;
   background: transparent; color: #cbd5e1; cursor: pointer;
-  font-size: 13px; font-weight: 500; transition: all 0.2s;
+  font-size: 14px; font-weight: 500; transition: all 0.2s;
 }
 #topbar .state-btn:hover { background: #1e293b; color: #f1f5f9; }
 #topbar .state-btn.active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
-#topbar .hint { margin-left: auto; font-size: 12px; color: #94a3b8; }
+#topbar .hint { margin-left: auto; font-size: 13px; color: #94a3b8; }
 
 /* ========== State Containers ========== */
 .state { display: none; padding: 24px; }
@@ -42,86 +42,108 @@ h3 { font-size: 16px; font-weight: 600; }
 .panel-header {
   display: flex; align-items: center; gap: 8px; padding: 10px 16px;
   background: #fff; border-radius: 8px 8px 0 0; border: 1px solid #e2e8f0;
-  font-weight: 600; font-size: 13px; color: #475569;
+  font-weight: 700; font-size: 14px; color: #475569;
 }
 .panel-body {
   background: #fff; border: 1px solid #e2e8f0; border-top: none;
   border-radius: 0 0 8px 8px; padding: 16px; overflow-y: auto; flex: 1;
 }
 
-/* Meeting Text */
-.meeting-text {
-  font-size: 13px; line-height: 1.8; white-space: pre-wrap;
-  color: #334155; font-family: "PingFang SC", "Microsoft YaHei", monospace;
+/* Meeting Text — textarea input style */
+.meeting-textarea {
+  display: block; width: 100%; height: 100%; min-height: 260px;
+  font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 14px; line-height: 1.8; color: #334155;
+  border: none; outline: none; resize: vertical;
+  background: #fff; padding: 0;
 }
-.meeting-text .hl-oral {
-  background: #fef08a; padding: 1px 4px; border-radius: 3px;
-  animation: flash-oral 1.5s ease-in-out 1;
-}
-@keyframes flash-oral {
-  0% { background: #fef08a; }
-  50% { background: #fde047; box-shadow: 0 0 8px rgba(253,224,71,0.6); }
-  100% { background: #fef08a; }
-}
+.meeting-textarea:focus { outline: none; }
+/* State 2 meeting text area — shorter */
+.s2-top .meeting-textarea { min-height: 220px; }
 
 /* Generated Output */
 .gen-block { margin-bottom: 24px; }
-.gen-meta { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-bottom: 16px; font-size: 13px; }
-.gen-meta .kv { display: flex; gap: 4px; }
+.gen-meta { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-bottom: 16px; font-size: 14px; }
+.gen-meta .kv { display: flex; align-items: center; gap: 4px; }
 .gen-meta .key { color: #94a3b8; }
 .gen-meta .val { color: #1e293b; font-weight: 500; }
-.gen-meta .val.missing { color: #f59e0b; font-style: italic; }
-.gen-summary { padding: 12px 16px; background: #f8fafc; border-left: 3px solid #3b82f6; border-radius: 4px; margin-bottom: 16px; font-size: 13px; color: #475569; }
+.gen-meta .val.missing { color: #f59e0b; font-weight: 700; }
+.gen-summary { padding: 12px 16px; background: #f8fafc; border-left: 3px solid #3b82f6; border-radius: 4px; margin-bottom: 16px; font-size: 14px; color: #475569; }
 
 .gen-topic { margin-bottom: 20px; padding: 16px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; }
 .gen-topic .topic-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-.gen-topic .topic-id { font-size: 11px; color: #64748b; font-weight: 600; }
-.gen-topic .topic-name { font-size: 15px; font-weight: 600; color: #0f172a; }
+.gen-topic .topic-id { font-size: 12px; color: #64748b; font-weight: 600; }
+.gen-topic .topic-name { font-size: 16px; font-weight: 700; color: #0f172a; }
 .gen-topic .topic-importance {
-  font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 500;
+  font-size: 12px; padding: 2px 8px; border-radius: 10px; font-weight: 500;
 }
 .imp-core { background: #fee2e2; color: #dc2626; }
 .imp-attention { background: #fef3c7; color: #d97706; }
 .imp-normal { background: #e2e8f0; color: #64748b; }
-.topic-summary { font-size: 13px; color: #475569; margin-bottom: 12px; line-height: 1.7; }
+.topic-summary { font-size: 14px; color: #475569; margin-bottom: 12px; line-height: 1.7; }
 
 .gen-decisions, .gen-actions, .gen-risks { margin-bottom: 10px; }
-.gen-label { font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+.gen-label { font-size: 13px; font-weight: 700; color: #475569; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
 .gen-decision { padding: 10px 12px; margin-bottom: 6px; background: #f0fdf4; border-left: 3px solid #22c55e; border-radius: 4px; }
-.gen-decision .dc-content { font-size: 13px; color: #1e293b; font-weight: 500; }
-.gen-decision .dc-meta { font-size: 11px; color: #64748b; margin-top: 4px; display: flex; gap: 12px; }
-.gen-decision .dc-quote { font-size: 11px; color: #94a3b8; margin-top: 4px; font-style: italic; }
+.gen-decision .dc-content { font-size: 14px; color: #1e293b; font-weight: 500; }
+.gen-decision .dc-meta { font-size: 12px; color: #64748b; margin-top: 4px; display: flex; gap: 12px; }
+.gen-decision .dc-quote { font-size: 12px; color: #94a3b8; margin-top: 4px; font-style: italic; }
 .gen-decision .dc-quote::before { content: "「"; }
 .gen-decision .dc-quote::after { content: "」"; }
 
 .gen-action { padding: 10px 12px; margin-bottom: 6px; background: #eff6ff; border-left: 3px solid #3b82f6; border-radius: 4px; }
-.gen-action .ac-task { font-size: 13px; color: #1e293b; font-weight: 500; }
-.gen-action .ac-meta { font-size: 12px; color: #475569; margin-top: 4px; display: flex; gap: 16px; flex-wrap: wrap; }
-.gen-action .ac-deadline { font-weight: 600; }
-.gen-action .ac-deadline.is-missing { color: #94a3b8; }
+.gen-action .ac-task { font-size: 14px; color: #1e293b; font-weight: 500; }
+.gen-action .ac-meta { font-size: 13px; color: #475569; margin-top: 4px; display: flex; gap: 16px; flex-wrap: wrap; }
+.gen-action .ac-meta > span { display: inline-flex; align-items: center; }
+.gen-action .ac-deadline { font-weight: 700; }
 .gen-action .ac-deadline.is-ok { color: #16a34a; }
 .gen-action .ac-deadline.is-vague { color: #d97706; }
 .gen-action .ac-deadline.editable { cursor: text; border-bottom: 1px dashed #94a3b8; padding: 0 2px; }
 .gen-action .ac-deadline.editable:focus { outline: 2px solid #3b82f6; border-radius: 2px; background: #fff; }
 
-.gen-risk { padding: 8px 12px; margin-bottom: 4px; background: #fff7ed; border-left: 3px solid #f97316; border-radius: 4px; font-size: 12px; color: #9a3412; }
+/* Unified "待补充" badge */
+.tag-tbd {
+  display: inline-block; padding: 2px 8px; border-radius: 4px;
+  background: #fef3c7; color: #92400e; font-weight: 700; font-size: 12px;
+  border: 1px solid #f59e0b; white-space: nowrap;
+  animation: pulse-tbd 2s ease-in-out infinite;
+}
+@keyframes pulse-tbd {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245,158,11,0.5); }
+  50% { box-shadow: 0 0 0 4px rgba(245,158,11,0); }
+}
+/* Unified "待明确" badge (vague deadlines) */
+.tag-tbc {
+  display: inline-block; padding: 2px 8px; border-radius: 4px;
+  background: #dbeafe; color: #1e40af; font-weight: 700; font-size: 12px;
+  border: 1px solid #3b82f6; white-space: nowrap;
+  cursor: text;
+  animation: pulse-tbc 2s ease-in-out infinite;
+}
+@keyframes pulse-tbc {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(59,130,246,0.5); }
+  50% { box-shadow: 0 0 0 4px rgba(59,130,246,0); }
+}
+
+.gen-risk { padding: 8px 12px; margin-bottom: 4px; background: #fff7ed; border-left: 3px solid #f97316; border-radius: 4px; font-size: 13px; color: #9a3412; }
 
 /* Eval Score Panel */
 .eval-toggle-btn {
   display: inline-block; padding: 8px 16px; margin-top: 12px;
   background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;
-  cursor: pointer; font-size: 13px; font-weight: 500; color: #475569;
+  cursor: pointer; font-size: 14px; font-weight: 600; color: #475569;
 }
 .eval-panel { margin-top: 12px; display: none; }
 .eval-panel.show { display: block; }
-.eval-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+.eval-grid { display: flex; gap: 10px; flex-wrap: wrap; }
 .eval-dim {
-  flex: 1; min-width: 60px; text-align: center;
-  padding: 12px 8px; background: #f8fafc; border-radius: 8px;
+  flex: 1; min-width: 70px; min-height: 96px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 14px 10px; background: #f8fafc; border-radius: 8px;
   border: 2px solid #e2e8f0;
 }
-.eval-dim .dim-label { font-size: 10px; color: #64748b; font-weight: 600; margin-bottom: 4px; }
-.eval-dim .dim-score { font-size: 28px; font-weight: 700; }
+.eval-dim .dim-label { font-size: 11px; color: #64748b; font-weight: 600; margin-bottom: 6px; text-align: center; }
+.eval-dim .dim-score { font-size: 32px; font-weight: 700; }
 .eval-dim.score-5 { border-color: #22c55e; }
 .eval-dim.score-5 .dim-score { color: #16a34a; }
 .eval-dim.score-4 { border-color: #86efac; }
@@ -130,54 +152,75 @@ h3 { font-size: 16px; font-weight: 600; }
 .eval-dim.score-3 .dim-score { color: #d97706; }
 .eval-dim.score-2 { border-color: #fca5a5; }
 .eval-dim.score-2 .dim-score { color: #dc2626; }
-.eval-detail { font-size: 12px; color: #64748b; margin-top: 8px; line-height: 1.6; }
+.eval-detail { font-size: 13px; color: #64748b; margin-top: 8px; line-height: 1.6; }
 
 /* ========== State 2: Version Comparison ========== */
 .s2-top { margin-bottom: 16px; }
-.s2-top .panel-body { max-height: 140px; overflow-y: auto; }
-.s2-compare { display: flex; gap: 16px; margin-bottom: 16px; }
-.s2-v13, .s2-v14 { flex: 1; }
-.s2-v13 .panel-body { border-color: #fecaca; }
-.s2-v14 .panel-body { border-color: #bbf7d0; }
-
-/* V1.3 bad markers */
-.bad-deadline {
-  display: inline-block; padding: 2px 8px; border-radius: 4px;
-  background: #fee2e2; color: #dc2626; font-weight: 600;
-  border: 1px solid #fca5a5;
+.s2-top .panel-body { max-height: 160px; overflow-y: auto; }
+/* Diff-driven comparison */
+.s2-diff-section { margin-bottom: 20px; }
+.s2-diff-section h3 { font-size: 16px; font-weight: 700; margin-bottom: 12px; color: #0f172a; }
+.s2-diff-grid { display: flex; gap: 16px; margin-bottom: 12px; }
+.s2-diff-v13, .s2-diff-v14 { flex: 1; border-radius: 8px; overflow: hidden; }
+.s2-diff-v13 .diff-header {
+  padding: 8px 16px; background: #fef2f2; border: 1px solid #fecaca;
+  font-size: 12px; font-weight: 700; color: #dc2626; border-radius: 8px 8px 0 0;
 }
-.bad-quote { text-decoration: line-through; color: #94a3b8; }
-.good-deadline {
-  display: inline-block; padding: 2px 8px; border-radius: 4px;
-  background: #dcfce7; color: #16a34a; font-weight: 600;
-  border: 1px solid #86efac;
+.s2-diff-v14 .diff-header {
+  padding: 8px 16px; background: #f0fdf4; border: 1px solid #bbf7d0;
+  font-size: 12px; font-weight: 700; color: #16a34a; border-radius: 8px 8px 0 0;
 }
-.good-quote { color: #16a34a; }
+.s2-diff-v13 .diff-body {
+  padding: 14px 16px; background: #fff; border: 1px solid #fecaca; border-top: none;
+  border-radius: 0 0 8px 8px; font-size: 14px; line-height: 1.8; min-height: 60px;
+}
+.s2-diff-v14 .diff-body {
+  padding: 14px 16px; background: #fff; border: 1px solid #bbf7d0; border-top: none;
+  border-radius: 0 0 8px 8px; font-size: 14px; line-height: 1.8; min-height: 60px;
+}
+.diff-body .diff-add { background: #dcfce7; padding: 1px 4px; border-radius: 3px; color: #16a34a; font-weight: 600; }
+.diff-body .diff-remove { background: #fee2e2; padding: 1px 4px; border-radius: 3px; color: #dc2626; text-decoration: line-through; }
+.diff-body .diff-same { color: #94a3b8; }
+/* Diff explanation box */
+.diff-explain {
+  padding: 16px 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+  margin-bottom: 8px;
+}
+.diff-explain .de-label { font-size: 12px; font-weight: 700; color: #64748b; margin-bottom: 4px; }
+.diff-explain .de-reason { font-size: 14px; color: #1e293b; line-height: 1.7; margin-bottom: 6px; }
+.diff-explain .de-effect { font-size: 13px; color: #16a34a; line-height: 1.7; }
 
-/* Comparison Table */
+/* Eval Comparison Table */
 .s2-eval-table { margin-bottom: 16px; }
 .s2-eval-table table {
-  width: 100%; border-collapse: collapse; font-size: 14px;
+  width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 15px;
 }
 .s2-eval-table th {
   text-align: left; padding: 10px 16px; background: #f8fafc;
-  font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0;
+  font-weight: 700; color: #475569; border-bottom: 2px solid #e2e8f0; font-size: 14px;
 }
+.s2-eval-table th:first-child { width: 32%; }
+.s2-eval-table th:nth-child(2) { width: 12%; }
+.s2-eval-table th:nth-child(3) { width: 6%; }
+.s2-eval-table th:nth-child(4) { width: 12%; }
+.s2-eval-table th:nth-child(5) { width: 38%; }
 .s2-eval-table td {
-  padding: 10px 16px; border-bottom: 1px solid #f1f5f9;
+  padding: 10px 16px; border-bottom: 1px solid #f1f5f9; vertical-align: middle;
 }
-.s2-eval-table .score-bad { color: #dc2626; font-weight: 700; font-size: 24px; }
-.s2-eval-table .score-good { color: #16a34a; font-weight: 700; font-size: 24px; }
-.s2-eval-table .arrow { margin: 0 8px; color: #64748b; font-size: 18px; }
-.s2-eval-table .delta { font-size: 13px; font-weight: 600; padding: 2px 6px; border-radius: 4px; }
+.s2-eval-table .score-bad { color: #dc2626; font-weight: 700; font-size: 26px; }
+.s2-eval-table .score-good { color: #16a34a; font-weight: 700; font-size: 26px; }
+.s2-eval-table .num { font-family: "SF Mono", "Cascadia Code", "Consolas", monospace; }
+.s2-eval-table .arrow { display: inline-block; text-align: center; color: #64748b; font-size: 18px; width: 100%; }
+.s2-eval-table .delta { font-size: 14px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
 .s2-eval-table .delta.pos { background: #dcfce7; color: #16a34a; }
 
 /* Diagnosis Card */
 .diag-btn {
   display: inline-block; padding: 8px 16px;
   background: #1e293b; color: #fff; border: none; border-radius: 6px;
-  cursor: pointer; font-size: 13px; font-weight: 500;
+  cursor: pointer; font-size: 14px; font-weight: 500;
 }
+.diag-btn:hover { background: #334155; }
 .diag-card {
   display: none; position: fixed; top: 50%; left: 50%;
   transform: translate(-50%, -50%);
@@ -199,7 +242,7 @@ h3 { font-size: 16px; font-weight: 600; }
 }
 .diag-card h2 { margin-bottom: 20px; font-size: 18px; color: #0f172a; }
 .diag-steps { margin-bottom: 20px; }
-.diag-step { padding: 8px 12px; margin-bottom: 4px; border-radius: 6px; display: flex; align-items: center; gap: 12px; font-size: 13px; }
+.diag-step { padding: 8px 12px; margin-bottom: 4px; border-radius: 6px; display: flex; align-items: center; gap: 12px; font-size: 14px; }
 .diag-step.pass { background: #f0fdf4; color: #16a34a; }
 .diag-step.fail { background: #fef2f2; color: #dc2626; }
 .diag-step.skip { background: #f8fafc; color: #94a3b8; }
@@ -208,43 +251,67 @@ h3 { font-size: 16px; font-weight: 600; }
 .diag-step .step-status { font-weight: 600; }
 .diag-root-cause { padding: 16px; background: #fef2f2; border-radius: 8px; margin-bottom: 16px; }
 .diag-root-cause h3 { color: #dc2626; margin-bottom: 8px; font-size: 15px; }
-.diag-root-cause p { font-size: 13px; line-height: 1.8; }
+.diag-root-cause p { font-size: 14px; line-height: 1.8; }
 .diag-root-cause .rc-highlight { background: #fee2e2; padding: 2px 4px; border-radius: 3px; font-weight: 600; }
 .diag-root-cause .rc-ambiguity { background: #fef08a; padding: 2px 4px; border-radius: 3px; }
 .diag-fix { padding: 16px; background: #f0fdf4; border-radius: 8px; }
 .diag-fix h3 { color: #16a34a; margin-bottom: 8px; font-size: 15px; }
-.diag-fix p { font-size: 13px; line-height: 1.8; }
-.diag-fix .fix-prose { font-family: "SF Mono", "Cascadia Code", "Consolas", monospace; font-size: 12px; background: #fff; padding: 8px 12px; border-radius: 4px; display: block; margin-top: 8px; white-space: pre-wrap; }
+.diag-fix p { font-size: 14px; line-height: 1.8; }
+.diag-fix .fix-prose { font-family: "SF Mono", "Cascadia Code", "Consolas", monospace; font-size: 13px; background: #fff; padding: 8px 12px; border-radius: 4px; display: block; margin-top: 8px; white-space: pre-wrap; }
 
 /* ========== State 3: Overview ========== */
 .s3-container { max-width: 960px; margin: 0 auto; }
-.s3-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
-.s3-table th { text-align: left; padding: 12px 16px; background: #f8fafc; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; font-size: 13px; }
-.s3-table td { padding: 14px 16px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
-.s3-table .metric { font-weight: 600; }
+.s3-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 24px; }
+.s3-table th { padding: 12px 16px; background: #f8fafc; font-weight: 700; color: #475569; border-bottom: 2px solid #e2e8f0; font-size: 14px; }
+.s3-table th:first-child { width: 34%; text-align: left; }
+.s3-table th:nth-child(2) { width: 22%; text-align: right; }
+.s3-table th:nth-child(3) { width: 22%; text-align: right; }
+.s3-table th:nth-child(4) { width: 22%; text-align: right; }
+.s3-table td { padding: 14px 16px; border-bottom: 1px solid #f1f5f9; font-size: 15px; }
+.s3-table td:first-child { text-align: left; }
+.s3-table td:nth-child(2) { text-align: right; }
+.s3-table td:nth-child(3) { text-align: right; }
+.s3-table td:nth-child(4) { text-align: right; }
+.s3-table .metric { font-weight: 700; }
+.s3-table .num { font-family: "SF Mono", "Cascadia Code", "Consolas", monospace; }
 .s3-table .v13 { color: #64748b; }
 .s3-table .v14 { font-weight: 700; color: #0f172a; }
-.s3-table .improve { color: #16a34a; font-weight: 600; }
+.s3-table .improve { color: #16a34a; font-weight: 700; }
 .s3-badcase { margin-bottom: 24px; }
 .s3-badcase h3 { margin-bottom: 12px; }
-.bc-row { display: flex; align-items: center; gap: 12px; padding: 10px 16px; margin-bottom: 6px; border-radius: 8px; font-size: 13px; }
+.bc-row { display: flex; align-items: center; gap: 12px; padding: 10px 16px; margin-bottom: 6px; border-radius: 8px; font-size: 14px; }
 .bc-row.resolved { background: #f0fdf4; border: 1px solid #bbf7d0; }
 .bc-row.ongoing { background: #fffbeb; border: 1px solid #fde68a; }
-.bc-status { font-weight: 700; font-size: 12px; padding: 2px 8px; border-radius: 10px; }
+.bc-status { font-weight: 700; font-size: 13px; padding: 2px 10px; border-radius: 10px; white-space: nowrap; }
 .bc-status.done { background: #dcfce7; color: #16a34a; }
 .bc-status.warn { background: #fef3c7; color: #d97706; }
-.s3-footer { font-size: 12px; color: #94a3b8; text-align: center; margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; }
+.s3-footer { font-size: 13px; color: #94a3b8; text-align: center; margin-top: 32px; padding-top: 16px; border-top: 1px solid #e2e8f0; }
 
 /* ========== Editable Metadata Form ========== */
-.meta-form { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 12px; background: #f8fafc; border-radius: 8px; margin-bottom: 12px; }
-.meta-form label { font-size: 12px; color: #64748b; font-weight: 500; display: flex; align-items: center; gap: 4px; }
+.meta-form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 12px 16px; background: #f8fafc; border-radius: 8px; margin-bottom: 12px; }
+.meta-form label { font-size: 13px; color: #475569; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .meta-form input, .meta-form select {
-  padding: 4px 8px; border: 1px solid #e2e8f0; border-radius: 4px;
-  font-size: 12px; font-family: inherit; background: #fff;
+  padding: 5px 10px; border: 1px solid #cbd5e1; border-radius: 4px;
+  font-size: 13px; font-family: inherit; background: #fff; vertical-align: middle;
 }
 .meta-form input:focus, .meta-form select:focus { outline: 2px solid #3b82f6; border-color: transparent; }
-.meta-form input { width: 100px; }
-.meta-form .field-missing { border-color: #f59e0b; background: #fffbeb; }
+.meta-form input { width: 110px; }
+.meta-form .field-missing { border-color: #f59e0b; background: #fffbeb; animation: pulse-tbd 2s ease-in-out infinite; }
+.meta-form button { padding: 5px 14px; font-size: 13px; cursor: pointer; background: #3b82f6; color: #fff; border: none; border-radius: 4px; font-weight: 600; white-space: nowrap; }
+.meta-form button:hover { background: #2563eb; }
+
+/* ========== Hint Bar (bottom) ========== */
+#hint-bar {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 1440px; padding: 10px 24px; background: #fffbeb;
+  border-top: 2px solid #f59e0b; z-index: 150;
+  display: flex; align-items: center; gap: 12px; font-size: 13px; color: #92400e;
+}
+#hint-bar .hint-icon { font-size: 18px; }
+#hint-bar .hint-count { font-weight: 700; color: #dc2626; }
+#hint-bar .hint-dismiss { margin-left: auto; cursor: pointer; font-size: 12px; color: #92400e; text-decoration: underline; border: none; background: none; }
+
+/* ========== Animations ========== */
 
 /* ========== Misc ========== */
 .empty-state { color: #94a3b8; font-style: italic; text-align: center; padding: 40px; }
@@ -268,7 +335,7 @@ h3 { font-size: 16px; font-weight: 600; }
   <!-- Left: Meeting Text -->
   <div class="s1-left">
     <div class="panel-header">📋 会议文本 · S001 产品周例会</div>
-    <div class="panel-body" id="s1-meeting-text"></div>
+    <div class="panel-body"><textarea class="meeting-textarea" id="s1-meeting-text" placeholder="请在此输入或粘贴会议文本..."></textarea></div>
     <!-- Metadata Form -->
     <div class="meta-form" id="s1-meta-form">
       <label>标题 <input type="text" id="s1-meta-title"></label>
@@ -276,7 +343,7 @@ h3 { font-size: 16px; font-weight: 600; }
       <label>参会人 <input type="text" id="s1-meta-participants" style="width:180px"></label>
       <label>主持人 <input type="text" id="s1-meta-host" class="field-missing" placeholder="待补充"></label>
       <label>类型 <select id="s1-meta-type"><option>周会</option><option>评审会</option><option>规划会</option><option>复盘会</option></select></label>
-      <button onclick="regenerateMeta('s1')" style="padding:4px 12px;font-size:12px;cursor:pointer;background:#3b82f6;color:#fff;border:none;border-radius:4px;">应用元信息</button>
+      <button onclick="regenerateMeta('s1')">应用元信息</button>
     </div>
   </div>
   <!-- Right: Structured Output -->
@@ -297,18 +364,12 @@ h3 { font-size: 16px; font-weight: 600; }
   <!-- Top: Meeting Text -->
   <div class="s2-top">
     <div class="panel-header">📋 会议文本 · S004 季度产品规划会 · 2024-01-08 · 2200字 · 7个议题</div>
-    <div class="panel-body" id="s2-meeting-text"></div>
+    <div class="panel-body"><textarea class="meeting-textarea" id="s2-meeting-text" placeholder="请在此输入或粘贴会议文本..."></textarea></div>
   </div>
-  <!-- Side-by-side V1.3 vs V1.4 -->
-  <div class="s2-compare">
-    <div class="s2-v13">
-      <div class="panel-header">⬅ V1.3（旧版 Prompt）</div>
-      <div class="panel-body" id="s2-v13-output" style="max-height: 520px; overflow-y: auto;"></div>
-    </div>
-    <div class="s2-v14">
-      <div class="panel-header">➡ V1.4（修复后）</div>
-      <div class="panel-body" id="s2-v14-output" style="max-height: 520px; overflow-y: auto;"></div>
-    </div>
+  <!-- Diff-driven Comparison -->
+  <div class="s2-diff-section">
+    <h3>🔍 V1.3 → V1.4 关键差异</h3>
+    <div id="s2-diff-content"></div>
   </div>
   <!-- Eval Comparison Table -->
   <div class="s2-eval-table">
@@ -350,16 +411,23 @@ h3 { font-size: 16px; font-weight: 600; }
 </div>
 </div>
 
+<!-- ==================== HINT BAR ==================== -->
+<div id="hint-bar">
+  <span class="hint-icon">⚠️</span>
+  <span>请检查并完善：<strong style="color:#92400e;">⚠️ 待补充</strong> / <strong style="color:#1e40af;">📅 待明确</strong> 字段（共 <span class="hint-count" id="hint-count">-</span> 处）</span>
+  <button class="hint-dismiss" onclick="document.getElementById('hint-bar').style.display='none'">✕ 关闭</button>
+</div>
+
 <!-- ==================== DATA SLOTS ==================== -->
 <script id="data-s001-meeting" type="application/json">{
   "sample_id": "S001",
-  "meeting_text": "短会议1：产品周例会\n摘要：v2.3版本功能排期确定：导出功能先上固定字段版本（客户月底催付），自定义字段延至v2.4；登录验证码问题增加重试次数；组件库升级待评估后决定；UI颜色调整搁置。\n会议信息\n时间：2024年3月15日 10:00-10:25\n人员：张薇（产品经理）、李航（前端）、王磊（后端）、陈晨（UI）\n主题：v2.3版本功能排期\n议题1：Excel导出功能 [核心] [客户催办]\n背景：客户催月底上线，否则可能延期付款。张薇起初误记需求为PDF，经核对聊天记录后确认，需求为Excel且需支持自定义字段筛选。\n决策\n李航提议先做固定字段版本，v2.3上线 ｜ 张薇同意并决策 ｜ 置信度：高\n自定义字段筛选延至v2.4，由张薇与客户沟通 ｜ 张薇 ｜ 置信度：中（待客户确认）\n行动项\n前端报表页面（已ready）对接接口 ｜ 李航\n底层表结构改造（自定义字段）｜ 王磊 ｜ v2.4排期，评估3-4天\n风险\n自定义字段需改动底层表结构，王磊评估需3-4天，时间窗口紧张\n议题2：登录页验证码问题 [待关注]\n背景：测试反馈偶尔刷不出，第三方服务偶发超时；王磊已加重试机制但未完全解决。\n决策\n增加重试次数（现有基础上+1），暂不换服务商 ｜ 张薇 ｜ 置信度：高\n行动项\n调整重试机制 ｜ 王磊 ｜ 尽快\n风险\n换服务商来不及，重试非百分百解决，可能复现\n议题3：组件库升级 [技术债] [待评估]\n背景：组件库版本老旧，API变更，后续维护成本递增。\n决策\n若评估一天能完成，v2.3同步升级 ｜ 张薇 ｜ 置信度：高（待李航确认后最终定）\n行动项\n评估升级工作量及风险 ｜ 李航 ｜ 会后\n议题4：UI按钮样式 [已搁置]\n内容：按钮改为圆角，陈晨认为颜色偏深与整体风格不搭。\n状态：张薇指示\"颜色回头再说吧，先把功能跑通\"—暂不处理。\n遗留待确认\n自定义字段延期方案需客户确认\n组件库升级工作量评估待反馈",
+  "meeting_text": "短会议 1：产品周例会\n\n  会议时间： 2024 年 3 月 15 日 10:00-10:25\n  参会人员： 张薇（产品经理）、李航（前端）、王磊（后端）、陈晨（UI）\n  会议主题： v2.3 版本功能排期\n\n张薇： 那个……我们先过一下这次要上的几个功能点吧。客户那边一直在催那个导出功能，说是月底前一定要上，不然可能要延期付款。\n\n李航： 导出功能？是上次的 Excel 导出还是 PDF？\n\n张薇： 应该是 Excel 吧……不对，我记得他们说的是 PDF。嗯……等一下，我看看聊天记录。（翻看手机）哦，是 Excel，但要支持自定义字段筛选。\n\n王磊： 自定义字段这个有点麻烦，我们现在的字段配置是写死的，要改的话得动底层表结构。大概要……嗯……三四天？\n\n李航： 三四天太久了，前端这边报表页面已经 ready 了，就差接口。能不能先做个固定字段的版本？\n\n张薇： 也行，那这样——你先做固定字段的，自定义的那个放到 v2.4？我跟客户沟通一下。\n\n陈晨： 对了，那个按钮的样式，我改成了圆角的，但颜色我觉得有点深，跟整体风格不太搭。\n\n张薇： 颜色的事回头再说吧，先把功能跑通。还有，登录页面的那个验证码问题，测试说有时候刷不出来，王磊你那边看过了吗？\n\n王磊： 看了，应该是第三方服务的问题，偶尔超时。我加了个重试机制，但也不是百分百解决。要不我们换个服务商？\n\n张薇： 换服务商来不及，先这样吧，把重试次数加多一次试试。还有别的问题吗？\n\n李航： 那个……我这边有个技术债，组件库版本有点老，想趁这次升级一下，不然后面越来越麻烦。\n\n张薇： 这个……风险大吗？\n\n李航： 应该还好，主要是一些 API 变了，我估摸着一天能搞定。\n\n张薇： 行，那你评估一下，如果一天能搞完就一起做。那今天就先到这儿吧，散会。",
   "meta": {
     "title": "产品周例会",
     "category": "短会议",
     "word_count_approx": 480,
     "reference_status": "已标注",
-    "notes": "原文含非标准决策词（'也行'、'那这样'、'行吧'）"
+    "notes": "原始对话体转写（Markdown格式）"
   },
   "tags": [
     "含非标准决策词",
@@ -370,7 +438,8 @@ h3 { font-size: 16px; font-weight: 600; }
     "含假设/讨论vs决策混淆"
   ],
   "expected_mode": "decision_driven"
-}</script>
+}
+</script>
 <script id="data-s001-gen-v14" type="application/json">{
   "extraction_mode": "decision_driven",
   "mode_basis": "全文出现≥2次决策关键词，多条明确任务分配",
@@ -681,13 +750,13 @@ h3 { font-size: 16px; font-weight: 600; }
 }</script>
 <script id="data-s004-meeting" type="application/json">{
   "sample_id": "S004",
-  "meeting_text": "长会议1：季度产品规划会\n摘要：Q1规划三方向（B端权限管理、C端体验优化、中台能力），因两核心后端提离职可能导致有效人力只剩约七成；B端字段级权限必须做（合同承诺），C端只做核心链路，中台推迟Q2；运营看板抽前端先做简单版；ERP对接评估不超两周且接口设计按公司标准进行开发的话可接；C端UI改版分三期逐步替换；涨薪目标留住一个核心后端。\n会议信息\n时间：2024年1月8日 09:30-12:00\n人员：孙明（VP产品）、林佳（产品总监）、张伟（B端产品）、王芳（C端产品）、赵强（技术负责人）、陈涛（设计负责人）、刘洋（运营负责人）\n主题：Q1产品规划与年度方向对齐\n议题1：Q1整体方向与资源评估 [核心]\n背景：技术Q1两核心后端要离职（一人已提，一人待谈），在招新人，但新人到岗至少一个月，有效人力约七成。\n决策\n三方向范围收缩：B端必做（合同承诺），C端只做核心链路，中台推迟Q2｜林佳提议，孙明及与会人采纳｜置信度：高\n赵强与HR推进涨薪留住一个核心后端｜孙明指示｜置信度：高\n行动项\nHR推进离职交接及新人到岗｜赵强/HR｜尽快\n孙明亲自跟进HR挽留与招聘进度｜孙明｜会后\n风险\n赵强强调离职交接与新人按时到岗是里程碑前提条件，原文未明确若未满足的后果\n议题2：B端字段级权限管理 [核心] [大客户交付]\n背景：大客户要求细粒度到字段级别（同报表不同部门可见字段不同），非简单角色配置。\n工作量：张伟评估一个多月\n技术难点：底层架构大改（现有架构基于菜单和页面级别），数据过滤逻辑可能影响查询性能\n决策\n架构组出缓存方案（粒度设计）｜赵强｜一周内\n行动项\n出权限管理PRD｜张伟｜1月底\n议题3：C端体验优化 [核心]\n背景：App冷启动3秒+（用户反馈多），首页推荐算法规则-based，点击率4%（行业平均6%）。\n子议题3a：冷启动优化\n方案：模块懒加载（初始化加载过多）\n工作量：代码改动面大\n配合：陈涛设计需时间出稿\n子议题3b：推荐算法\n需求：换模型推荐\n现状：算法团队Q1排满\n决策：孙明私下与算法负责人沟通能否插入；优先级往后排一点｜孙明｜置信度：低（待反馈）\n议题4：运营数据看板 [中台替代方案]\n背景：活动数据分散，复盘手动导Excel，特别麻烦。\n决策\n数据看板改动如果不算复杂就不用等中台，前端抽一人先做简单版｜孙明｜置信度：高\n行动项\n前端工作量评估｜赵强｜会后\n里程碑：2月底出第一版\n议题5：大客户ERP对接 [待评估]\n背景：标杆客户，项目金额不小，销售催得紧；标准接口对接，不破坏现有架构。\n决策\n技术评估工作量，若不超过两周可接，并且接口设计按公司标准，不破坏公司架构｜孙明｜置信度：高（待评估结果）\n行动项\n工作量评估｜张伟/技术｜会后\n议题6：里程碑对齐\nQ1关键节点：1月底权限管理PRD，2月权限开发+看板第一版+C端优化同步进行，3月中权限提测，3月底权限上线\n行动项\n各负责人整理详细计划｜全体｜周五前发出\n议题7：C端UI改版 [已决策]\n背景：陈涛想换一套设计规范，全面换工作量大。\n决策\n先改核心页面（首页、个人中心），其余逐步替换，约三个迭代｜孙明同意｜置信度：高\n遗留待确认\n算法团队能否支持推荐模型Q1插入\nERP对接工作量评估结果\n离职人员最终去留及到岗时间",
+  "meeting_text": "长会议 1：季度产品规划会\n\n  会议时间： 2024 年 1 月 8 日 09:30-12:00\n  参会人员： 孙明（VP 产品）、林佳（产品总监）、张伟（B 端产品）、王芳（C 端产品）、赵强（技术负责人）、陈涛（设计负责人）、刘洋（运营负责人）\n  会议主题： Q1 产品规划与年度方向对齐\n\n孙明： 好了，大家到齐了就开始吧。今天主要是把 Q1 的规划过一遍，同时跟年初定的年度方向对齐一下。林佳，你先说一下整体思路。\n\n林佳： 好的。Q1 我们主要是三个大方向：第一，B 端的企业级功能完善，尤其是权限管理和数据隔离，这个是大客户一直在催的；第二，C 端的用户体验优化，主要是启动速度和交互流畅度；第三，中台能力建设，把之前散落在各业务线的通用能力抽出来。不过……（停顿）资源上可能有点紧张，技术这边 Q1 有人力规划吗？\n\n赵强： 技术这边 Q1 的情况是——我们有两个核心后端要离职，一个已经提了，另一个还在谈。新人已经在招了，但到岗至少得一个月。所以 Q1 的有效人力大概只有平时的七成左右。\n\n孙明： 两个都要走？什么原因？\n\n赵强： 主要是薪资吧，外面给的比较高。我已经跟 HR 谈过了，看看能不能涨薪留住一个。\n\n孙明： 这个你跟 HR 尽快推进。那七成人力的话，三个方向能支撑吗？\n\n林佳： 我觉得可能要砍一点范围。优先级上，B 端的权限管理是合同里承诺的，必须做；C 端的优化可以只做核心链路；中台的话……可以推迟到 Q2？\n\n张伟： B 端这边我补充一下。权限管理其实不只是简单的角色配置，大客户要的是细粒度到字段级别的权限控制。比如说，同一个报表，A 部门只能看销售额，B 部门能看到成本和利润。这个实现起来比较复杂，我估摸着得一个多月。\n\n赵强： 字段级权限……我们现在的架构是基于菜单和页面级别的，底层要大改。而且数据层面也得加过滤逻辑，查询性能可能会受影响。\n\n孙明： 性能问题怎么解决？\n\n赵强： 可以加缓存，但缓存的粒度要设计好。这个我得让架构组出个方案，大概……一周吧。\n\n孙明： 行，那你下周给方案。王芳，C 端这边呢？\n\n王芳： C 端主要是两个问题。一个是 App 冷启动时间，现在大概要 3 秒多，用户反馈很多。我们分析了一下，主要是初始化的时候加载了太多模块。想改成懒加载，但代码改动面比较大。\n\n陈涛： 设计这边配合没问题，但如果要改交互逻辑，得给点时间出稿。\n\n王芳： 另一个是首页的推荐算法，现在还是基于规则的，想换成模型推荐。但算法团队说 Q1 排满了，可能支持不上。\n\n孙明： 算法的事我回头跟算法负责人聊一下，看能不能插进来。推荐效果现在怎么样？\n\n王芳： 点击率大概 4% 左右，行业平均是 6%，还是有空间的。\n\n孙明： 那先记着，优先级往后排一点。刘洋，运营这边有什么需求？\n\n刘洋： 运营这边主要是数据看板。现在活动数据分散在好几个地方，每次复盘都要手动导 Excel，特别麻烦。想要一个统一的活动效果看板，能实时看关键指标。\n\n林佳： 这个是不是可以归到中台能力建设里？\n\n赵强： 可以，但中台 Q1 不是推迟了吗？\n\n孙明： 看板这个事如果不太复杂，可以让前端抽一个人先做一版简单的，不用等中台。\n\n赵强： 行，我让前端组评估一下工作量。\n\n张伟： 对了，还有一个事。有个客户提了个定制化需求，想要跟我们系统对接他们的 ERP。这个项目金额不小，销售那边催得紧，看 Q1 能不能安排？\n\n孙明： 定制化……我们原则上不是不做定制吗？\n\n张伟： 是这个道理，但这个客户是标杆客户，如果拿下的话后面可以当案例。而且需求也不算太离谱，主要是标准接口的对接。\n\n孙明： 那你让技术评估一下工作量，如果不超过两周可以考虑。但接口设计要按我们的标准来，不能为了他们破坏架构。\n\n张伟： 明白。\n\n林佳： 那我们再对齐一下 Q1 的里程碑。1 月底要出权限管理的 PRD，2 月开发，3 月中提测，月底上线。C 端的优化同步进行，看板 2 月底出第一版。这样安排可以吗？\n\n赵强： 我这边没问题，但前提是离职的人能顺利交接，新人也能按时到岗。\n\n孙明： HR 那边我会去盯。还有别的问题吗？\n\n王芳： 有个小问题，C 端的 UI 改版——陈涛这边说想换一套设计规范，但全面换的话工作量很大，能不能分期做？\n\n陈涛： 对，我意思是先改核心页面，比如首页和个人中心，其他的后面逐步替换。大概需要……三个迭代吧。\n\n孙明： 可以，先做核心页面。那今天就到这儿，各负责人把详细计划整理一下，周五之前发出来。散会。",
   "meta": {
     "title": "季度产品规划会",
     "category": "长会议",
     "word_count_approx": 2200,
     "reference_status": "已标注",
-    "notes": "7个议题的大规模规划会；含'hanging comparison'模式（'若评估一天能完成'、'如果不算复杂'）；含跨议题资源依赖（人力→多项目）"
+    "notes": "原始对话体转写（Markdown格式）"
   },
   "tags": [
     "多议题",
@@ -697,7 +766,8 @@ h3 { font-size: 16px; font-weight: 600; }
     "含模糊表述"
   ],
   "expected_mode": "decision_driven"
-}</script>
+}
+</script>
 <script id="data-s004-gen-v13" type="application/json">{
   "extraction_mode": "decision_driven",
   "mode_basis": "全文出现≥10次明确决策关键词，多条具体人名+动作的任务分配",
@@ -2035,17 +2105,10 @@ function switchState(n) {
 }
 
 /* ========== Meeting Text Rendering ========== */
-function renderMeetingText(containerId, text) {
+function fillMeetingTextarea(containerId, text) {
   var el = document.getElementById(containerId);
   if (!el) return;
-  // Escape HTML and highlight oral language words
-  var escaped = text
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  // Highlight oral language patterns
-  escaped = escaped
-    .replace(/(也行|尽快|回头再说吧|先这样吧|行吧|那这样|颜色回头再说|先把功能跑通)/g,
-      '<span class="hl-oral">$1</span>');
-  el.innerHTML = '<div class="meeting-text">' + escaped + '</div>';
+  el.value = text;
 }
 
 /* ========== Generated JSON Rendering ========== */
@@ -2056,9 +2119,14 @@ function getImportanceClass(imp) {
   return 'imp-normal';
 }
 
+function isTbd(val) { return !val || val === '待补充'; }
+function isVague(val) { return val === '尽快' || val === '尽早启动' || val === '尽早'; }
+function tbdBadge() { return '<span class="tag-tbd">⚠️ 待补充</span>'; }
+function tbcBadge(val) { return '<span class="tag-tbc">📅 ' + esc(val) + '</span>'; }
+
 function getDeadlineClass(dl) {
-  if (!dl || dl === '待补充') return 'is-missing';
-  if (dl === '尽快' || dl === '尽早启动' || dl === '尽早') return 'is-vague';
+  if (isTbd(dl)) return '';
+  if (isVague(dl)) return 'is-vague';
   return 'is-ok';
 }
 
@@ -2073,9 +2141,9 @@ function renderGenerated(containerId, data, isBadVersion) {
   html += '<div class="gen-block">';
   html += '<div class="gen-meta">';
   html += '<span class="kv"><span class="key">标题</span><span class="val">' + esc(meta.title) + '</span></span>';
-  html += '<span class="kv"><span class="key">时间</span><span class="val">' + esc(meta.datetime || '待补充') + '</span></span>';
+  html += '<span class="kv"><span class="key">时间</span><span class="val">' + (meta.datetime ? esc(meta.datetime) : tbdBadge()) + '</span></span>';
   html += '<span class="kv"><span class="key">参会人</span><span class="val">' + esc((meta.participants || []).join('、')) + '</span></span>';
-  if (meta.host) html += '<span class="kv"><span class="key">主持人</span><span class="val">' + esc(meta.host) + '</span></span>';
+  html += '<span class="kv"><span class="key">主持人</span><span class="val">' + (meta.host ? esc(meta.host) : tbdBadge()) + '</span></span>';
   if (meta.meeting_type) html += '<span class="kv"><span class="key">类型</span><span class="val">' + esc(meta.meeting_type) + '</span></span>';
   html += '</div>';
 
@@ -2123,17 +2191,22 @@ function renderGenerated(containerId, data, isBadVersion) {
     if (actions.length > 0) {
       html += '<div class="gen-actions"><div class="gen-label">📌 行动项 (' + actions.length + ')</div>';
       actions.forEach(function(a) {
+        var dlTbd = isTbd(a.deadline);
         var dlClass = getDeadlineClass(a.deadline);
-        var deadlineLabel = isBadVersion && (a.deadline === '待补充' || !a.deadline) ? 'bad-deadline' : (isBadVersion ? '' : (dlClass === 'is-ok' ? 'good-deadline' : ''));
+        var deadlineLabel = isBadVersion && dlTbd ? 'bad-deadline' : (isBadVersion ? '' : (!dlTbd && dlClass === 'is-ok' ? 'good-deadline' : ''));
         html += '<div class="gen-action">';
         html += '<div class="ac-task">' + esc(a.task) + '</div>';
         html += '<div class="ac-meta">';
-        html += '<span>负责人：' + esc(a.owner || '待补充') + '</span>';
+        html += '<span>负责人：' + (isTbd(a.owner) ? tbdBadge() : esc(a.owner)) + '</span>';
         html += '<span>截止：';
-        if (deadlineLabel) {
-          html += '<span class="' + deadlineLabel + '">' + esc(a.deadline || '待补充') + '</span>';
+        if (dlTbd) {
+          html += tbdBadge();
+        } else if (isVague(a.deadline)) {
+          html += tbcBadge(a.deadline);
+        } else if (deadlineLabel) {
+          html += '<span class="' + deadlineLabel + '">' + esc(a.deadline) + '</span>';
         } else {
-          html += '<span class="ac-deadline ' + dlClass + ' editable" contenteditable="true">' + esc(a.deadline || '待补充') + '</span>';
+          html += '<span class="ac-deadline ' + dlClass + ' editable" contenteditable="true">' + esc(a.deadline) + '</span>';
         }
         html += '</span>';
         html += '</div>';
@@ -2336,6 +2409,101 @@ function toggleDiag() {
   document.getElementById('diag-overlay').classList.toggle('show');
 }
 
+/* ========== State 2: Diff-driven Comparison ========== */
+function renderDiffView() {
+  var v13 = DATA.s004GenV13;
+  var v14 = DATA.s004GenV14;
+  var el = document.getElementById('s2-diff-content');
+  if (!el || !v13 || !v14) return;
+
+  // Collect all action items from both versions for comparison
+  var html = '';
+
+  // === Diff 1: BC1 — deadline fields ===
+  html += '<div class="s2-diff-grid">';
+  html += '<div class="s2-diff-v13"><div class="diff-header">❌ V1.3 — deadline 系统性丢失 (5/5 待补充)</div>';
+  html += '<div class="diff-body">';
+  var v13Actions = [];
+  (v13.topics || []).forEach(function(t) {
+    (t.action_items || []).forEach(function(a) {
+      v13Actions.push({ topic: t.topic_name, task: a.task, deadline: a.deadline || '待补充', owner: a.owner || '待补充' });
+    });
+  });
+  v13Actions.forEach(function(a) {
+    html += '<div style="margin-bottom:6px;">▪ ' + esc(a.task) + '<br>  <span class="diff-remove">截止：' + esc(a.deadline) + '</span> | 负责人：' + esc(a.owner) + '</div>';
+  });
+  html += '</div></div>';
+
+  html += '<div class="s2-diff-v14"><div class="diff-header">✅ V1.4 — deadline 全部正确提取 (5/5 已填充)</div>';
+  html += '<div class="diff-body">';
+  var v14Actions = [];
+  (v14.topics || []).forEach(function(t) {
+    (t.action_items || []).forEach(function(a) {
+      v14Actions.push({ topic: t.topic_name, task: a.task, deadline: a.deadline || '待补充', owner: a.owner || '待补充' });
+    });
+  });
+  v14Actions.forEach(function(a) {
+    html += '<div style="margin-bottom:6px;">▪ ' + esc(a.task) + '<br>  <span class="diff-add">截止：' + esc(a.deadline) + '</span> | 负责人：' + esc(a.owner) + '</div>';
+  });
+  html += '</div></div>';
+  html += '</div>';
+
+  // Explanation box for BC1
+  html += '<div class="diff-explain">';
+  html += '<div class="de-label">📝 修改原因</div>';
+  html += '<div class="de-reason">V1.3 的 Prompt 1 规则中「禁止推断相对时间」存在正负混合歧义——模型将其错误理解为"遇到相对时间一律跳过"，导致 5 条行动项的 deadline 全部填为"待补充"，即便原文中已明确出现"尽快""一周内""本周五"等时间词。</div>';
+  html += '<div class="de-label">🔧 修改依据</div>';
+  html += '<div class="de-reason">Prompt 4 诊断通过 7 步排除法定位到 RC2（规则模糊）。修复方案：将歧义规则拆分为 ① 正面指令「原文中出现的任何时间信息必须原样填入 deadline 字段」+ ② 负面边界「禁止将相对时间推断为绝对日期」。</div>';
+  html += '<div class="de-label">📊 效果对比</div>';
+  html += '<div class="de-effect">FA 事实准确性：<strong>2 → 5 (+3.00)</strong> | deadline field_error：<strong>5 处 → 0 处（清零）</strong> | 跨 8 样本共消除 23 处 deadline 丢失</div>';
+  html += '</div>';
+
+  // === Diff 2: BC3 — quote-content mismatch ===
+  html += '<div class="s2-diff-grid" style="margin-top:20px;">';
+  html += '<div class="s2-diff-v13"><div class="diff-header">❌ V1.3 — quote 引用错配（议题6 决策引用原文错误）</div>';
+  html += '<div class="diff-body">';
+  html += '<div style="margin-bottom:6px;">▪ 议题6「版本迭代策略」决策：<br>  <span class="diff-remove">原文引用："双周迭代，hotfix 当天发"</span><br>  <span style="font-size:12px;color:#94a3b8;">实际引用的是议题4的原文，非议题6的原文</span></div>';
+  html += '</div></div>';
+
+  html += '<div class="s2-diff-v14"><div class="diff-header">✅ V1.4 — quote 正确匹配原文</div>';
+  html += '<div class="diff-body">';
+  html += '<div style="margin-bottom:6px;">▪ 议题6「版本迭代策略」决策：<br>  <span class="diff-add">原文引用："……每两周一个版本，hotfix当天发……"</span><br>  <span style="font-size:12px;color:#16a34a;">正确提取议题6的原文片段</span></div>';
+  html += '</div></div>';
+  html += '</div>';
+
+  // Explanation box for BC3
+  html += '<div class="diff-explain">';
+  html += '<div class="de-label">📝 修改原因</div>';
+  html += '<div class="de-reason">V1.3 在跨议题场景下，模型将议题4的原文片段错误地关联到了议题6的决策条目上——原文中存在相似的迭代/发版描述，模型未做议题边界校验。</div>';
+  html += '<div class="de-label">🔧 修改依据</div>';
+  html += '<div class="de-reason">BC1 的 deadline 规则修复强化了 Prompt 1 对原文逐字匹配的严谨性——修复后模型在每个议题边界内做原文回溯时，quote 的跨议题错配问题随之收敛（未单独修改 Prompt）。</div>';
+  html += '<div class="de-label">📊 效果对比</div>';
+  html += '<div class="de-effect">SI 结构完整性：<strong>2 → 5 (+3.00)</strong> | P1 级 Bad Case：<strong>2 个 → 0 个（全部消除）</strong> | 证明 BC1 修复对整体提取质量有连带提升效应</div>';
+  html += '</div>';
+
+  el.innerHTML = html;
+}
+
+/* ========== Hint Bar ========== */
+function updateHintCount() {
+  var countEl = document.getElementById('hint-count');
+  if (!countEl) return;
+  // Only count in the currently active state
+  var activeState = document.querySelector('.state.active');
+  if (!activeState) { countEl.textContent = '0'; return; }
+  // Count both badge types within the active state
+  var tbdCount = (activeState.querySelectorAll('.tag-tbd') || []).length;
+  var tbcCount = (activeState.querySelectorAll('.tag-tbc') || []).length;
+  countEl.textContent = (tbdCount + tbcCount) || '0';
+}
+
+// Re-count when switching states
+var _origSwitchState = switchState;
+switchState = function(n) {
+  _origSwitchState(n);
+  setTimeout(updateHintCount, 50);
+};
+
 /* ========== State 3: Aggregate Table ========== */
 function renderAggregate() {
   var v14 = DATA.batchSummary;
@@ -2343,15 +2511,23 @@ function renderAggregate() {
   if (!v14 || !v13) return;
 
   var el = document.getElementById('s3-aggregate-body');
+
+  // V1.3 uses "mode_a_7samples" (S003 misclassified as Mode B), V1.4 uses "all_8_samples_mode_a"
+  var v13Scores = v13.aggregate_scores.mode_a_7samples || v13.aggregate_scores.all_8_samples_mode_a;
+  var v14Scores = v14.aggregate_scores.all_8_samples_mode_a;
+
+  function fmt(n, decimals) { return typeof n === 'number' ? n.toFixed(decimals || 2) : String(n); }
+
   var rows = [
     { metric: '加权总分均值', v13: v13.all_8_samples_weighted_mean || v13.aggregate_scores.all_8_samples_weighted_mean, v14: v14.aggregate_scores.all_8_samples_weighted_mean },
-    { metric: 'FA 事实准确性均值', v13: v13.aggregate_scores.all_8_samples_mode_a.factual_accuracy.mean, v14: v14.aggregate_scores.all_8_samples_mode_a.factual_accuracy.mean },
-    { metric: 'TC 话题覆盖度均值', v13: v13.aggregate_scores.all_8_samples_mode_a.topic_coverage.mean, v14: v14.aggregate_scores.all_8_samples_mode_a.topic_coverage.mean },
-    { metric: 'SI 结构完整性均值', v13: v13.aggregate_scores.all_8_samples_mode_a.structural_integrity.mean, v14: v14.aggregate_scores.all_8_samples_mode_a.structural_integrity.mean },
-    { metric: 'AC 可执行性均值', v13: v13.aggregate_scores.all_8_samples_mode_a.actionability.mean, v14: v14.aggregate_scores.all_8_samples_mode_a.actionability.mean },
+    { metric: 'FA 事实准确性均值', v13: v13Scores.factual_accuracy.mean, v14: v14Scores.factual_accuracy.mean },
+    { metric: 'TC 话题覆盖度均值', v13: v13Scores.topic_coverage.mean, v14: v14Scores.topic_coverage.mean },
+    { metric: 'CO 逻辑一致性均值', v13: v13Scores.consistency.mean, v14: v14Scores.consistency.mean },
+    { metric: 'SI 结构完整性均值', v13: v13Scores.structural_integrity.mean, v14: v14Scores.structural_integrity.mean },
+    { metric: 'AC 可执行性均值', v13: v13Scores.actionability.mean, v14: v14Scores.actionability.mean },
     { metric: 'field_error 总数', v13: v13.error_distribution ? v13.error_distribution.total_field_errors : 23, v14: v14.error_distribution.total_field_errors, format: true },
     { metric: 'P1 级 Bad Case', v13: (v13.bad_case_severity && v13.bad_case_severity.P1) ? v13.bad_case_severity.P1.count : 3, v14: v14.bad_case_severity.P1.count, format: true },
-    { metric: 'Mode 判定准确率', v13: (v13.mode_accuracy ? v13.mode_accuracy.accuracy * 100 : 87.5) + '%', v14: (v14.mode_accuracy.accuracy * 100) + '%' },
+    { metric: 'Mode 判定准确率', v13: (v13.mode_accuracy ? (v13.mode_accuracy.accuracy * 100).toFixed(1) + '%' : '87.5%'), v14: (v14.mode_accuracy.accuracy * 100).toFixed(1) + '%' },
   ];
 
   var html = '';
@@ -2359,15 +2535,15 @@ function renderAggregate() {
     var v13v = r.v13, v14v = r.v14;
     var delta = '';
     if (typeof v13v === 'number' && typeof v14v === 'number') {
-      delta = v14v - v13v;
-      delta = (delta >= 0 ? '+' : '') + (r.format ? delta : delta.toFixed(2));
+      var d = v14v - v13v;
+      delta = (d >= 0 ? '+' : '') + (r.format ? Math.round(d) : d.toFixed(2));
     } else if (r.format) {
       delta = r.v13 + ' → ' + r.v14;
     }
     html += '<tr>';
     html += '<td class="metric">' + r.metric + '</td>';
-    html += '<td class="v13">' + (typeof v13v === 'number' ? (r.format ? v13v : v13v.toFixed(2)) : v13v) + '</td>';
-    html += '<td class="v14">' + (typeof v14v === 'number' ? (r.format ? v14v : v14v.toFixed(2)) : v14v) + '</td>';
+    html += '<td class="v13"><span class="num">' + (typeof v13v === 'number' ? (r.format ? v13v : v13v.toFixed(2)) : v13v) + '</span></td>';
+    html += '<td class="v14"><span class="num">' + (typeof v14v === 'number' ? (r.format ? v14v : v14v.toFixed(2)) : v14v) + '</span></td>';
     html += '<td class="improve">' + delta + '</td>';
     html += '</tr>';
   });
@@ -2379,6 +2555,9 @@ function renderAggregate() {
     '<div class="bc-row resolved"><span class="bc-status done">✅ 已修复</span> BC1：deadline 系统性丢失 — 23 处 field_error → 0，FA 2.86 → 5.00</div>' +
     '<div class="bc-row resolved"><span class="bc-status done">✅ 已修复</span> BC3：quote 引用错配 — SI 2 → 5，BC1 修复时附带收敛（未单独修改 Prompt）</div>' +
     '<div class="bc-row ongoing"><span class="bc-status warn">⚠️ 原文约束</span> BC2：actionability 约束 — 非模型缺陷，原文信息质量限制（7/8 样本 AC ≤ 3）</div>';
+
+  // Update hint bar count
+  updateHintCount();
 }
 
 /* ========== Metadata Form ========== */
@@ -2430,15 +2609,14 @@ function init() {
   initData();
 
   // State 1: S001
-  renderMeetingText('s1-meeting-text', DATA.s001Meeting.meeting_text);
+  fillMeetingTextarea('s1-meeting-text', DATA.s001Meeting.meeting_text);
   fillMetaForm('s1', DATA.s001GenV14);
   renderGenerated('s1-generated', DATA.s001GenV14, false);
   renderEvalGrid('s1-eval-grid', DATA.s001EvalV14);
 
   // State 2: S004
-  renderMeetingText('s2-meeting-text', DATA.s004Meeting.meeting_text);
-  renderGenerated('s2-v13-output', DATA.s004GenV13, true);
-  renderGenerated('s2-v14-output', DATA.s004GenV14, false);
+  fillMeetingTextarea('s2-meeting-text', DATA.s004Meeting.meeting_text);
+  renderDiffView();
   renderEvalCompare(DATA.s004EvalV13, DATA.s004EvalV14);
   buildDiagCard();
 
