@@ -350,11 +350,6 @@ h3 { font-size: 17px; font-weight: 700; }
   <div class="s1-right" id="s1-output">
     <div class="panel-header">📄 结构化会议纪要</div>
     <div class="panel-body" id="s1-generated"></div>
-    <button class="eval-toggle-btn" onclick="toggleEval('s1')">📊 查看质量评分 ▼</button>
-    <div class="eval-panel" id="s1-eval-panel">
-      <div class="eval-grid" id="s1-eval-grid"></div>
-      <div class="eval-detail" id="s1-eval-detail"></div>
-    </div>
   </div>
 </div>
 </div>
@@ -466,6 +461,11 @@ function switchState(n) {
     b.classList.remove('active');
     if (b.getAttribute('data-state') == n) b.classList.add('active');
   });
+  // Hint bar only for State 1 (user-facing view); hide for State 2/3 (internal analysis views)
+  var hintBar = document.getElementById('hint-bar');
+  if (hintBar) hintBar.style.display = (n === 1) ? 'flex' : 'none';
+  // Update hint count when switching
+  setTimeout(updateHintCount, 50);
 }
 
 /* ========== Meeting Text Rendering ========== */
@@ -861,12 +861,6 @@ function updateHintCount() {
   countEl.textContent = (tbdCount + tbcCount) || '0';
 }
 
-// Re-count when switching states
-var _origSwitchState = switchState;
-switchState = function(n) {
-  _origSwitchState(n);
-  setTimeout(updateHintCount, 50);
-};
 
 /* ========== State 3: Aggregate Table ========== */
 function renderAggregate() {
@@ -976,7 +970,6 @@ function init() {
   fillMeetingTextarea('s1-meeting-text', DATA.s001Meeting.meeting_text);
   fillMetaForm('s1', DATA.s001GenV14);
   renderGenerated('s1-generated', DATA.s001GenV14, false);
-  renderEvalGrid('s1-eval-grid', DATA.s001EvalV14);
 
   // State 2: S004
   fillMeetingTextarea('s2-meeting-text', DATA.s004Meeting.meeting_text);
